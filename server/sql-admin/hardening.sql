@@ -1,0 +1,29 @@
+-- Hardened database accounts (run ONCE as the PostgreSQL superuser, after the first
+-- `npm run migrate`). Two accounts:
+--   ordo_owner : owns the tables; used only for migrations (npm run migrate)
+--   ordo_app   : used by the running app; can read/write records but cannot
+--                    alter tables, disable triggers, or change/delete audit rows.
+-- Replace the passwords before running.
+
+CREATE ROLE ordo_owner LOGIN PASSWORD 'CHANGE_OWNER_PASSWORD';
+CREATE ROLE ordo_app   LOGIN PASSWORD 'CHANGE_APP_PASSWORD';
+
+-- Hand every object to the owner account (replace "ordo" if you used another name)
+REASSIGN OWNED BY ordo TO ordo_owner;
+ALTER DATABASE ordo OWNER TO ordo_owner;
+
+\connect ordo
+GRANT CONNECT ON DATABASE ordo TO ordo_app;
+GRANT USAGE ON SCHEMA public TO ordo_app;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+
+-- Records: read and write, no delete (records are voided, never deleted)
+GRANT SELECT, INSERT, UPDATE ON users, documents, projects, milestones, tasks, project_updates, settings, sections, sequences TO ordo_app;
+-- Configuration tables that may lose rows
+GRANT SELECT, INSERT, UPDATE, DELETE ON sessions, holidays TO ordo_app;
+-- Audit: append and read only
+GRANT SELECT, INSERT ON audit_log TO ordo_app;
+GRANT USAGE, SELECT ON SEQUENCE audit_log_id_seq TO ordo_app;
+GRANT SELECT ON schema_migrations TO ordo_app;
+
+-- Tables added by future migrations must be granted the same way (see docs/DEPLOYMENT.md).

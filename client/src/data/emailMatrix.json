@@ -1,0 +1,382 @@
+{
+ "source": "BDH-ADM-ARTA-01 Email Response Matrix, Rev. 1",
+ "templates": [
+  {
+   "code": "BDH-EM-COM-01",
+   "type": "Communication",
+   "stage": "Acknowledgement",
+   "title": "COMMUNICATION — Acknowledgement / Receipt",
+   "whenToUse": "Any letter, endorsement, inquiry, feedback, invitation, or coordination communication received by official BDH email or referred to email for reply.",
+   "required": "Sender name; date received; subject/matter; control number from BDH Ordo; receiving or action office.",
+   "subject": "COMMUNICATION – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Received for Evaluation",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nWe acknowledge receipt of your communication dated [DATE RECEIVED] regarding [SUBJECT/MATTER]. It has been recorded in our document log under Reference No. [REFERENCE NUMBER] and routed to the [RESPONSIBLE OFFICE/UNIT] for evaluation.\n\nStatus: Received – For Evaluation\n\nAction required from you: None at this time. Should any clarification be necessary, we will write to you through this same email address.\n\nNext step: The [RESPONSIBLE OFFICE/UNIT] will evaluate the matter and issue the appropriate reply or action on or before [DATE OF EXPECTED COMPLETION].\n\n« Insert only if the matter is NOT a Citizen’s Charter service: Please note that this communication is administrative in character and is not an application for a frontline service under the BDH Citizen’s Charter. It is nonetheless acted upon within a reasonable period consistent with the service standards of this Office.\n\nThank you for coordinating with Bataraza District Hospital.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-COM-02",
+   "type": "Communication",
+   "stage": "Update",
+   "title": "COMMUNICATION — Initial Update",
+   "whenToUse": "Sent after routing is completed, when the acting office and the working timeline have been fixed but no substantive action has yet been taken.",
+   "required": "Reference number; acting office; assigned action; target date; contact point for the acting office.",
+   "subject": "COMMUNICATION – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Under Evaluation",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nFurther to our acknowledgement of [DATE RECEIVED], we inform you that your communication under Reference No. [REFERENCE NUMBER] is now with the [RESPONSIBLE OFFICE/UNIT], which has been designated to act on the matter.\n\nStatus: Under Evaluation\n\nWorking timeline: [PROCESSING PERIOD], reckoned from [DATE RECEIVED].\nTarget date of reply or action: [DATE OF EXPECTED COMPLETION].\n\nAction required from you: None at this time.\n\nNext step: The [RESPONSIBLE OFFICE/UNIT] will complete its evaluation and communicate the resulting action to you in writing. You may direct queries on this reference number to [CONTACT OFFICE], [CONTACT DETAILS].\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-COM-03",
+   "type": "Communication",
+   "stage": "Status",
+   "title": "COMMUNICATION — Status / Processing Update",
+   "whenToUse": "Mid-process update, or notice of a one-time extension of the working timeline. Send BEFORE the original period lapses, never after.",
+   "required": "Reference number; current status; work already completed; reason for any extension; new final date.",
+   "subject": "COMMUNICATION – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Status Update",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nThis is a status update on your communication under Reference No. [REFERENCE NUMBER], received on [DATE RECEIVED].\n\nStatus: [STATUS]\n\nWork completed to date: [STATE THE CONCRETE STEP/S ALREADY TAKEN — e.g. records verified, matter deliberated by the [COMMITTEE/UNIT], draft reply under review by the Chief of Hospital].\n\n« Insert only where an extension is necessary: The original working period of [PROCESSING PERIOD] requires a one-time extension of the same duration for the following reason: [REASON FOR EXTENSION]. The final date of release is [DATE OF EXPECTED COMPLETION]. This notice is issued prior to the lapse of the original period, consistent with Section 9 (b) of R.A. No. 11032 and its Implementing Rules. Kindly acknowledge receipt of this notice by replying to this email.\n\nAction required from you: [ACTION REQUIRED FROM CLIENT / None at this time].\n\nNext step: [STATE WHAT BDH WILL DO NEXT AND WHEN].\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-COM-04",
+   "type": "Communication",
+   "stage": "Follow-Up",
+   "title": "COMMUNICATION — Follow-Up / Additional Information Required",
+   "whenToUse": "The matter cannot proceed without a specific clarification, document, or authorisation from the sender.",
+   "required": "Reference number; the exact item lacking; why it is necessary; how to submit it; period the clock is held.",
+   "subject": "COMMUNICATION – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Awaiting Additional Information",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nIn connection with your communication under Reference No. [REFERENCE NUMBER], we require the following in order to act on the matter:\n\n1. [DEFICIENCY/DEFICIENCIES — state the exact item, not a general request for “additional requirements”]\nReason it is necessary: [BASIS OR OPERATIONAL REASON]\nHow to submit: [MODE — reply to this email with a scanned copy / submit at the [CONTACT OFFICE]]\n\nThis is the complete list of what is lacking. No further requirement will be imposed on this transaction other than those stated above and those already published in the BDH Citizen’s Charter.\n\nStatus: Awaiting Additional Information\n\nEffect on the timeline: The working period is held in abeyance and will resume upon our receipt of the item(s) above.\n\nNext step: Upon receipt, the [RESPONSIBLE OFFICE/UNIT] will resume action and inform you of the result.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-COM-05",
+   "type": "Communication",
+   "stage": "Final Closure",
+   "title": "COMMUNICATION — Final Closure / Disposition",
+   "whenToUse": "The reply, endorsement, or action has been completed and the record is released or closed in BDH Ordo.",
+   "required": "Reference number; the action taken; attachment or release details; date of closure; remedy or next avenue if the sender disagrees.",
+   "subject": "COMMUNICATION – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Closed",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nThis refers to your communication under Reference No. [REFERENCE NUMBER], received on [DATE RECEIVED].\n\nAction taken: [DECISION/DISPOSITION — state plainly what BDH did, e.g. the request for coordination was granted and the schedule confirmed / the matter was endorsed to [OFFICE] on [DATE] under our endorsement letter No. [___]].\n\n« Where applicable: The corresponding [DOCUMENT] is attached to this email / may be claimed at the [CONTACT OFFICE] during office hours.\n\n« Where applicable: Basis of the action — [LEGAL/POLICY BASIS].\n\nStatus: Closed\n\nThis transaction is now considered closed. Should you have a further or different concern, kindly file it as a new communication so that a new reference number may be assigned.\n\nThank you for coordinating with Bataraza District Hospital.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-REQ-01",
+   "type": "Request",
+   "stage": "Acknowledgement",
+   "title": "REQUEST — Acknowledgement / Receipt",
+   "whenToUse": "A request for a document, record, certification, information, or service is received. Send within one (1) working day of receipt.",
+   "required": "Sender; date received; service requested; reference number; completeness assessment; transaction classification and processing period per the Citizen’s Charter; action office.",
+   "subject": "REQUEST – [REFERENCE NUMBER] – [SUBJECT/MATTER] – [Complete – For Processing / Incomplete]",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nWe acknowledge receipt of your request dated [DATE RECEIVED] for [SUBJECT/MATTER], recorded under Reference No. [REFERENCE NUMBER] and assigned to the [RESPONSIBLE OFFICE/UNIT].\n\nAssessment of your submission: COMPLETE. All requirements prescribed for this service under the BDH Citizen’s Charter have been received.\n\nClassification of transaction: [Simple / Complex / Highly Technical]\nPrescribed processing period: [PROCESSING PERIOD] working days, reckoned from [DATE RECEIVED], the date of receipt of your complete requirements, pursuant to Section 9 of R.A. No. 11032.\nExpected date of release: [DATE OF EXPECTED COMPLETION]\n\nStatus: Complete – For Processing\n\nAction required from you: [None at this time / Settle the prescribed fee of [AMOUNT] at the Cashier, which is a condition for release].\n\nNext step: The [RESPONSIBLE OFFICE/UNIT] will process your request and notify you of the result on or before the date stated above. Kindly retain this email as your acknowledgement receipt for this transaction.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-REQ-02",
+   "type": "Request",
+   "stage": "Update",
+   "title": "REQUEST — Initial Update",
+   "whenToUse": "Processing has actually commenced; used to confirm the assigned processor, the reckoning date, and the release date.",
+   "required": "Reference number; confirmation that the clock has started; action office; release date and mode of release.",
+   "subject": "REQUEST – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Under Processing",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nYour request under Reference No. [REFERENCE NUMBER] is now under processing by the [RESPONSIBLE OFFICE/UNIT].\n\nStatus: Under Processing\n\nReckoning date: [DATE RECEIVED] (receipt of complete requirements)\nPrescribed processing period: [PROCESSING PERIOD] working days\nExpected date of release: [DATE OF EXPECTED COMPLETION]\nManner of release: [Emailed as a signed electronic copy / Released in hard copy at the [CONTACT OFFICE] upon presentation of a valid government-issued identification card].\n\nAction required from you: [ACTION REQUIRED FROM CLIENT / None at this time].\n\nNext step: We will notify you once the [REQUIRED DOCUMENT/S] is ready for release, or earlier should any matter require your attention. You need not follow up personally; the outcome does not depend on personal follow-up.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-REQ-03",
+   "type": "Request",
+   "stage": "Status",
+   "title": "REQUEST — Status / Processing Update",
+   "whenToUse": "Interim update on a live request, or written notice of the single allowable extension. Send before the prescribed period lapses.",
+   "required": "Reference number; current status; step completed; reason for extension; new final release date; acknowledgement of the notice.",
+   "subject": "REQUEST – [REFERENCE NUMBER] – [SUBJECT/MATTER] – [STATUS]",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nThis is a status update on your request under Reference No. [REFERENCE NUMBER].\n\nStatus: [Under Processing / Awaiting Verification / Under Evaluation]\n\nStep completed: [STATE THE CONCRETE STEP — e.g. records retrieved and verified against the 201 file / document drafted and endorsed for the signature of the approving officer].\nStep in progress: [STATE THE STEP AND THE OFFICE HOLDING IT].\n\n« Insert only where a one-time extension is necessary: The prescribed processing period of [PROCESSING PERIOD] working days is hereby extended once, for the same number of days, for the following reason: [REASON FOR EXTENSION]. The final date of release is [DATE OF EXPECTED COMPLETION]. This notice is given prior to the lapse of the original period pursuant to Section 9 (b) of R.A. No. 11032 and Rule VII of its Implementing Rules and Regulations. Kindly acknowledge receipt by replying to this email; your reply shall serve as proof of notice.\n\nAction required from you: [ACTION REQUIRED FROM CLIENT / None].\n\nNext step: [STATE WHAT BDH WILL DO AND BY WHEN].\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-REQ-04",
+   "type": "Request",
+   "stage": "Follow-Up",
+   "title": "REQUEST — Follow-Up / Additional Information Required",
+   "whenToUse": "The submission is incomplete or a deficiency is found. Issue at the earliest possible time; a deficiency not raised here may not be raised later.",
+   "required": "Reference number; itemised deficiency; basis for each item; mode and period of compliance; effect on the processing clock.",
+   "subject": "REQUEST – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Incomplete: Additional Requirement Required",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nWe refer to your request under Reference No. [REFERENCE NUMBER], received on [DATE RECEIVED].\n\nAssessment of your submission: INCOMPLETE.\n\nThe following specific item(s) are lacking:\n\n1. [DEFICIENCY 1 — name the exact document or datum]\nBasis: [CITIZEN’S CHARTER ENTRY / LEGAL/POLICY BASIS]\nHow to comply: [MODE OF SUBMISSION] 2. [DEFICIENCY 2]\nBasis: [LEGAL/POLICY BASIS]\nHow to comply: [MODE OF SUBMISSION]\n\nThis is the complete and final list of deficiencies for this transaction. No requirement outside the BDH Citizen’s Charter will be imposed, and we will not ask again for any document you have already submitted.\n\nStatus: Incomplete – Additional Requirement Required\n\nEffect on the processing period: The prescribed period of [PROCESSING PERIOD] working days will be reckoned from the date we receive your complete requirements, and is suspended in the meantime.\n\nPeriod to comply: [PERIOD]. Should we not hear from you within this period, the request will be tagged inactive and closed without prejudice to your refiling.\n\nNext step: Upon receipt of the item(s) above, we will confirm completeness and begin processing.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-REQ-05",
+   "type": "Request",
+   "stage": "Final Closure",
+   "title": "REQUEST — Final Closure / Disposition",
+   "whenToUse": "The request is approved and released, denied, or otherwise finally disposed of. Pair with the applicable variant in Part V.",
+   "required": "Reference number; decision; manner of release or basis of denial; date of release; remedy available.",
+   "subject": "REQUEST – [REFERENCE NUMBER] – [SUBJECT/MATTER] – [Approved / Denied / Completed]",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nThis refers to your request under Reference No. [REFERENCE NUMBER] for [SUBJECT/MATTER], received on [DATE RECEIVED].\n\nDecision: [DECISION/DISPOSITION]\nBasis: [LEGAL/POLICY BASIS]\n\n« If approved and released: The [REQUIRED DOCUMENT/S] is attached to this email / is available for release at the [CONTACT OFFICE] from [DATE], during office hours, upon presentation of a valid government-issued identification card. Any prescribed fee is stated in the attached order of payment.\n\n« If denied or disapproved: The request cannot be granted for the following reason: [REASON]. The applicable basis is [LEGAL/POLICY BASIS]. You may [STATE REMEDY — submit the missing legal requirement and refile / elevate the matter in writing to the Office of the Chief of Hospital within [PERIOD]].\n\nStatus: [Approved / Denied / Disapproved / Closed]\nDate of completion: [DATE]\n\nThis transaction is now closed in our records. Kindly retain Reference No. [REFERENCE NUMBER] for future reference.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-CPL-01",
+   "type": "Complaint",
+   "stage": "Acknowledgement",
+   "title": "COMPLAINT — Acknowledgement / Receipt",
+   "whenToUse": "Any complaint, grievance, or report of alleged discourtesy, delay, or service deficiency is received. Send within one (1) working day. Never prejudge.",
+   "required": "Complainant; date received; nature of the complaint as stated by the complainant; reference number; receiving unit; confidentiality assurance.",
+   "subject": "COMPLAINT – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Received for Evaluation",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nWe acknowledge receipt of your complaint dated [DATE RECEIVED] concerning [SUBJECT/MATTER, STATED NEUTRALLY AND AS DESCRIBED BY THE COMPLAINANT]. It has been recorded under Reference No. [REFERENCE NUMBER] and referred to the [RESPONSIBLE OFFICE/UNIT] for preliminary evaluation.\n\nStatus: Received – For Evaluation\n\nYour complaint will be evaluated under the applicable rules and procedures of this hospital and of the Civil Service Commission. This acknowledgement is not a finding on the merits of your complaint, and no conclusion has been reached at this stage.\n\nAction required from you: None at this time. Should additional information be needed, we will write to you.\n\nNext step: The [RESPONSIBLE OFFICE/UNIT] will conduct a preliminary evaluation and inform you of the result or of the next step on or before [DATE OF EXPECTED COMPLETION].\n\nConfidentiality: Your complaint and the identities of the persons involved will be handled with due regard for confidentiality and for the requirements of R.A. No. 10173 (Data Privacy Act of 2012). No retaliatory action will be taken against you for filing this complaint.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-CPL-02",
+   "type": "Complaint",
+   "stage": "Update",
+   "title": "COMPLAINT — Initial Update (Preliminary Assessment)",
+   "whenToUse": "Preliminary evaluation has begun and the handling office is fixed. Used to confirm the track without disclosing evaluative findings.",
+   "required": "Reference number; handling office; the process the complaint will undergo; indicative timeline; confidentiality reminder.",
+   "subject": "COMPLAINT – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Under Preliminary Assessment",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nFurther to our acknowledgement of [DATE RECEIVED], your complaint under Reference No. [REFERENCE NUMBER] is now under preliminary assessment by the [RESPONSIBLE OFFICE/UNIT].\n\nStatus: Under Evaluation\n\nWhat this stage involves: A determination of whether the matter falls within the jurisdiction of this hospital, whether the information on record is sufficient, and which procedure applies. It does not involve any finding of fault at this point.\n\nIndicative timeline: [PROCESSING PERIOD], from [DATE RECEIVED].\n\nAction required from you: None at this time.\n\nNext step: We will inform you in writing of the result of the preliminary assessment and of any further procedure to be undertaken. Details of the assessment, including any information relating to the person or persons complained against, cannot be disclosed while the matter is pending.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-CPL-03",
+   "type": "Complaint",
+   "stage": "Status",
+   "title": "COMPLAINT — Status / Processing Update",
+   "whenToUse": "The complaint has moved to formal evaluation or investigation, or the complainant has followed up while the matter is pending.",
+   "required": "Reference number; current stage; what may lawfully be disclosed; expected next milestone; non-retaliation and confidentiality assurance.",
+   "subject": "COMPLAINT – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Under Evaluation",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nThis is a status update on your complaint under Reference No. [REFERENCE NUMBER].\n\nStatus: [Under Evaluation / Under Investigation]\n\nStage reached: [STATE ONLY THE PROCEDURAL STAGE — e.g. the matter has been referred to the [COMMITTEE/UNIT] for evaluation / the concerned unit has been required to submit a written explanation].\n\nExpected next milestone: [MILESTONE] on or before [DATE OF EXPECTED COMPLETION].\n\nAction required from you: [ACTION REQUIRED FROM CLIENT / None at this time].\n\nPlease be informed that substantive details of an ongoing evaluation, including statements obtained and the identity or record of any person involved, cannot be released while the matter is pending. This is to protect the integrity of the process and the rights of all parties.\n\nWe reiterate that no retaliatory action will be taken against you for having filed this complaint.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-CPL-04",
+   "type": "Complaint",
+   "stage": "Follow-Up",
+   "title": "COMPLAINT — Follow-Up / Additional Information Required",
+   "whenToUse": "The complaint cannot proceed without particulars from the complainant. Must be specific and must not read as discouragement.",
+   "required": "Reference number; the exact particulars needed; why each is needed; period to respond; consequence of non-response.",
+   "subject": "COMPLAINT – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Awaiting Additional Information",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nIn order to properly evaluate your complaint under Reference No. [REFERENCE NUMBER], we respectfully request the following particulars:\n\n1. [PARTICULAR — e.g. the approximate date and time of the incident]\nWhy it is needed: [REASON — e.g. to identify the duty personnel on record for that shift] 2. [PARTICULAR — e.g. the unit or service area involved]\nWhy it is needed: [REASON]\n\nYou may reply to this email or submit the information at the [CONTACT OFFICE]. Only the items listed above are required; you are not obliged to submit anything further at this stage.\n\nStatus: Awaiting Additional Information\n\nPeriod to respond: [PERIOD]. If we do not receive a response within this period, the complaint will be evaluated on the basis of the information currently on record, or closed for insufficiency of particulars without prejudice to refiling.\n\nNext step: Upon receipt of the above, the [RESPONSIBLE OFFICE/UNIT] will resume its evaluation.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-CPL-05",
+   "type": "Complaint",
+   "stage": "Final Closure",
+   "title": "COMPLAINT — Final Closure / Disposition",
+   "whenToUse": "The complaint has been finally acted upon. Pair with the applicable disposition variant in Part VI.",
+   "required": "Reference number; disposition in general terms; corrective or systemic action where disclosable; remedy available to the complainant; confidentiality statement.",
+   "subject": "COMPLAINT – [REFERENCE NUMBER] – [SUBJECT/MATTER] – [Resolved / Closed]",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nThis refers to your complaint under Reference No. [REFERENCE NUMBER], received on [DATE RECEIVED].\n\nDisposition: [DECISION/DISPOSITION — stated in general terms; see the applicable variant in Part VI].\n\n« Where corrective action was taken: Appropriate corrective and preventive measures have been undertaken by the [RESPONSIBLE OFFICE/UNIT]. Any personnel action arising from this matter is governed by the 2017 Rules on Administrative Cases in the Civil Service and is confidential; it cannot be disclosed to third parties.\n\nStatus: [Resolved / Closed]\nDate of disposition: [DATE]\n\nRemedy available to you: If you are not satisfied with this disposition, you may elevate the matter in writing to the Office of the Chief of Hospital, or to the Anti-Red Tape Authority, the Civil Service Commission, or the 8888 Citizens’ Complaint Hotline.\n\nWe thank you for bringing this matter to our attention. Feedback of this kind allows Bataraza District Hospital to improve its services.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-GEN-01",
+   "type": "General",
+   "stage": "Acknowledgement",
+   "title": "GENERAL — Acknowledgement / Receipt",
+   "whenToUse": "A message that cannot yet be classified as a Communication, Request, or Complaint. Classification must be resolved within one (1) working day.",
+   "required": "Sender; date received; message as received; provisional reference number; the office assessing classification.",
+   "subject": "GENERAL – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Received for Evaluation",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nWe acknowledge receipt of your message dated [DATE RECEIVED] regarding [SUBJECT/MATTER], recorded under Reference No. [REFERENCE NUMBER].\n\nStatus: Received – For Evaluation\n\nYour message is being assessed by the [RESPONSIBLE OFFICE/UNIT] to determine the proper classification and the office that should act on it. Once classified, it will be handled under the corresponding procedure and, where it constitutes a request for a frontline service, under the processing period prescribed in the BDH Citizen’s Charter.\n\nAction required from you: None at this time.\n\nNext step: We will inform you of the classification and of the acting office on or before [DATE OF EXPECTED COMPLETION].\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-GEN-02",
+   "type": "General",
+   "stage": "Update",
+   "title": "GENERAL — Initial Update (Classification and Routing)",
+   "whenToUse": "The message has been classified and reclassified into its proper category and routed.",
+   "required": "Reference number; final classification; new reference number if reassigned; acting office; applicable processing period.",
+   "subject": "GENERAL – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Classified as [TRANSACTION TYPE]",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nYour message under Reference No. [REFERENCE NUMBER] has been assessed and classified as a [TRANSACTION TYPE].\n\nIt has been routed to the [RESPONSIBLE OFFICE/UNIT], which will act on it under the procedure applicable to that classification.\n\n« Where a new reference number is issued: For proper tracking, the matter now carries Reference No. [REFERENCE NUMBER]. Kindly use this number in all subsequent correspondence.\n\nStatus: [Received – For Evaluation / Complete – For Processing]\nApplicable period: [PROCESSING PERIOD], from [DATE RECEIVED].\n\nAction required from you: [ACTION REQUIRED FROM CLIENT / None at this time].\n\nNext step: The [RESPONSIBLE OFFICE/UNIT] will communicate with you directly on the progress and outcome of this matter.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-GEN-03",
+   "type": "General",
+   "stage": "Status",
+   "title": "GENERAL — Status / Processing Update",
+   "whenToUse": "A general inquiry remains pending, or the sender follows up before classification or action is completed.",
+   "required": "Reference number; current status; what has been done; expected next step and date.",
+   "subject": "GENERAL – [REFERENCE NUMBER] – [SUBJECT/MATTER] – [STATUS]",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nThis is a status update on your message under Reference No. [REFERENCE NUMBER].\n\nStatus: [STATUS]\n\nWhat has been done: [STATE THE CONCRETE STEP ALREADY TAKEN].\nWhat is in progress: [STATE THE STEP AND THE OFFICE HOLDING IT].\nExpected completion: [DATE OF EXPECTED COMPLETION].\n\nAction required from you: [ACTION REQUIRED FROM CLIENT / None at this time].\n\nNext step: [STATE WHAT BDH WILL DO NEXT].\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-GEN-04",
+   "type": "General",
+   "stage": "Follow-Up",
+   "title": "GENERAL — Follow-Up / Additional Information Required",
+   "whenToUse": "The message is too indefinite to classify or to act upon, and particulars are needed from the sender.",
+   "required": "Reference number; the specific particulars needed; how to supply them; period to respond.",
+   "subject": "GENERAL – [REFERENCE NUMBER] – [SUBJECT/MATTER] – Awaiting Additional Information",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nThank you for writing to Bataraza District Hospital. So that we may act on your message under Reference No. [REFERENCE NUMBER], we need the following:\n\n1. [PARTICULAR — e.g. the specific service or document you are seeking] 2. [PARTICULAR — e.g. the name of the patient or employee concerned, and your relationship to that person]\n\nWhy we are asking: [REASON]. Only the items above are needed.\n\nStatus: Awaiting Additional Information\n\nPeriod to respond: [PERIOD]. You may simply reply to this email.\n\nNext step: Upon receipt, we will classify your message and route it to the proper office, and inform you accordingly.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  },
+  {
+   "code": "BDH-EM-GEN-05",
+   "type": "General",
+   "stage": "Final Closure",
+   "title": "GENERAL — Final Closure / Disposition (including Referral)",
+   "whenToUse": "The inquiry has been answered, or the matter falls outside BDH jurisdiction and is being referred or endorsed.",
+   "required": "Reference number; the answer given or the proper office identified; whether the matter was endorsed and when; contact details of the receiving office where known.",
+   "subject": "GENERAL – [REFERENCE NUMBER] – [SUBJECT/MATTER] – [Closed / Referred to Proper Office]",
+   "body": "Dear [NAME OF CLIENT/SENDER],\n\nThis refers to your message under Reference No. [REFERENCE NUMBER], received on [DATE RECEIVED].\n\n« If answered: Our reply is as follows — [ANSWER, STATED PLAINLY]. The basis is [LEGAL/POLICY BASIS], where applicable.\n\n« If outside BDH jurisdiction: After evaluation, the matter falls within the mandate of the [NAME OF PROPER OFFICE/AGENCY] rather than this hospital. We have endorsed your message to that office on [DATE] under our endorsement letter No. [___], and furnished you a copy. You may follow up directly with [NAME OF PROPER OFFICE/AGENCY] at [CONTACT DETAILS]. We regret that we cannot act on the matter ourselves, and we have taken this step so that it is not left without appropriate action.\n\nStatus: [Closed / Referred to Proper Office]\n\nShould you have a further concern that falls within the services of this hospital, kindly write to us again so that a new reference number may be assigned.\n\nVery truly yours,\n\n[NAME OF SIGNATORY]\n[POSITION]\n[RESPONSIBLE OFFICE/UNIT] | Bataraza District Hospital\nBarangay Marangas, Bataraza, Palawan\nEmail: [CONTACT DETAILS]  |  Tel. No.: [CONTACT DETAILS]\n\n--------------------------------------------------------------------\nThis is an official communication of Bataraza District Hospital. Please cite Reference No. [REFERENCE NUMBER] in all follow-ups. Service-delivery concerns may be raised with the BDH Public Assistance and Complaints Desk (PACD) at [CONTACT DETAILS], or with the Anti-Red Tape Authority through the ARTA Complaints Center or the 8888 Citizens’ Complaint Hotline."
+  }
+ ],
+ "variants": [
+  {
+   "code": "REQ-V01",
+   "type": "Request",
+   "title": "Complete request",
+   "status": "Complete – For Processing",
+   "useWhen": "All Citizen’s Charter requirements have been received.",
+   "text": "Assessment of your submission: COMPLETE. All requirements prescribed for this service under the BDH Citizen’s Charter have been received on [DATE RECEIVED]. The prescribed processing period of [PROCESSING PERIOD] working days is reckoned from that date, and the expected date of release is [DATE OF EXPECTED COMPLETION]."
+  },
+  {
+   "code": "REQ-V02",
+   "type": "Request",
+   "title": "Incomplete request",
+   "status": "Incomplete – Additional Requirement Required",
+   "useWhen": "One or more prescribed requirements are lacking.",
+   "text": "Assessment of your submission: INCOMPLETE. The following specific item(s) are lacking: [DEFICIENCY/DEFICIENCIES]. The basis for each is [LEGAL/POLICY BASIS]. This is the complete and final list of deficiencies; no requirement outside the BDH Citizen’s Charter will be imposed. The processing period will be reckoned from our receipt of your complete requirements."
+  },
+  {
+   "code": "REQ-V03",
+   "type": "Request",
+   "title": "Request under processing",
+   "status": "Under Processing",
+   "useWhen": "The transaction is live and within the prescribed period.",
+   "text": "Your request is under processing by the [RESPONSIBLE OFFICE/UNIT]. The step completed is [STEP COMPLETED]; the step in progress is [STEP IN PROGRESS]. The expected date of release remains [DATE OF EXPECTED COMPLETION]."
+  },
+  {
+   "code": "REQ-V04",
+   "type": "Request",
+   "title": "Request awaiting verification",
+   "status": "Awaiting Verification",
+   "useWhen": "Records, identity, or authority to receive must be verified before release.",
+   "text": "Your request is awaiting verification of [ITEM BEING VERIFIED — e.g. the service record on file / the authority of the requesting party to receive the record]. This step is required by [LEGAL/POLICY BASIS] and is being undertaken within the prescribed processing period. No further submission is required from you for this step."
+  },
+  {
+   "code": "REQ-V05",
+   "type": "Request",
+   "title": "Request requiring coordination with another office",
+   "status": "Under Processing",
+   "useWhen": "Action depends on an input from another BDH unit or an external agency.",
+   "text": "Action on your request requires input from the [NAME OF OFFICE], to which we referred the matter on [DATE]. This hospital retains responsibility for your transaction and will follow through with that office. Should the coordination extend beyond the prescribed period, we will issue you a written extension notice before the period lapses."
+  },
+  {
+   "code": "REQ-V06",
+   "type": "Request",
+   "title": "Request approved",
+   "status": "Approved",
+   "useWhen": "The request has been favourably acted upon.",
+   "text": "Your request is APPROVED. The basis is [LEGAL/POLICY BASIS]. The [REQUIRED DOCUMENT/S] is attached to this email / may be claimed at the [CONTACT OFFICE] beginning [DATE] during office hours, upon presentation of a valid government-issued identification card. [State any prescribed fee and the manner of payment.]"
+  },
+  {
+   "code": "REQ-V07",
+   "type": "Request",
+   "title": "Request denied or disapproved",
+   "status": "Denied / Disapproved",
+   "useWhen": "The request cannot be granted. Must state the reason and the basis in writing.",
+   "text": "After evaluation, your request is DENIED. The reason is [REASON, STATED PLAINLY]. The applicable basis is [LEGAL/POLICY BASIS]. This denial is issued in writing pursuant to Section 9 of R.A. No. 11032. You may [STATE REMEDY — cure the stated ground and refile / elevate the matter in writing to the Office of the Chief of Hospital within [PERIOD]]. The outcome of this transaction does not depend on personal follow-up or intervention."
+  },
+  {
+   "code": "REQ-V08",
+   "type": "Request",
+   "title": "Request referred to another office",
+   "status": "Referred to Proper Office",
+   "useWhen": "The subject matter lies with another office or agency.",
+   "text": "The service you are seeking falls within the mandate of the [NAME OF PROPER OFFICE/AGENCY]. We have endorsed your request to that office on [DATE] under endorsement letter No. [___] and furnished you a copy, so that the matter is not left without appropriate action. You may follow up directly at [CONTACT DETAILS]. Our reference number for this transaction is closed upon endorsement."
+  },
+  {
+   "code": "REQ-V09",
+   "type": "Request",
+   "title": "Request requiring additional information",
+   "status": "Awaiting Additional Information",
+   "useWhen": "A clarification, not a prescribed requirement, is needed to proceed.",
+   "text": "We require the following clarification in order to proceed: [SPECIFIC ITEM]. This is needed because [REASON]. The processing period is held in abeyance and will resume upon our receipt of your reply. Kindly respond within [PERIOD]."
+  },
+  {
+   "code": "REQ-V10",
+   "type": "Request",
+   "title": "Request completed / released",
+   "status": "Closed",
+   "useWhen": "The document or service has been released and the record is closed.",
+   "text": "Your request has been COMPLETED. The [REQUIRED DOCUMENT/S] was released on [DATE] by [MANNER OF RELEASE]. This transaction is now closed under Reference No. [REFERENCE NUMBER]. Kindly accomplish the attached Client Satisfaction Measurement (CSM) form; your feedback informs our reporting to the Anti-Red Tape Authority."
+  },
+  {
+   "code": "CPL-V01",
+   "type": "Complaint",
+   "title": "Complaint received and acknowledged",
+   "status": "Received – For Evaluation",
+   "useWhen": "On receipt, before any assessment.",
+   "text": "Your complaint has been received and recorded under Reference No. [REFERENCE NUMBER]. It will be evaluated under the applicable rules and procedures. This acknowledgement is not a finding on the merits, and no conclusion has been reached at this stage."
+  },
+  {
+   "code": "CPL-V02",
+   "type": "Complaint",
+   "title": "Complaint under preliminary assessment",
+   "status": "Under Evaluation",
+   "useWhen": "Jurisdiction, sufficiency, and applicable procedure are being determined.",
+   "text": "Your complaint is under preliminary assessment by the [RESPONSIBLE OFFICE/UNIT]. This stage determines whether the matter falls within the jurisdiction of this hospital, whether the information on record is sufficient, and which procedure applies. It does not involve any finding of fault."
+  },
+  {
+   "code": "CPL-V03",
+   "type": "Complaint",
+   "title": "Complaint requiring additional information",
+   "status": "Awaiting Additional Information",
+   "useWhen": "Specific particulars are needed from the complainant.",
+   "text": "To evaluate your complaint properly we respectfully request the following: [SPECIFIC PARTICULARS]. Each is needed because [REASON]. Only these items are required. Kindly respond within [PERIOD]."
+  },
+  {
+   "code": "CPL-V04",
+   "type": "Complaint",
+   "title": "Complaint referred to another office",
+   "status": "Referred to Proper Office",
+   "useWhen": "Another office or agency has jurisdiction, in whole or in part.",
+   "text": "The matter you raised falls within the mandate of the [NAME OF PROPER OFFICE/AGENCY]. We endorsed your complaint to that office on [DATE] under endorsement letter No. [___] and furnished you a copy. You may follow up directly at [CONTACT DETAILS]. We have taken this step so that your concern is not left without appropriate action."
+  },
+  {
+   "code": "CPL-V05",
+   "type": "Complaint",
+   "title": "Complaint under investigation / evaluation",
+   "status": "Under Evaluation",
+   "useWhen": "The matter has proceeded to formal evaluation or investigation.",
+   "text": "Your complaint is under evaluation by the [RESPONSIBLE OFFICE/UNIT]. The procedural stage reached is [STAGE]. Substantive details of an ongoing evaluation, including statements obtained and the identity or record of any person involved, cannot be released while the matter is pending. This protects the integrity of the process and the rights of all parties."
+  },
+  {
+   "code": "CPL-V06",
+   "type": "Complaint",
+   "title": "Complaint resolved",
+   "status": "Resolved",
+   "useWhen": "The concern has been addressed and the complainant may be so informed.",
+   "text": "Your complaint has been RESOLVED. The concern you raised regarding [SUBJECT/MATTER] has been addressed through [GENERAL DESCRIPTION OF THE RESOLUTION — e.g. the correction of the service lapse and the issuance of instructions to the unit concerned]. We thank you for bringing this to our attention."
+  },
+  {
+   "code": "CPL-V07",
+   "type": "Complaint",
+   "title": "Complaint where no violation or deficiency is established",
+   "status": "Closed",
+   "useWhen": "Evaluation did not establish a violation. Must be stated without disparaging the complainant.",
+   "text": "After evaluation, the information on record does not establish a violation or service deficiency in relation to [SUBJECT/MATTER]. The basis for this determination is [GENERAL BASIS, WITHOUT DISCLOSING CONFIDENTIAL PARTICULARS]. This is not a finding that your concern was unfounded in your own experience, and we appreciate that you raised it. If you have additional information, you may submit it and we will consider whether the matter should be reopened. You may also elevate the matter as stated below."
+  },
+  {
+   "code": "CPL-V08",
+   "type": "Complaint",
+   "title": "Complaint where corrective action is required",
+   "status": "Resolved",
+   "useWhen": "A deficiency was found and corrective or preventive measures were taken.",
+   "text": "The evaluation established a service deficiency in relation to [SUBJECT/MATTER]. Corrective and preventive measures have been undertaken by the [RESPONSIBLE OFFICE/UNIT], consisting of [GENERAL DESCRIPTION — e.g. the issuance of a service advisory and the retraining of the unit concerned]. Any personnel action arising from this matter is governed by the 2017 Rules on Administrative Cases in the Civil Service and is confidential; it cannot be disclosed to third parties."
+  },
+  {
+   "code": "CPL-V09",
+   "type": "Complaint",
+   "title": "Complaint that cannot be acted upon for insufficiency of information",
+   "status": "Closed",
+   "useWhen": "The complainant did not supply the particulars needed despite request.",
+   "text": "We requested the following particulars on [DATE]: [PARTICULARS]. As these were not received within [PERIOD], the complaint cannot be evaluated on the information presently on record and is closed for insufficiency of particulars. This closure is without prejudice: you may refile at any time with the particulars stated above, and the matter will be taken up anew."
+  },
+  {
+   "code": "CPL-V10",
+   "type": "Complaint",
+   "title": "Complaint outside BDH jurisdiction",
+   "status": "Referred to Proper Office",
+   "useWhen": "Neither the subject matter nor the persons involved fall under BDH authority.",
+   "text": "The matter raised does not fall within the authority of this hospital, as it involves [GENERAL DESCRIPTION]. The proper office is the [NAME OF PROPER OFFICE/AGENCY], to which we have endorsed your complaint on [DATE] with a copy furnished to you. You may also raise the matter with the Anti-Red Tape Authority, the Civil Service Commission, or the 8888 Citizens’ Complaint Hotline."
+  }
+ ],
+ "recording": {
+  "Received – For Evaluation": "Status: Received (set automatically on registration). After sending the acknowledgement, click Acknowledged today.",
+  "Complete – For Processing": "Status: In Progress. Set Clock start to the date the complete requirements were received.",
+  "Incomplete – Additional Requirement Required": "Status: Returned. Note the deficiency in Remarks. When the complete requirements arrive, change Clock start to that date.",
+  "Under Evaluation": "Status: In Progress.",
+  "Under Processing": "Status: In Progress.",
+  "Awaiting Verification": "Status: In Progress. Note “Awaiting verification” in Remarks.",
+  "Awaiting Additional Information": "Status: Returned. Note the item asked for in Remarks.",
+  "Referred to Proper Office": "Edit: tick Referred / endorsed, enter the office and the referral date (the endorsement number is issued). Click Released today when the endorsement is sent.",
+  "Approved": "Status: For Signature or For Release while the output is prepared; click Released today on release.",
+  "Denied": "Status: For Signature while the written notice is signed; click Released today when the signed notice is sent.",
+  "Disapproved": "Same as Denied.",
+  "Resolved": "Status: Closed. Note “Resolved” and the corrective action in Remarks.",
+  "Closed": "Status: Closed, or Released today if an output leaves the HRMU."
+ }
+}

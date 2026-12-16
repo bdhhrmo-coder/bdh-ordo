@@ -1,0 +1,22 @@
+{
+  "name": "bdh-ordo-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BDH Ordo — Document Register & Project Monitoring (API + web server)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/index.js",
+    "migrate": "node src/migrate.js",
+    "create-admin": "node scripts/create-admin.js",
+    "seed-demo": "node scripts/seed-demo.js",
+    "test": "node --test --test-concurrency=1 test/api.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "cookie-parser": "1.4.7",
+    "dotenv": "16.4.7",
+    "express": "4.21.2",
+    "pg": "8.13.1"
+  }
+}

@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { -webkit-font-smoothing: antialiased; }
+input, select, textarea { font-size: 16px; }
+@media (min-width: 768px) { input, select, textarea { font-size: 14px; } }
+
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+/* Transform only: dialogs stay fully opaque while they animate in. */
+@keyframes pop { from { transform: translateY(8px) scale(.98); } to { transform: none; } }
+.anim-slide { animation: slideIn .2s ease-out; }
+.anim-fade { animation: fadeIn .15s ease-out; }
+.anim-pop { animation: pop .16s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Login page entrance — skipped when the user prefers reduced motion. */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.anim-rise { animation: rise .45s ease-out both; }
+.anim-rise-2 { animation: rise .45s .08s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .anim-rise, .anim-rise-2 { animation: none; } }

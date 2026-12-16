@@ -1,0 +1,71 @@
+// BDH Ordo — Document Register & Project Monitoring server.
+// Serves the JSON API under /api and the built web client for everything else.
+import cookieParser from 'cookie-parser';
+import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadUser, requireAjax, requireAuth } from './auth.js';
+import { pool } from './db.js';
+import { migrate } from './migrate.js';
+import auditRoutes from './routes/audit.js';
+import authRoutes from './routes/auth.js';
+import dashboardRoutes from './routes/dashboard.js';
+import documentRoutes from './routes/documents.js';
+import projectRoutes from './routes/projects.js';
+import settingsRoutes from './routes/settings.js';
+import userRoutes from './routes/users.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+export function createApp() {
+  const app = express();
+  app.set('trust proxy', false);
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '200kb' }));
+  app.use(cookieParser());
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    next();
+  });
+
+  const api = express.Router();
+  api.use(requireAjax, loadUser);
+  api.get('/health', async (_req, res) => { await pool.query('SELECT 1'); res.json({ ok: true }); });
+  api.use('/auth', authRoutes);
+  api.use(requireAuth);
+  api.use('/users', userRoutes);
+  api.use('/settings', settingsRoutes);
+  api.use('/documents', documentRoutes);
+  api.use('/projects', projectRoutes);
+  api.use('/dashboard', dashboardRoutes);
+  api.use('/audit', auditRoutes);
+  api.use((_req, res) => res.status(404).json({ error: 'Not found.' }));
+  api.use((err, _req, res, _next) => {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    if (err.code === '23505') return res.status(409).json({ error: 'That value already exists.' });
+    console.error(new Date().toISOString(), err);
+    res.status(500).json({ error: 'Something went wrong on the server. It has been logged.' });
+  });
+  app.use('/api', api);
+
+  // Web client (built with `npm run build` in /client)
+  const dist = path.resolve(here, '..', process.env.CLIENT_DIST || '../client/dist');
+  if (fs.existsSync(dist)) {
+    app.use(express.static(dist, { index: false, maxAge: '1h' }));
+    app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+  } else {
+    app.get('/', (_req, res) => res.type('text').send('API is running. Build the client (client/dist) to serve the web app.'));
+  }
+  return app;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const port = Number(process.env.PORT || 8090);
+  const start = process.env.MIGRATE_ON_START === 'false' ? Promise.resolve() : migrate({ quiet: true });
+  start
+    .then(() => createApp().listen(port, () => console.log(`BDH Ordo running on http://localhost:${port}`)))
+    .catch(e => { console.error('Startup failed:', e.message); process.exit(1); });
+}
