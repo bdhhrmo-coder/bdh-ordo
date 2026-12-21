@@ -46,7 +46,7 @@ export function createApp() {
   api.use('/audit', auditRoutes);
   api.use((_req, res) => res.status(404).json({ error: 'Not found.' }));
   api.use((err, _req, res, _next) => {
-    if (err.status) return res.status(err.status).json({ error: err.message });
+    if (err.status) return res.status(err.status).json({ error: err.message, ...(err.problems ? { problems: err.problems } : {}) });
     if (err.code === '23505') return res.status(409).json({ error: 'That value already exists.' });
     console.error(new Date().toISOString(), err);
     res.status(500).json({ error: 'Something went wrong on the server. It has been logged.' });

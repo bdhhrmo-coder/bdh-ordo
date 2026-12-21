@@ -67,8 +67,8 @@ function cleanSections(v) {
 
 r.get('/requirements', ah(async (_req, res) => {
   const { rows } = await query(
-    `SELECT q.*, u.full_name AS owner_name, u.section_code AS owner_section
-       FROM qms_requirements q LEFT JOIN users u ON u.id = q.owner_user_id ORDER BY q.code`);
+    `SELECT q.*, u.full_name AS owner_name, u.section_code AS owner_section, cu.full_name AS due_confirmed_by_name
+       FROM qms_requirements q LEFT JOIN users u ON u.id = q.owner_user_id LEFT JOIN users cu ON cu.id = q.due_confirmed_by ORDER BY q.code`);
   res.json(rows);
 }));
 
@@ -102,12 +102,17 @@ r.patch('/requirements/:id', requireRole('admin'), ah(async (req, res) => {
     if (b.manual) after.manual = b.manual.toUpperCase();
     if (after.due_rule === 'end') { after.due_month = null; after.due_day = null; }
     checkRule(after);
+    // A confirmed due date that is changed must be confirmed again by the Document Controller.
+    const ruleChanged = ['frequency', 'due_rule', 'due_wd', 'due_month', 'due_day'].some(k => (before[k] ?? null) !== (after[k] ?? null));
+    if (before.due_confirmed && ruleChanged) { after.due_confirmed = false; after.due_confirmed_by = null; after.due_confirmed_at = null; }
     await c.query(
       `UPDATE qms_requirements SET manual=$1, clause=$2, title=$3, record_form=$4, responsible=$5, owner_user_id=$6, per_section=$7, sections=$8,
-         frequency=$9, due_rule=$10, due_wd=$11, due_month=$12, due_day=$13, notes=$14, active=$15 WHERE id=$16`,
+         frequency=$9, due_rule=$10, due_wd=$11, due_month=$12, due_day=$13, notes=$14, active=$15,
+         due_confirmed=$17, due_confirmed_by=$18, due_confirmed_at=$19 WHERE id=$16`,
       [after.manual, after.clause, after.title, after.record_form, after.responsible, after.owner_user_id, after.per_section, after.sections,
-       after.frequency, after.due_rule, after.due_wd, after.due_month, after.due_day, after.notes, after.active, before.id]);
-    const d = diff(before, after, REQ_KEYS);
+       after.frequency, after.due_rule, after.due_wd, after.due_month, after.due_day, after.notes, after.active, before.id,
+       after.due_confirmed, after.due_confirmed_by, after.due_confirmed_at]);
+    const d = diff(before, after, [...REQ_KEYS, 'due_confirmed']);
     if (!d) return;
     await writeAudit(c, req.user, { action: 'QMS_REQUIREMENT_UPDATED', entity: 'qms_requirement', entityId: before.id, target: `${before.code} · ${after.title}`, ...d, ip: clientIp(req) });
     const today = todayISO();
@@ -124,6 +129,19 @@ r.patch('/requirements/:id', requireRole('admin'), ah(async (req, res) => {
       await recomputeDues(c, after);
       await buildSchedule(c, req.user, Number(today.slice(0, 4)), before.id);
     }
+  });
+  res.json({ ok: true });
+}));
+
+/** Document Controller (Administrator) confirms that a requirement's due rule matches the approved manual. */
+r.post('/requirements/:id/confirm-due', requireRole('admin'), ah(async (req, res) => {
+  await tx(async c => {
+    const q = (await c.query('SELECT * FROM qms_requirements WHERE id = $1 FOR UPDATE', [req.params.id])).rows[0];
+    if (!q) throw notFound('Requirement not found.');
+    if (q.due_confirmed) throw bad('This due date is already confirmed.');
+    await c.query('UPDATE qms_requirements SET due_confirmed = true, due_confirmed_by = $1, due_confirmed_at = now() WHERE id = $2', [req.user.id, q.id]);
+    await writeAudit(c, req.user, { action: 'QMS_REQUIREMENT_DUE_CONFIRMED', entity: 'qms_requirement', entityId: q.id, target: `${q.code} · ${q.title}`,
+      next: { frequency: q.frequency, due_rule: q.due_rule, due_wd: q.due_wd, due_month: q.due_month, due_day: q.due_day }, ip: clientIp(req) });
   });
   res.json({ ok: true });
 }));
@@ -294,6 +312,46 @@ r.post('/schedule/:id/verify', requireRole(...MANAGERS), ah(async (req, res) => 
   res.json({ ok: true });
 }));
 
+/**
+ * Verify selected (Phase 1.1). Verified only: returning stays one line at a time with its own reason.
+ * Every line is checked on its own; if any line is not eligible nothing is saved and the lines are named.
+ * Each line gets its own audit row. Nothing is ever verified automatically.
+ */
+r.post('/schedule/verify-batch', requireRole(...MANAGERS), ah(async (req, res) => {
+  const idsIn = req.body?.ids;
+  if (!Array.isArray(idsIn) || !idsIn.length) throw bad('Select at least one line.');
+  if (idsIn.length > 200) throw bad('Verify at most 200 lines at a time.');
+  const lineIds = [...new Set(idsIn.map(String))];
+  if (lineIds.some(x => !/^[0-9a-f-]{36}$/i.test(x))) throw bad('A selected line is invalid.');
+  const n = lineIds.length;
+  await tx(async c => {
+    const problems = [];
+    const lines = [];
+    for (const id of lineIds) {
+      const l = (await c.query(`${LINE_SQL} WHERE l.id = $1 FOR UPDATE OF l`, [id])).rows[0];
+      if (!l) { problems.push({ id, line: id, reason: 'not found' }); continue; }
+      const name = lineTarget(l);
+      if (l.not_applicable) problems.push({ id, line: name, reason: 'marked not applicable' });
+      else if (!l.done_on) problems.push({ id, line: name, reason: 'nothing recorded yet' });
+      else if (l.verify_result) problems.push({ id, line: name, reason: `already ${l.verify_result.toLowerCase()}` });
+      else if (l.recorded_by === req.user.id) problems.push({ id, line: name, reason: 'you recorded it; another person must verify' });
+      else lines.push(l);
+    }
+    if (problems.length) {
+      const e = bad(`Nothing was verified. ${problems.length} selected line${problems.length > 1 ? 's are' : ' is'} not eligible: ` +
+        problems.map(p => `${p.line} (${p.reason})`).join('; ') + '.');
+      e.problems = problems;
+      throw e;
+    }
+    for (const l of lines) {
+      await c.query("UPDATE qms_schedule SET verify_result='Verified', verify_remark='', verified_by=$1, verified_at=now() WHERE id=$2", [req.user.id, l.id]);
+      await writeAudit(c, req.user, { action: 'QMS_LINE_VERIFIED', entity: 'qms_line', entityId: l.id, target: lineTarget(l),
+        next: { result: 'Verified', done_on: l.done_on, record_ref: l.record_ref }, details: `Verified in a batch of ${n}`, ip: clientIp(req) });
+    }
+  });
+  res.json({ ok: true, verified: n });
+}));
+
 r.post('/schedule/:id/not-applicable', requireRole(...MANAGERS), ah(async (req, res) => {
   const b = clean(req.body, { not_applicable: { type: 'bool', required: true }, reason: { type: 'text', max: 500 } });
   if (b.not_applicable && !b.reason) throw bad('Give the reason the line does not apply.');
@@ -377,7 +435,7 @@ r.get('/actions/:id', ah(async (req, res) => {
   const cfg = await config();
   const { rows: history } = await query(
     `SELECT ts, username, role, action, prev, next, details FROM audit_log WHERE entity = 'qms_action' AND entity_id = $1 ORDER BY id DESC`, [a.id]);
-  res.json({ ...a, ...actionState(a, todayISO(), cfg.holidays), history });
+  res.json({ ...a, ...actionState(a, todayISO(), cfg.holidays), history, escalations: await escalationsOf(query, a.id) });
 }));
 
 // Fields set when the item is opened (by HRMU or the QMS Coordinator) …
@@ -525,6 +583,61 @@ r.post('/actions/:id/verify', ah(async (req, res) => {
   res.json({ ok: true });
 }));
 
+/* ---------- Escalation history (Phase 1.1): evidence of escalations the SIR procedure already requires ---------- */
+async function escalationsOf(q, actionId) {
+  const { rows } = await q(
+    `SELECT e.id, e.level, e.escalated_to, e.escalated_at, e.remarks, e.response, e.response_on, e.response_recorded_at, e.created_at,
+            iu.full_name AS initiated_by_name, ru.full_name AS response_recorded_by_name
+       FROM qms_action_escalations e JOIN users iu ON iu.id = e.initiated_by LEFT JOIN users ru ON ru.id = e.response_recorded_by
+      WHERE e.action_id = $1 ORDER BY e.escalated_at, e.created_at`, [actionId]);
+  return rows;
+}
+
+r.post('/actions/:id/escalations', requireRole(...MANAGERS), ah(async (req, res) => {
+  const b = clean(req.body, {
+    level: { type: 'int', min: 1, max: 9, label: 'Escalation level' },
+    escalated_to: { type: 'text', required: true, max: 120, label: 'Escalated to' },
+    escalated_on: { type: 'date', required: true, label: 'Date escalated' },
+    escalated_time: { type: 'text', max: 5, label: 'Time escalated' },
+    remarks: { type: 'text', required: true, max: 2000, label: 'Remarks' }
+  });
+  if (b.escalated_on > todayISO()) throw bad('Date escalated cannot be in the future.');
+  if (b.escalated_time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(b.escalated_time)) throw bad('Time escalated must be HH:MM.');
+  const id = await tx(async c => {
+    const a = await actionFor(c, req.user, req.params.id, true);
+    if (a.cancelled) throw bad('This item is cancelled.');
+    const last = (await c.query('SELECT COALESCE(MAX(level), 0)::int AS n FROM qms_action_escalations WHERE action_id = $1', [a.id])).rows[0].n;
+    const level = b.level ?? last + 1;
+    const at = `${b.escalated_on} ${b.escalated_time || '00:00'}:00+08`;   // Manila time
+    const { rows } = await c.query(
+      `INSERT INTO qms_action_escalations (action_id, level, escalated_to, escalated_at, initiated_by, remarks) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
+      [a.id, level, b.escalated_to, at, req.user.id, b.remarks]);
+    await writeAudit(c, req.user, { action: 'QMS_ACTION_ESCALATED', entity: 'qms_action', entityId: a.id, target: `${a.ref_no} · ${a.title}`,
+      next: { level, escalated_to: b.escalated_to, escalated_at: at, escalation_id: rows[0].id }, details: b.remarks, ip: clientIp(req) });
+    return rows[0].id;
+  });
+  res.status(201).json({ id });
+}));
+
+r.post('/actions/:id/escalations/:eid/response', requireRole(...MANAGERS), ah(async (req, res) => {
+  const b = clean(req.body, {
+    response: { type: 'text', required: true, max: 2000, label: 'Management response' },
+    response_on: { type: 'date', required: true, label: 'Date of the response' }
+  });
+  if (b.response_on > todayISO()) throw bad('Date of the response cannot be in the future.');
+  await tx(async c => {
+    const a = await actionFor(c, req.user, req.params.id, true);
+    const e = (await c.query('SELECT * FROM qms_action_escalations WHERE id = $1 AND action_id = $2 FOR UPDATE', [req.params.eid, a.id])).rows[0];
+    if (!e) throw notFound('Escalation not found.');
+    if (e.response != null) throw bad('The management response is already recorded.');
+    await c.query('UPDATE qms_action_escalations SET response=$1, response_on=$2, response_recorded_by=$3, response_recorded_at=now() WHERE id=$4',
+      [b.response, b.response_on, req.user.id, e.id]);
+    await writeAudit(c, req.user, { action: 'QMS_ESCALATION_RESPONSE', entity: 'qms_action', entityId: a.id, target: `${a.ref_no} · ${a.title}`,
+      next: { level: e.level, escalated_to: e.escalated_to, response_on: b.response_on, escalation_id: e.id }, details: b.response, ip: clientIp(req) });
+  });
+  res.json({ ok: true });
+}));
+
 r.post('/actions/:id/cancel', requireRole(...MANAGERS), ah(async (req, res) => {
   const reason = String(req.body?.reason ?? '').trim();
   if (!reason) throw bad('Give the reason for cancelling (e.g. entered twice, complaint found not valid).');
@@ -560,7 +673,11 @@ export async function qmsSummary(user, year, quarter) {
       .sort((a, b) => a.key.localeCompare(b.key));
   };
   const open = actions.filter(a => a.open);
+  const openIds = open.map(a => a.id);
+  const escAwaiting = openIds.length ? (await query(
+    'SELECT count(*)::int AS n FROM qms_action_escalations WHERE response IS NULL AND action_id = ANY($1::uuid[])', [openIds])).rows[0].n : 0;
   const attentionNow = {
+    escalationsAwaitingResponse: escAwaiting,
     overdue: attention.filter(l => l.status === 'Overdue').length,
     dueSoon: attention.filter(l => l.status === 'Due soon').length,
     awaitingVerification: attention.filter(l => l.status === 'Submitted').length,
@@ -610,6 +727,68 @@ r.get('/dashboard', ah(async (req, res) => {
   const quarter = req.query.quarter ? Number(req.query.quarter) : null;
   if (quarter != null && ![1, 2, 3, 4].includes(quarter)) throw bad('Quarter must be 1 to 4.');
   res.json(await qmsSummary(req.user, year, quarter));
+}));
+
+/** Number on the QMS menu: section heads, their own overdue, due-soon and returned lines; Coordinator and
+ *  Document Controller, lines waiting for their verification (not recorded by them). Others: none. */
+r.get('/badge', ah(async (req, res) => {
+  const u = req.user;
+  if (u.role === 'owner') {
+    const lines = await loadLines(u, ['NOT l.not_applicable', "(l.done_on IS NULL OR l.verify_result = 'Returned')", 'l.due_date <= $1'], [addCalendarDays(todayISO(), 31)]);
+    const n = lines.filter(l => ['Overdue', 'Due soon', 'Returned'].includes(l.status)).length;
+    return res.json({ count: n, label: n ? `${n} of your QMS items are overdue, due soon or returned` : '' });
+  }
+  if (MANAGERS.includes(u.role)) {
+    const { rows } = await query('SELECT count(*)::int AS n FROM qms_schedule WHERE done_on IS NOT NULL AND verify_result IS NULL AND recorded_by IS DISTINCT FROM $1', [u.id]);
+    const n = rows[0].n;
+    return res.json({ count: n, label: n ? `${n} records waiting for your verification` : '' });
+  }
+  res.json({ count: 0, label: '' });
+}));
+
+/* ---------- Finalized quarterly reports (Phase 1.1): immutable, versioned snapshots ---------- */
+const REPORT_ROLES = ['admin', 'qms', 'hrmo', 'viewer'];   // hospital-wide figures: not for section-head accounts
+const SNAP_META = `s.id, s.year, s.quarter, s.period_from, s.period_to, s.version, s.data_cutoff_at, s.definitions_version, s.finalized_at, s.note,
+  u.full_name AS finalized_by_name`;
+
+r.get('/reports', requireRole(...REPORT_ROLES), ah(async (req, res) => {
+  const year = yearOf(req.query.year ?? todayISO().slice(0, 4));
+  const quarter = req.query.quarter ? Number(req.query.quarter) : null;
+  const { rows } = await query(
+    `SELECT ${SNAP_META} FROM qms_report_snapshots s JOIN users u ON u.id = s.finalized_by
+      WHERE s.year = $1 AND COALESCE(s.quarter, 0) = $2 ORDER BY s.version DESC`, [year, quarter ?? 0]);
+  res.json(rows);
+}));
+
+r.get('/reports/:id', requireRole(...REPORT_ROLES), ah(async (req, res) => {
+  const s = (await query(`SELECT ${SNAP_META}, s.figures FROM qms_report_snapshots s JOIN users u ON u.id = s.finalized_by WHERE s.id = $1`, [req.params.id])).rows[0];
+  if (!s) throw notFound('Report not found.');
+  const latest = (await query('SELECT MAX(version)::int AS v FROM qms_report_snapshots WHERE year = $1 AND COALESCE(quarter, 0) = COALESCE($2::int, 0)', [s.year, s.quarter])).rows[0].v;
+  res.json({ ...s, latest_version: latest });
+}));
+
+r.post('/reports/finalize', requireRole(...MANAGERS), ah(async (req, res) => {
+  const year = yearOf(req.body?.year);
+  const quarter = req.body?.quarter == null || req.body.quarter === '' ? null : Number(req.body.quarter);
+  if (quarter != null && ![1, 2, 3, 4].includes(quarter)) throw bad('Quarter must be 1 to 4.');
+  const note = String(req.body?.note ?? '').trim().slice(0, 1000);
+  const cutoff = new Date();
+  const figures = await qmsSummary(req.user, year, quarter);   // Coordinator and Document Controller see every section
+  if (!figures.scheduleExists) throw bad(`There is no ${year} schedule to report on.`);
+  const id = await tx(async c => {
+    await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`qms-report-${year}-${quarter ?? 0}`]);
+    const v = (await c.query('SELECT COALESCE(MAX(version), 0)::int + 1 AS v FROM qms_report_snapshots WHERE year = $1 AND COALESCE(quarter, 0) = $2', [year, quarter ?? 0])).rows[0].v;
+    if (v > 1 && !note) throw bad(`Version ${v - 1} is already final. Give the reason for a new version (e.g. late records received).`);
+    const { rows } = await c.query(
+      `INSERT INTO qms_report_snapshots (year, quarter, period_from, period_to, version, data_cutoff_at, figures, definitions_version, finalized_by, note)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
+      [year, quarter, figures.from, figures.to, v, cutoff, JSON.stringify(figures), DEFINITIONS_VERSION, req.user.id, note]);
+    await writeAudit(c, req.user, { action: 'QMS_REPORT_FINALIZED', entity: 'qms_report', entityId: rows[0].id,
+      target: `QMS report ${quarter ? `Q${quarter} ` : ''}${year} · version ${v}`,
+      next: { version: v, data_cutoff_at: cutoff.toISOString(), on_time_pct: figures.period.pct, definitions_version: DEFINITIONS_VERSION }, details: note, ip: clientIp(req) });
+    return rows[0].id;
+  });
+  res.status(201).json({ id });
 }));
 
 /** What is due from me (and, for the QMS Coordinator, what waits for my verification). */

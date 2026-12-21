@@ -181,3 +181,175 @@ describe('Dashboard endpoint', () => {
     assert.equal(rad.actionAnalytics.open, 0, 'the LAB SIR is not visible to Radiology');
   });
 });
+
+/* ---------- helpers for workflow tests ---------- */
+async function linesOf(who, filter = () => true) { return (await api(who, 'GET', `/qms/schedule?year=${year}`)).body.lines.filter(filter); }
+async function recordAs(who, line) {
+  const r = await api(who, 'PATCH', `/qms/schedule/${line.id}/record`, { done_on: today < line.due_date ? today : line.due_date, record_ref: 'Ref (test)' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+}
+
+describe('Verify selected', () => {
+  let byEnc, byCoord;
+  before(async () => {
+    const pool5 = await linesOf('coord', l => !l.per_section && !l.done_on);
+    byEnc = pool5.slice(0, 5); byCoord = pool5[5];
+    for (const l of byEnc) await recordAs('enc', l);
+    await recordAs('coord', byCoord);
+  });
+  test('V2 a batch with a line the Coordinator recorded is refused as a whole; the line is named', async () => {
+    const r = await api('coord', 'POST', '/qms/schedule/verify-batch', { ids: [...byEnc.map(l => l.id), byCoord.id] });
+    assert.equal(r.status, 400);
+    assert.match(r.body.error, new RegExp(byCoord.code));
+    assert.equal(r.body.problems.length, 1);
+    assert.ok((await linesOf('coord', l => byEnc.some(x => x.id === l.id))).every(l => l.status === 'Submitted'), 'nothing verified');
+  });
+  test('V3 a line not submitted is refused and named', async () => {
+    const pending = (await linesOf('coord', l => !l.done_on && !l.not_applicable))[0];
+    const r = await api('coord', 'POST', '/qms/schedule/verify-batch', { ids: [byEnc[0].id, pending.id] });
+    assert.equal(r.status, 400);
+    assert.match(r.body.error, /nothing recorded yet/);
+  });
+  test('V5 section heads, HRMU and AO/COH cannot use it', async () => {
+    for (const who of ['labhead', 'enc', 'coh']) assert.equal((await api(who, 'POST', '/qms/schedule/verify-batch', { ids: [byEnc[0].id] })).status, 403, who);
+  });
+  test('V4 only "Verified" exists in bulk; returning stays one line with a reason', async () => {
+    const r = await api('coord', 'POST', '/qms/schedule/verify-batch', { ids: [byEnc[0].id], result: 'Returned' });
+    assert.equal(r.status, 200);   // the result field is ignored: the batch can only verify
+    assert.equal((await api('coord', 'GET', `/qms/schedule/${byEnc[0].id}`)).body.status, 'Verified');
+  });
+  test('V1 a batch of 4 lines by another recorder: all verified, one audit row each', async () => {
+    const ids4 = byEnc.slice(1).map(l => l.id);
+    const r = await api('coord', 'POST', '/qms/schedule/verify-batch', { ids: ids4 });
+    assert.equal(r.status, 200); assert.equal(r.body.verified, 4);
+    const { rows } = await pool.query("SELECT entity_id FROM audit_log WHERE action = 'QMS_LINE_VERIFIED' AND details = 'Verified in a batch of 4'");
+    assert.deepEqual(rows.map(x => x.entity_id).sort(), [...ids4].sort());
+    assert.equal((await api('coord', 'POST', '/qms/schedule/verify-batch', { ids: ids4 })).status, 400, 'already verified');
+  });
+  test('B2 Coordinator badge counts records waiting for verification, not their own', async () => {
+    const b = (await api('coord', 'GET', '/qms/badge')).body;
+    assert.equal(b.count, 0, 'own record is not counted');
+    assert.equal((await api('dc', 'GET', '/qms/badge')).body.count, 1, 'DC can verify the Coordinator’s record');
+  });
+});
+
+describe('Escalation history', () => {
+  let sir;
+  before(async () => {
+    const r = await api('enc', 'POST', '/qms/actions', { kind: 'SIR', sir_no: 'T-ESC', classification: 'Minor', title: 'Escalation test', section_code: 'LAB', detected_on: today });
+    sir = r.body.id;
+  });
+  test('E1 three escalations on one SIR, levels 1 to 3, in order', async () => {
+    for (const to of ['Department head', 'Administrative Officer', 'Chief of Hospital']) {
+      const r = await api('coord', 'POST', `/qms/actions/${sir}/escalations`, { escalated_to: to, escalated_on: today, escalated_time: '09:30', remarks: `Overdue; escalated to ${to}` });
+      assert.equal(r.status, 201, JSON.stringify(r.body));
+    }
+    const a = (await api('coh', 'GET', `/qms/actions/${sir}`)).body;
+    assert.deepEqual(a.escalations.map(e => [e.level, e.escalated_to]), [[1, 'Department head'], [2, 'Administrative Officer'], [3, 'Chief of Hospital']]);
+    assert.equal(a.history.filter(h => h.action === 'QMS_ACTION_ESCALATED').length, 3);
+  });
+  test('E2 remarks are required; dates cannot be in the future', async () => {
+    assert.equal((await api('coord', 'POST', `/qms/actions/${sir}/escalations`, { escalated_to: 'COH', escalated_on: today })).status, 400);
+    assert.equal((await api('coord', 'POST', `/qms/actions/${sir}/escalations`, { escalated_to: 'COH', escalated_on: '2099-01-01', remarks: 'x' })).status, 400);
+  });
+  test('E3 management response recorded once', async () => {
+    const e = (await api('coord', 'GET', `/qms/actions/${sir}`)).body.escalations[2];
+    const url = `/qms/actions/${sir}/escalations/${e.id}/response`;
+    assert.equal((await api('coord', 'POST', url, { response: 'COH directed completion by Friday', response_on: today })).status, 200);
+    assert.equal((await api('coord', 'POST', url, { response: 'again', response_on: today })).status, 400);
+    const d = (await api('coord', 'GET', `/qms/dashboard?year=${year}`)).body;
+    assert.equal(d.current.escalationsAwaitingResponse, 2);
+  });
+  test('E4 section heads view their own item’s escalations but cannot record one', async () => {
+    assert.equal((await api('labhead', 'GET', `/qms/actions/${sir}`)).body.escalations.length, 3);
+    assert.equal((await api('labhead', 'POST', `/qms/actions/${sir}/escalations`, { escalated_to: 'COH', escalated_on: today, remarks: 'x' })).status, 403);
+    assert.equal((await api('radhead', 'GET', `/qms/actions/${sir}`)).status, 403);
+  });
+  test('E5 SIR flags and due dates are unchanged by escalations', async () => {
+    const a = (await api('coord', 'GET', `/qms/actions/${sir}`)).body;
+    const s = qms.actionState({ ...a, escalations: undefined }, today, new Set());
+    assert.equal(a.stage, 'For issuing');
+    assert.equal(a.issue_due, s.issue_due);
+  });
+});
+
+describe('Due-date confirmation', () => {
+  let req;
+  before(async () => { req = (await api('dc', 'GET', '/qms/requirements')).body.find(q => q.code === 'QR-002'); });
+  test('C3 the QMS Coordinator cannot confirm', async () => {
+    assert.equal((await api('coord', 'POST', `/qms/requirements/${req.id}/confirm-due`)).status, 403);
+  });
+  test('C1 the Document Controller confirms; recorded and audited', async () => {
+    assert.equal((await api('dc', 'POST', `/qms/requirements/${req.id}/confirm-due`)).status, 200);
+    const q = (await api('dc', 'GET', '/qms/requirements')).body.find(x => x.id === req.id);
+    assert.equal(q.due_confirmed, true); assert.equal(q.due_confirmed_by_name, 'DC');
+    assert.equal((await api('dc', 'POST', `/qms/requirements/${req.id}/confirm-due`)).status, 400, 'already confirmed');
+  });
+  test('C2 changing the due rule sets it back to not confirmed (audited); other edits keep it', async () => {
+    assert.equal((await api('dc', 'PATCH', `/qms/requirements/${req.id}`, { notes: 'edited note' })).status, 200);
+    assert.equal((await api('dc', 'GET', '/qms/requirements')).body.find(x => x.id === req.id).due_confirmed, true);
+    assert.equal((await api('dc', 'PATCH', `/qms/requirements/${req.id}`, { due_wd: 12 })).status, 200);
+    assert.equal((await api('dc', 'GET', '/qms/requirements')).body.find(x => x.id === req.id).due_confirmed, false);
+    const { rows } = await pool.query("SELECT next FROM audit_log WHERE action = 'QMS_REQUIREMENT_UPDATED' AND entity_id = $1 ORDER BY id DESC LIMIT 1", [req.id]);
+    assert.equal(rows[0].next.due_confirmed, false);
+  });
+});
+
+describe('Finalized report snapshots', () => {
+  let v1;
+  test('R1 finalize Q1: version 1 with period, cut-off, figures, definitions version, user and time', async () => {
+    const r = await api('coord', 'POST', '/qms/reports/finalize', { year, quarter: 1 });
+    assert.equal(r.status, 201, JSON.stringify(r.body));
+    v1 = (await api('coh', 'GET', `/qms/reports/${r.body.id}`)).body;
+    assert.equal(v1.version, 1); assert.equal(v1.quarter, 1); assert.equal(v1.year, year);
+    assert.equal(v1.definitions_version, qms.DEFINITIONS_VERSION);
+    assert.equal(v1.finalized_by_name, 'COORD');
+    assert.ok(v1.data_cutoff_at && v1.finalized_at);
+    assert.equal(v1.figures.period.due, (await api('coord', 'GET', `/qms/dashboard?year=${year}&quarter=1`)).body.period.due);
+  });
+  test('R3 a second version needs a reason', async () => {
+    assert.equal((await api('coord', 'POST', '/qms/reports/finalize', { year, quarter: 1 })).status, 400);
+  });
+  test('R2 a late record then a new version: version 2 has new figures, version 1 unchanged', async () => {
+    const late = (await linesOf('coord', l => !l.done_on && !l.not_applicable && !l.per_section && l.due_date <= `${year}-03-31` && l.due_date >= `${year}-01-01`))[0];
+    if (late) await recordAs('enc', late);
+    const r = await api('dc', 'POST', '/qms/reports/finalize', { year, quarter: 1, note: 'Late records received' });
+    assert.equal(r.status, 201);
+    const v2 = (await api('coh', 'GET', `/qms/reports/${r.body.id}`)).body;
+    assert.equal(v2.version, 2); assert.equal(v2.latest_version, 2);
+    const again = (await api('coh', 'GET', `/qms/reports/${v1.id}`)).body;
+    assert.deepEqual(again.figures, v1.figures, 'version 1 figures unchanged');
+    assert.equal(again.latest_version, 2);
+    const list = (await api('coh', 'GET', `/qms/reports?year=${year}&quarter=1`)).body;
+    assert.deepEqual(list.map(x => x.version), [2, 1]);
+  });
+  test('R4 section heads and HRMU cannot finalize; section heads cannot open hospital-wide snapshots', async () => {
+    assert.equal((await api('enc', 'POST', '/qms/reports/finalize', { year, quarter: 2 })).status, 403);
+    assert.equal((await api('labhead', 'POST', '/qms/reports/finalize', { year, quarter: 2 })).status, 403);
+    assert.equal((await api('labhead', 'GET', `/qms/reports/${v1.id}`)).status, 403);
+  });
+});
+
+describe('Access, badge and audit', () => {
+  test('B1 section head badge counts only own overdue, due soon and returned lines', async () => {
+    const b = (await api('labhead', 'GET', '/qms/badge')).body;
+    const mine = await linesOf('labhead', l => ['Overdue', 'Due soon', 'Returned'].includes(l.status));
+    assert.ok(mine.every(l => l.section_code === 'LAB'));
+    assert.equal(b.count, mine.length);   // only this year's schedule exists in the test database
+    assert.equal((await api('coh', 'GET', '/qms/badge')).body.count, 0);
+  });
+  test('A2 AO/COH is read only on every Phase 1.1 write', async () => {
+    const a = (await api('coord', 'GET', '/qms/actions')).body[0];
+    const q = (await api('coh', 'GET', '/qms/requirements')).body[0];
+    for (const [m, p, b] of [['POST', '/qms/schedule/verify-batch', { ids: [] }], ['POST', `/qms/actions/${a.id}/escalations`, {}],
+      ['POST', `/qms/requirements/${q.id}/confirm-due`], ['POST', '/qms/reports/finalize', { year }]]) assert.equal((await api('coh', m, p, b)).status, 403, p);
+  });
+  test('AU1 audit chain intact; every Phase 1.1 write has an audit row', async () => {
+    const v = await verifyChain(pool);
+    assert.ok(v.ok, `chain broken at ${v.brokenAt}`);
+    const { rows } = await pool.query(`SELECT action, count(*)::int AS n FROM audit_log WHERE action IN
+      ('QMS_ACTION_ESCALATED','QMS_ESCALATION_RESPONSE','QMS_REQUIREMENT_DUE_CONFIRMED','QMS_REPORT_FINALIZED') GROUP BY action ORDER BY action`);
+    assert.deepEqual(rows, [{ action: 'QMS_ACTION_ESCALATED', n: 3 }, { action: 'QMS_ESCALATION_RESPONSE', n: 1 },
+      { action: 'QMS_REPORT_FINALIZED', n: 2 }, { action: 'QMS_REQUIREMENT_DUE_CONFIRMED', n: 1 }]);
+  });
+});
