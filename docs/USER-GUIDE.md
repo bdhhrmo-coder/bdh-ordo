@@ -38,7 +38,8 @@ A project with no update for 14 days shows **Not updated** on the AO/COH dashboa
 1. Open **QMS Monitoring > My items**. It lists your activities due in the next 31 days, anything overdue, and your SIRs and actions.
 2. When an activity is done, open it and click **Record as done**: date done and where the signed record is filed. The QMS Coordinator verifies it or returns it with a reason.
 3. For a SIR, fill in the correction, root cause (with the date) and corrective action, then the completion date. Only the QMS Coordinator can extend a committed date.
-4. The red number on the QMS Monitoring menu is how many of your activities are overdue, due soon or returned.
+4. The red number on the QMS Monitoring menu is how many of your activities are overdue, due soon or returned, plus your overdue risk actions.
+5. **Risk owners**: each quarter (within 10 working days after it ends), open **Risks and opportunities**, open each of your entries and use **Update the status of your actions** (status and date completed). Other changes go through the Document Controller.
 
 ## QMS Coordinator
 - Create the year's schedule once in January (**Monitoring schedule > Create schedule**).
@@ -49,6 +50,13 @@ A project with no update for 14 days shows **Not updated** on the AO/COH dashboa
 
 ## Document Controller
 - **Requirements > Due date not yet confirmed**: check each due date against the manual, then click **Confirm due date**.
+- **Risks and opportunities**: validate new entries ("For validation"), rate them, and watch the flags. After the COH approves the register, **Approved versions > Record approved version**.
+- With the Compliance Focal Person: keep **Compliance** and **Licenses and permits** (below).
+
+## Compliance Focal Person
+- Each quarter: **Compliance**, open each obligation, **Record evaluation** (F, P, NC or N/A, details, date). For P or NC, fill in the catch-up plan (**Edit**). For NC, ask the QMS Coordinator to open the SIR, or link it.
+- Print **F01** and the **catch-up plan** for signature.
+- **Licenses and permits**: watch "Renewal due" and "Renewal overdue". When the renewal is filed, **Record renewal filed**; when the new license arrives, **Record new license**.
 
 ## If the system is down
 

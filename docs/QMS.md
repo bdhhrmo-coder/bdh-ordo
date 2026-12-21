@@ -1,4 +1,4 @@
-# QMS Monitoring (v1.6.1, Phase 1.1)
+# QMS Monitoring (v1.7.0, Phase 2)
 
 One place to see whether the monitoring activities required by the QMS manuals (AO-00 to AO-14) are done on time,
 and to follow every SIR, management review action and change review until it is closed.
@@ -14,6 +14,11 @@ where the record is filed. No attachments in this version. Never type patient or
 | HRMU encoder (`hrmo`) | Records lines and opens SIRs/actions from submissions received; cannot verify |
 | Section head / focal person (`owner`, must have a section) | Sees and records only their section's lines and lines assigned to them; updates their SIRs/actions (correction, root cause, action, dates) |
 | AO / COH (`viewer`) | Read only |
+| Compliance Focal Person (any role, named in setting `QMS_COMPLIANCE_FOCAL`) | With the Document Controller, maintains compliance obligations, quarterly evaluations, catch-up plans and licenses; sees all registers |
+
+Registers (Phase 2): the Document Controller (admin) and the HRMU encoder keep the ROA Register; risk owners
+(section heads) update only the status and completion dates of their own actions. Compliance obligations and licenses
+are kept by the Document Controller and the Compliance Focal Person only; the HRMU encoder can view them.
 
 Nobody verifies their own entry: the person who recorded a line, or who completed or is responsible for an action,
 cannot verify it. The assigned verifier (e.g. the internal auditor for an audit SIR) may verify actions.
@@ -67,12 +72,12 @@ In an action, **Escalations > Record escalation**: level (defaults to the next l
 Entries cannot be edited or deleted (database guard); every entry and response is audited. An action can have many
 escalations. The list shows "Last escalation" and the dashboard counts escalations still awaiting a response.
 
-## Dashboard (indicator definitions version 1.1)
+## Dashboard (indicator definitions version 1.2)
 
 | Area | Time frame | Indicators |
 |---|---|---|
 | Selected-period performance | Year or quarter chosen | On-time rate; done late; not done; breakdown by manual, section, responsible role or responsible person |
-| Current management attention | Today, all years | Overdue, due soon, waiting for verification, returned, escalations awaiting response, open and overdue actions |
+| Current management attention | Today, all years | Overdue, due soon, waiting for verification, returned, escalations awaiting response, open and overdue actions; (1.2) ROA entries with a flag, obligations rated NC this quarter, licenses with renewal due, overdue or expired |
 | 12-month trend | Last 12 months by due month | Lines due, done on time, not done by month end, on-time % (current month: only lines already due) |
 | SIR and corrective action analytics | Open now; closures in the selected period | Open by stage, source, classification, kind; age (0-30, 31-60, 61-90, over 90 days from detection); closed on time % |
 
@@ -81,12 +86,17 @@ escalations. The list shows "Last escalation" and the dashboard counts escalatio
 - Breakdowns: per-section lines count under the section, role "Section head", person = the section head account(s).
   Hospital-wide lines count under the responsible role and the assigned account. **"No section (hospital-wide role)"**
   means the activity belongs to a QMS role, not a section. **"No account assigned"** means nobody holds the account yet.
+- Version 1.2 only adds the three register numbers and a short register section in the quarterly report; all 1.1
+  definitions are unchanged. Reports finalized under 1.1 show no register section.
 - Every number is clickable and opens the matching filtered list. The chart has a "Show as table" switch.
 
 ## Menu badge
 
 QMS Monitoring shows a red count: for section heads, their own overdue, due-soon and returned lines; for the QMS
-Coordinator and Administrator, submitted lines waiting for verification that they did not record.
+Coordinator and Administrator, submitted lines waiting for verification that they did not record. Phase 2 adds
+register items the person must act on: risk owners, their overdue RTAP or opportunity actions; ROA editors, entries to
+report to the COH or with an overdue RTAP; Document Controller and Compliance Focal Person, licenses needing renewal
+action and obligations needing a catch-up plan or an SIR.
 
 ## Quarterly report: draft and finalized versions
 
@@ -96,6 +106,52 @@ indicator-definitions version. Snapshots cannot be changed or deleted (database 
 version 2, 3 … and needs a reason; older versions show "Superseded by version N". Each finalization is audited.
 The printout keeps "Prepared by: QMS Coordinator" and "Noted by: Chief of Hospital" for wet signature.
 Who can open finalized reports: Administrator, QMS Coordinator, HRMU and AO/COH. Section heads cannot (hospital-wide figures).
+
+## Risks and Opportunities Register (AO-03F03 Rev 1)
+
+QMS Monitoring > **Risks and opportunities**. Same columns, lists and formulas as the Excel register (checked
+against the Excel recalculated by LibreOffice, `server/test/fixtures/roa_excel_cases.json`):
+
+- **RS** = Occurrence × Severity × Degree of control (each 1-5), only when all three are entered.
+- **Rating**: compliance status NC → High; otherwise RS 65+ High; RS 28+ or Severity 5 Moderate; else Low.
+  Residual rating: the same rule on the residual ratings, without the NC rule.
+- **OS** = Σ feasibility score (1-4) × weight (5,5,5,2,2,2,3,1,2,3), only when all 10 are scored: 90+ Excellent,
+  60-89 Fair, below 60 Poor.
+- **Flags** (the Excel's column AD, in sentence case): Rate risk, RTAP needed, Report to COH, Rate residual,
+  Contingency plan needed, RTAP overdue, Rate opportunity, Opportunity plan needed, Opp. action overdue.
+- Dashboard = the Excel Dashboard sheet: ratings initial/residual, opportunities, flags, top 10 (residual score, or
+  initial if not yet re-rated), heat map (occurrence × severity), by source, by risk type.
+- New entries start "For validation"; RO numbers are given by the system. Entries are never deleted: drop them.
+- RTAP evaluated "Not effective": **Open SIR** from the entry (AO-03 Step 15); the SIR is linked to the entry.
+- **Approved versions**: after the COH approves the register on paper or by e-signature, the Document Controller
+  records it; the system saves a fixed copy of all entries with their ratings (version 2, 3 … need a reason).
+- Print (F03 layout, landscape) and CSV.
+
+## Compliance obligations (AO-04F01, AO-04F03)
+
+QMS Monitoring > **Compliance**. The master list with each obligation's latest quarterly evaluation (F, P, NC, N/A).
+Every evaluation is kept (one row per evaluation, never changed); the latest is the current status. The quarter is
+taken from the date evaluated. Flags: Not yet evaluated for the current quarter; Catch-up plan needed (P or NC without
+a commit date); Catch-up plan overdue; SIR needed (NC without a linked SIR); Linked ROA entry not marked NC.
+Prints: Master List (F01) and Catch-up Plan (F03), with signature lines. Obligations are never deleted: untick Active.
+
+## Licenses and permits (AO-04F02)
+
+QMS Monitoring > **Licenses and permits**. Status is calculated, never typed:
+- **File renewal by** = expiry date minus 1 month (AO-04), or the lead time set for the license (1-24 months).
+- Valid → **Renewal due** from `QMS_LICENSE_DUE_DAYS` (default 30) days before the file-by date → **Renewal overdue**
+  after it while not filed → **Filed, awaiting new license** once the filing date is recorded → **Expired** after the
+  expiry date. No expiry date → "No expiry".
+- When the new license arrives, **Record new license**: a new row is added and the old one is kept, marked
+  **Superseded** and locked. This tracks plan activity No. 16 (license and permit renewal).
+
+## One-time import of the Excel registers
+
+1. On a PC with Python and openpyxl: `python3 scripts/registers_from_excel.py <F03 Rev 1.xlsx> <F01 Rev 1.xlsx> registers.json`
+   (reads the RO- rows of the register and the rows of the master list; drops the "[To be filled by Risk Owner]" text).
+2. On the server: `npm run import-registers -- registers.json --as <admin username>` shows a preview and any problems.
+3. If the preview is right: the same command with `--apply`. One audit entry per row; an F01 status becomes the first
+   evaluation. The import refuses to run if a register already has rows.
 
 ## Database
 
@@ -107,3 +163,7 @@ Hardened installs: grant `SELECT, INSERT, UPDATE` on the three tables to `ordo_a
 indexes (submitted lines awaiting verification; actions by creation date; year and due-date indexes already exist
 from 004); setting `QMS_ESCALATION_TO`. Grants: `SELECT, INSERT, UPDATE ON qms_action_escalations` and
 `SELECT, INSERT ON qms_report_snapshots` to `ordo_app` (done by the migration when the role exists).
+`007_qms_registers.sql` (additive only): tables `qms_roa`, `qms_obligations`, `qms_obligation_evaluations` (insert only),
+`qms_licenses`, `qms_register_snapshots` (insert only); delete blocked on all of them; settings `QMS_ROA_UNITS`,
+`QMS_COMPLIANCE_FOCAL`, `QMS_LICENSE_DUE_DAYS`. Grants to `ordo_app` (done by the migration when the role exists):
+`SELECT, INSERT, UPDATE ON qms_roa, qms_obligations, qms_licenses` and `SELECT, INSERT ON qms_obligation_evaluations, qms_register_snapshots`.

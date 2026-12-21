@@ -1,5 +1,24 @@
 # BDH Ordo release notes
 
+## v1.7.0 (not released; branch qms-2, on top of v1.6.1)
+- QMS Monitoring gets three registers, replacing the Excel files (rules: `docs/QMS.md`):
+  **Risks and opportunities** (AO-03F03 Rev 1: same formulas, flags and dashboard as the Excel; approved versions kept
+  as fixed copies; Open SIR when an RTAP is not effective), **Compliance** (AO-04F01 master list, quarterly
+  evaluations kept per quarter, catch-up plan AO-04F03, SIR link) and **Licenses and permits** (AO-04F02, renewal
+  date = expiry minus 1 month, status calculated; a renewed license is a new row, the old one kept as superseded).
+- Compliance and licenses: maintained by the Document Controller and the Compliance Focal Person
+  (Administration > Deadlines & lists > `QMS_COMPLIANCE_FOCAL`, account username); HRMU encoder view only.
+  Risk owners update only the status and completion dates of their own ROA actions.
+- QMS dashboard, menu badge and quarterly report show register counts (definitions version 1.2).
+- Migration `007_qms_registers.sql` (additive; rows cannot be deleted). **New tables**: hardened installs must run, as `ordo_owner`:
+  `GRANT SELECT, INSERT, UPDATE ON qms_roa, qms_obligations, qms_licenses TO ordo_app;`
+  `GRANT SELECT, INSERT ON qms_obligation_evaluations, qms_register_snapshots TO ordo_app;` (the migration does it if `ordo_app` exists).
+- After migrating: set `QMS_COMPLIANCE_FOCAL`, then import the Excel registers once (preview first):
+  `python3 scripts/registers_from_excel.py <F03.xlsx> <F01.xlsx> registers.json`, then
+  `npm run import-registers -- registers.json --as <admin>` and again with `--apply`. Licenses are entered by hand
+  (the F02 had no rows).
+- No new packages. No email or SMS.
+
 ## v1.6.1 (not released; branch feature/qms-phase-1.1-dashboard-enhancement, on top of v1.6.0)
 - QMS dashboard rebuilt on the same page in four areas: selected-period performance (by manual, section, role or
   person), current management attention, 12-month trend (chart or table), SIR and action analytics. Numbers open the
