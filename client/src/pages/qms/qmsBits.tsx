@@ -14,6 +14,7 @@ export interface Line {
   code: string; manual: string; clause: string; title: string; record_form: string; responsible: string; frequency: string; per_section: boolean;
   owner_user_id: string | null; owner_name: string | null;
   status: LineStatus; open: boolean; late: boolean; accountable: string | null; accountable_section: string | null;
+  keys: Keys;
   history?: History[];
 }
 export interface History { ts: string; username: string; role: string; action: string; prev: Record<string, unknown> | null; next: Record<string, unknown> | null; details: string; }
@@ -29,18 +30,26 @@ export interface Action {
   eff_result: string | null; eff_verified_on: string | null; eff_verified_by_name: string | null; verify_remarks: string;
   reissue_of: string | null; reissue_of_ref: string | null; reissued_as: string | null; cancelled: boolean; cancel_reason: string | null;
   created_by_name: string; created_at: string;
+  escalation_count: number; escalations_awaiting: number; last_escalation: string | null;
   issue_due: string | null; rca_due: string | null; action_due: string | null; impl_check_due: string | null; eff_from: string | null; eff_due: string | null;
   stage: string; open: boolean; next_due: string | null; flags: string[]; overdue: boolean;
   history?: History[];
+  escalations?: Escalation[];
 }
 
 export interface Requirement {
   id: string; code: string; manual: string; clause: string; title: string; record_form: string; responsible: string;
   owner_user_id: string | null; owner_name: string | null; per_section: boolean; sections: string[] | null;
   frequency: 'Monthly' | 'Quarterly' | 'Semestral' | 'Yearly'; due_rule: 'end' | 'fixed'; due_wd: number; due_month: number | null; due_day: number | null;
-  notes: string; active: boolean;
+  notes: string; active: boolean; due_confirmed: boolean; due_confirmed_at: string | null; due_confirmed_by_name: string | null;
 }
 
+export type KeyName = 'manual' | 'section' | 'role' | 'person';
+export type Keys = Record<KeyName, string>;
+export const KEY_LABEL: Record<KeyName, string> = { manual: 'QMS manual', section: 'Section', role: 'Responsible role', person: 'Responsible individual' };
+export interface Escalation { id: string; level: number; escalated_to: string; escalated_at: string; remarks: string; initiated_by_name: string;
+  response: string | null; response_on: string | null; response_recorded_by_name: string | null; response_recorded_at: string | null; }
+export interface Counted { key: string; count: number; }
 export interface Rate { due: number; onTime: number; late: number; overdue: number; pct: number | null; }
 export interface Summary {
   today: string; year: number; quarter: number | null; from: string; to: string; scheduleExists: boolean;
@@ -49,6 +58,14 @@ export interface Summary {
     overdueList: { id: string; code: string; manual: string; title: string; period_label: string; due_date: string; accountable: string | null; status: string }[] };
   actions: { open: number; overdue: number; sirOpen: number; closedInRange: number; byStage: { stage: string; count: number }[];
     openList: { id: string; ref_no: string; kind: Kind; sir_no: string | null; title: string; section_name: string | null; responsible_name: string | null; stage: string; next_due: string | null; flags: string[]; overdue: boolean }[] };
+  definitionsVersion: string;
+  period: Rate & { breakdowns: Record<KeyName, (Rate & { key: string; open: number })[]> };
+  current: { overdue: number; dueSoon: number; awaitingVerification: number; returned: number; actionsOpen: number; actionsOverdue: number; escalationsAwaitingResponse: number;
+    overdueList: { id: string; code: string; manual: string; title: string; period_label: string; due_date: string; accountable: string | null; status: string; keys: Keys }[];
+    overdueActions: { id: string; ref_no: string; kind: Kind; sir_no: string | null; title: string; section_name: string | null; responsible_name: string | null; stage: string; next_due: string | null; flags: string[] }[] };
+  trend: { month: string; due: number; onTime: number; notDoneByMonthEnd: number; pct: number | null }[];
+  actionAnalytics: { open: number; byStage: Counted[]; bySource: Counted[]; byClassification: Counted[]; byKind: Counted[]; aging: Counted[];
+    closedInRange: number; closedOnTime: number; closedWithDue: number; closedOnTimePct: number | null };
 }
 
 export const MANAGERS = ['admin', 'qms'] as const;
@@ -76,6 +93,16 @@ export function StageBadge({ stage, overdue }: { stage: string; overdue?: boolea
 }
 
 /** Group key '—' = requirements owned by a QMS role, not by one section. */
+export const AGE_BUCKETS = ['0–30 days', '31–60 days', '61–90 days', 'Over 90 days'];
+/** Age in days of an open action (from detection, else from entry). */
+export const actionAge = (a: { detected_on: string | null; created_at: string }, today: string) => {
+  const c = new Date(a.created_at);
+  const from = a.detected_on ?? `${c.getFullYear()}-${String(c.getMonth() + 1).padStart(2, '0')}-${String(c.getDate()).padStart(2, '0')}`;
+  const [y1, m1, d1] = from.split('-').map(Number), [y2, m2, d2] = today.split('-').map(Number);
+  return Math.round((new Date(y2, m2 - 1, d2).getTime() - new Date(y1, m1 - 1, d1).getTime()) / 86400000);
+};
+export const ageBucket = (d: number) => d <= 30 ? AGE_BUCKETS[0] : d <= 60 ? AGE_BUCKETS[1] : d <= 90 ? AGE_BUCKETS[2] : AGE_BUCKETS[3];
+export const monthLabel = (ym: string) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 1).toLocaleDateString('en-PH', { month: 'short', year: '2-digit' });
 export const groupLabel = (k: string) => k === '—' ? 'Hospital-wide (QMS roles)' : k;
 export const pctTone = (p: number | null) => p == null ? '' : p >= 90 ? 'text-brand dark:text-pebble' : p >= 75 ? 'text-amber-700 dark:text-amber-400' : 'text-rose-700 dark:text-rose-400';
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

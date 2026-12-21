@@ -381,7 +381,11 @@ r.post('/schedule/:id/due', requireRole(...MANAGERS), ah(async (req, res) => {
 const ACTION_SQL = `
   SELECT a.*, s.name AS section_name, ru.full_name AS responsible_name, vu.full_name AS verifier_name,
          cu.full_name AS created_by_name, iu.full_name AS impl_verified_by_name, eu.full_name AS eff_verified_by_name,
-         ro.ref_no AS reissue_of_ref, (SELECT x.ref_no FROM qms_actions x WHERE x.reissue_of = a.id LIMIT 1) AS reissued_as
+         ro.ref_no AS reissue_of_ref, (SELECT x.ref_no FROM qms_actions x WHERE x.reissue_of = a.id LIMIT 1) AS reissued_as,
+         (SELECT count(*)::int FROM qms_action_escalations e WHERE e.action_id = a.id) AS escalation_count,
+         (SELECT count(*)::int FROM qms_action_escalations e WHERE e.action_id = a.id AND e.response IS NULL) AS escalations_awaiting,
+         (SELECT e.escalated_to || ' (level ' || e.level || ') on ' || to_char(e.escalated_at AT TIME ZONE 'Asia/Manila', 'Mon DD, YYYY')
+            FROM qms_action_escalations e WHERE e.action_id = a.id ORDER BY e.escalated_at DESC, e.created_at DESC LIMIT 1) AS last_escalation
     FROM qms_actions a
     LEFT JOIN sections s ON s.code = a.section_code
     LEFT JOIN users ru ON ru.id = a.responsible_user_id
