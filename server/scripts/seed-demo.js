@@ -14,11 +14,13 @@ const pw = 'Demo1234';
 const users = [
   ['demo.admin', 'Admin Demo', 'HRMU Head', 'admin'], ['demo.hr', 'Rosa Encoder', 'HR Assistant', 'hrmo'], ['demo.pacd', 'Pia Assist', 'PACD Staff', 'pacd'],
   ['demo.ao', 'Ana Officer', 'Administrative Officer V', 'viewer'], ['demo.coh', 'Dr. Carlo Head', 'Chief of Hospital', 'viewer'],
-  ['demo.lead', 'Leo Lead', 'Nurse III (CQI)', 'lead'], ['demo.lead2', 'Lara Lead', 'Med Tech II', 'lead']
+  ['demo.lead', 'Leo Lead', 'Nurse III (CQI)', 'lead'], ['demo.lead2', 'Lara Lead', 'Med Tech II', 'lead'],
+  ['demo.qms', 'Quinn Coordinator', 'QMS Coordinator', 'qms'], ['demo.lab', 'Lina Labhead', 'Chief Med Tech', 'owner', 'LAB'],
+  ['demo.nur', 'Nora Nurse', 'Chief Nurse', 'owner', 'NUR'], ['demo.eng', 'Ely Engineer', 'Engineering focal person', 'owner', 'ENG']
 ];
-for (const [u, n, p, r] of users) {
-  await pool.query('INSERT INTO users (username, full_name, position, role, password_hash, must_change_password) VALUES ($1,$2,$3,$4,$5,false) ON CONFLICT DO NOTHING',
-    [u, n, p, r, await hashPassword(pw)]);
+for (const [u, n, p, r, sec] of users) {
+  await pool.query('INSERT INTO users (username, full_name, position, role, section_code, password_hash, must_change_password) VALUES ($1,$2,$3,$4,$5,$6,false) ON CONFLICT DO NOTHING',
+    [u, n, p, r, sec ?? null, await hashPassword(pw)]);
 }
 
 async function session(username) {
@@ -60,5 +62,32 @@ await lead('POST', `/projects/${p1.id}/milestones`, { name: 'Canvass and purchas
 await lead('POST', `/projects/${p1.id}/milestones`, { name: 'Displays installed', target_date: day(120), weight: 3 });
 await lead('POST', `/projects/${p1.id}/milestones`, { name: 'Staff orientation done', target_date: day(170), weight: 1 });
 await lead('POST', `/projects/${p1.id}/updates`, { rag: 'On Track', summary: 'Canvass from three suppliers received.', next_steps: 'Prepare purchase request.' });
+// ---- QMS Monitoring: this year's schedule, most past lines done, a few SIRs and actions ----
+const qms = await session('demo.qms');
+const year = new Date().getFullYear();
+const today = day(0);
+const reqs = await qms('GET', '/qms/requirements');
+const eng = (await hr('GET', '/users/directory')).find(u => u.full_name === 'Ely Engineer');
+const calib = reqs.find(r => /calibrat/i.test(r.title));
+if (calib && eng) await (await session('demo.admin'))('PATCH', `/qms/requirements/${calib.id}`, { owner_user_id: eng.id });
+await qms('POST', '/qms/schedule/generate', { year });
+const { lines } = await qms('GET', `/qms/schedule?year=${year}`);
+let i = 0;
+for (const l of lines.filter(x => x.due_date < today)) {
+  i++;
+  if (i % 9 === 0) continue;                                         // left overdue
+  const late = i % 7 === 0;
+  const done = late ? (l.due_date < day(-10) ? day(-10) : today) : l.due_date;
+  await hr('PATCH', `/qms/schedule/${l.id}/record`, { done_on: done, record_ref: `${l.record_form || 'Record'} (demo)` });
+  if (i % 5 !== 0) await qms('POST', `/qms/schedule/${l.id}/verify`, { result: 'Verified' });
+}
+const sir1 = await hr('POST', '/qms/actions', { kind: 'SIR', sir_no: `${year}-001`, source: 'Internal audit', source_ref: 'IQA cycle 1 (demo)', classification: 'Minor',
+  title: 'Temperature log of reagent refrigerator not filled in on weekends', section_code: 'LAB', detected_on: day(-40), issued_on: day(-39), committed_date: day(-5) });
+await hr('PATCH', `/qms/actions/${sir1.id}`, { correction: 'Log completed from the data logger', root_cause: 'No weekend assignment', corrective_action: 'Weekend duty includes the log', rca_done_on: day(-30) });
+await hr('POST', '/qms/actions', { kind: 'SIR', sir_no: `${year}-002`, source: 'Complaint', source_ref: 'Complaint (demo)', classification: 'Major',
+  title: 'Discharge instructions not given in writing', section_code: 'NUR', detected_on: day(-12), issued_on: day(-11) });
+await hr('POST', '/qms/actions', { kind: 'MR action', source: 'Management review', source_ref: 'MR minutes (demo)', title: 'Update the quality objectives targets for next year', section_code: 'CQI', committed_date: day(20) });
+await hr('POST', '/qms/actions', { kind: 'Change review', source: 'Other', source_ref: 'MOC (demo)', title: 'Review the new OPD queue process after 3 months', section_code: 'NUR', detected_on: day(-30) });
+
 console.log(`Demo data loaded. Users (password ${pw}): ${users.map(u => u[0]).join(', ')}`);
 await pool.end();

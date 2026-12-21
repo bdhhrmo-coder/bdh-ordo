@@ -13,6 +13,8 @@ import LoginPage from './pages/LoginPage';
 import ProjectDetailPage from './pages/projects/ProjectDetailPage';
 import ProjectForm from './pages/projects/ProjectForm';
 import ProjectsPage from './pages/projects/ProjectsPage';
+import QmsPage from './pages/qms/QmsPage';
+import QmsReport from './pages/qms/QmsReport';
 import DocumentDrawer from './pages/register/DocumentDrawer';
 import DocumentForm from './pages/register/DocumentForm';
 import RegisterPage from './pages/register/RegisterPage';
@@ -41,7 +43,8 @@ function Gate() {
   if (me.must_change_password) return <div className="min-h-screen bg-slate-50 dark:bg-night"><ChangePassword forced onClose={() => undefined} /></div>;
 
   const docs = is('admin', 'hrmo', 'pacd', 'viewer');
-  const projects = is('admin', 'hrmo', 'viewer', 'lead');
+  const projects = is('admin', 'hrmo', 'viewer', 'lead', 'qms', 'owner');
+  const qms = is('admin', 'hrmo', 'qms', 'viewer', 'owner');
   return (
     <HashRouter>
       <Shell onNewDocument={() => setNewDoc(true)} onChangePassword={() => setPw(true)}>
@@ -50,7 +53,9 @@ function Gate() {
           {docs && <Route path="/register" element={<RegisterPage onOpen={setDocId} />} />}
           {projects && <Route path="/projects" element={<ProjectsPage onNew={() => setNewProject(true)} />} />}
           {projects && <Route path="/projects/:id" element={<ProjectDetailPage />} />}
-          {is('admin', 'hrmo', 'viewer') && <Route path="/audit" element={<AuditPage />} />}
+          {qms && <Route path="/qms" element={<QmsPage />} />}
+          {qms && <Route path="/qms/report" element={<QmsReport />} />}
+          {is('admin', 'hrmo', 'viewer', 'qms') && <Route path="/audit" element={<AuditPage />} />}
           {is('admin') && <Route path="/admin" element={<AdminPage />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

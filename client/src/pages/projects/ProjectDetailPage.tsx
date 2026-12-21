@@ -41,7 +41,7 @@ export default function ProjectDetailPage() {
   if (error) return <Card><Empty>{error} <Link to="/projects" className="underline">Back to projects</Link></Empty></Card>;
   if (!p) return <p className={`text-sm ${MUTED}`}>Loading…</p>;
   const open = !['Closed', 'Cancelled'].includes(p.status);
-  const work = open && is('admin', 'hrmo', 'lead');
+  const work = open && is('admin', 'hrmo', 'lead', 'owner');
   const run = async (fn: () => Promise<unknown>, msg: string) => {
     try { await fn(); toast(msg); notifyChanged(); reload(); return true; } catch (e) { toast((e as Error).message, 'error'); return false; }
   };
@@ -59,7 +59,7 @@ export default function ProjectDetailPage() {
         </>} />
 
       {p.health === 'Not Updated' && <div className="mb-4 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-4 py-2.5 text-sm text-amber-900 dark:text-amber-200">
-        No update for {p.days_since_update} days. {is('lead') ? 'Please post your two-weekly status update.' : `Remind ${p.lead_name ?? 'the lead'} to post an update.`}</div>}
+        No update for {p.days_since_update} days. {is('lead', 'owner') ? 'Please post your two-weekly status update.' : `Remind ${p.lead_name ?? 'the lead'} to post an update.`}</div>}
 
       {pending && (
         <div className={`${SURF} mb-4 rounded-lg p-4 space-y-2 shadow-sm`}>

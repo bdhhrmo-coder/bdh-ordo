@@ -34,6 +34,16 @@ The **Dashboard** shows what needs attention, ARTA deadline compliance and proje
 
 A project with no update for 14 days shows **Not updated** on the AO/COH dashboard.
 
+## QMS Monitoring — section heads and focal persons
+1. Open **QMS Monitoring > My items**. It lists your activities due in the next 31 days, anything overdue, and your SIRs and actions.
+2. When an activity is done, open it and click **Record as done**: date done and where the signed record is filed. The QMS Coordinator verifies it or returns it with a reason.
+3. For a SIR, fill in the correction, root cause (with the date) and corrective action, then the completion date. Only the QMS Coordinator can extend a committed date.
+
+## QMS Coordinator
+- Create the year's schedule once in January (**Monitoring schedule > Create schedule**).
+- Each week: **My items > Records waiting for my verification**, then the Dashboard for overdue items.
+- Each quarter: **Dashboard > Report for Qn**, print, sign, and have it noted by the COH.
+
 ## If the system is down
 
 A red banner appears at the top if BDH Ordo cannot reach the server. Do not close any open form: it is kept and you can save it once the banner goes away. Meanwhile, write new documents on the printed **paper register** (Register → Paper register; keep copies at the desk). Encode it as soon as the system is back and write “late-encoded, received <date>” in Remarks. For ARTA items, HRMU then opens **Edit** and sets **Clock start** to the actual date received, so the deadline is counted correctly. Tell HRMU, who will report the outage to ICTU.

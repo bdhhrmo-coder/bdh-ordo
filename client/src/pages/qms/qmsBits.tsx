@@ -1,0 +1,112 @@
+// QMS Monitoring: shared types, status badges and small pieces (server: routes/qms.js, rules: docs/QMS.md).
+import { Badge, type Tone } from '../../components/ui';
+import { fmtTs } from '../../lib/format';
+import type { Me } from '../../lib/types';
+import { FAINT, INK, MUTED } from '../../lib/ui';
+
+export type LineStatus = 'Not applicable' | 'Verified' | 'Returned' | 'Submitted' | 'Overdue' | 'Due soon' | 'Pending';
+export interface Line {
+  id: string; requirement_id: string; year: number; period: string; period_label: string; section_code: string | null; section_name: string | null;
+  due_date: string; due_moved: boolean; due_move_reason: string; done_on: string | null; record_ref: string; remarks: string;
+  recorded_by: string | null; recorded_by_name: string | null; recorded_at: string | null;
+  verify_result: 'Verified' | 'Returned' | null; verify_remark: string; verified_by: string | null; verified_by_name: string | null; verified_at: string | null;
+  not_applicable: boolean; na_reason: string;
+  code: string; manual: string; clause: string; title: string; record_form: string; responsible: string; frequency: string; per_section: boolean;
+  owner_user_id: string | null; owner_name: string | null;
+  status: LineStatus; open: boolean; late: boolean; accountable: string | null; accountable_section: string | null;
+  history?: History[];
+}
+export interface History { ts: string; username: string; role: string; action: string; prev: Record<string, unknown> | null; next: Record<string, unknown> | null; details: string; }
+
+export type Kind = 'SIR' | 'MR action' | 'Change review' | 'Other';
+export const KINDS: Kind[] = ['SIR', 'MR action', 'Change review', 'Other'];
+export interface Action {
+  id: string; ref_no: string; kind: Kind; sir_no: string | null; source: string; source_ref: string; classification: 'Minor' | 'Major' | 'Sentinel' | null;
+  title: string; description: string; section_code: string | null; section_name: string | null; responsible_user_id: string | null; responsible_name: string | null;
+  verifier_user_id: string | null; verifier_name: string | null; issued_by: string; detected_on: string | null; issued_on: string | null;
+  correction: string; root_cause: string; corrective_action: string; rca_done_on: string | null; committed_date: string | null; extension_reason: string;
+  completed_on: string | null; completed_by: string | null; impl_result: string | null; impl_verified_on: string | null; impl_verified_by_name: string | null;
+  eff_result: string | null; eff_verified_on: string | null; eff_verified_by_name: string | null; verify_remarks: string;
+  reissue_of: string | null; reissue_of_ref: string | null; reissued_as: string | null; cancelled: boolean; cancel_reason: string | null;
+  created_by_name: string; created_at: string;
+  issue_due: string | null; rca_due: string | null; action_due: string | null; impl_check_due: string | null; eff_from: string | null; eff_due: string | null;
+  stage: string; open: boolean; next_due: string | null; flags: string[]; overdue: boolean;
+  history?: History[];
+}
+
+export interface Requirement {
+  id: string; code: string; manual: string; clause: string; title: string; record_form: string; responsible: string;
+  owner_user_id: string | null; owner_name: string | null; per_section: boolean; sections: string[] | null;
+  frequency: 'Monthly' | 'Quarterly' | 'Semestral' | 'Yearly'; due_rule: 'end' | 'fixed'; due_wd: number; due_month: number | null; due_day: number | null;
+  notes: string; active: boolean;
+}
+
+export interface Rate { due: number; onTime: number; late: number; overdue: number; pct: number | null; }
+export interface Summary {
+  today: string; year: number; quarter: number | null; from: string; to: string; scheduleExists: boolean;
+  schedule: Rate & { dueSoon: number; overdueAll: number; awaitingVerification: number;
+    byManual: (Rate & { key: string; open: number })[]; bySection: (Rate & { key: string; open: number })[];
+    overdueList: { id: string; code: string; manual: string; title: string; period_label: string; due_date: string; accountable: string | null; status: string }[] };
+  actions: { open: number; overdue: number; sirOpen: number; closedInRange: number; byStage: { stage: string; count: number }[];
+    openList: { id: string; ref_no: string; kind: Kind; sir_no: string | null; title: string; section_name: string | null; responsible_name: string | null; stage: string; next_due: string | null; flags: string[]; overdue: boolean }[] };
+}
+
+export const MANAGERS = ['admin', 'qms'] as const;
+export const RECORDERS = ['admin', 'qms', 'hrmo'] as const;
+export const isManager = (me: Me | null) => !!me && (MANAGERS as readonly string[]).includes(me.role);
+export const isRecorder = (me: Me | null) => !!me && (RECORDERS as readonly string[]).includes(me.role);
+export const canRecordLine = (me: Me | null, l: Line) => isRecorder(me) ||
+  (!!me && me.role === 'owner' && ((!!l.section_code && l.section_code === me.section_code) || l.owner_user_id === me.id));
+export const isMineAction = (me: Me | null, a: Action) => !!me && ((!!a.section_code && a.section_code === me.section_code) || a.responsible_user_id === me.id);
+
+const LINE_TONE: Record<LineStatus, Tone> = {
+  'Not applicable': 'gray', Verified: 'green', Returned: 'rose', Submitted: 'blue', Overdue: 'rose', 'Due soon': 'amber', Pending: 'gray'
+};
+export const LINE_HINT: Record<LineStatus, string> = {
+  Pending: 'Not yet due', 'Due soon': 'Due within the warning period', Overdue: 'Past the due date, nothing recorded',
+  Submitted: 'Recorded, waiting for the QMS Coordinator to verify', Returned: 'Record returned: correct and record again',
+  Verified: 'Checked by the QMS Coordinator', 'Not applicable': 'Does not apply this period'
+};
+export const LineBadge = ({ s, late }: { s: LineStatus; late?: boolean }) =>
+  <span className="inline-flex gap-1 flex-wrap"><Badge tone={LINE_TONE[s]}>{s}</Badge>{late && s !== 'Overdue' && <Badge tone="amber">Late</Badge>}</span>;
+
+export function StageBadge({ stage, overdue }: { stage: string; overdue?: boolean }) {
+  const tone: Tone = overdue ? 'rose' : stage.startsWith('Closed – not') ? 'rose' : stage.startsWith('Closed') ? 'green' : stage === 'Cancelled' ? 'gray' : stage.startsWith('For') ? 'blue' : 'amber';
+  return <Badge tone={tone}>{stage}</Badge>;
+}
+
+/** Group key '—' = requirements owned by a QMS role, not by one section. */
+export const groupLabel = (k: string) => k === '—' ? 'Hospital-wide (QMS roles)' : k;
+export const pctTone = (p: number | null) => p == null ? '' : p >= 90 ? 'text-brand dark:text-pebble' : p >= 75 ? 'text-amber-700 dark:text-amber-400' : 'text-rose-700 dark:text-rose-400';
+export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export function dueRuleText(q: Requirement) {
+  if (q.due_rule === 'fixed') return `Every ${MONTHS[(q.due_month ?? 1) - 1]} ${q.due_day ?? '(last day)'}`;
+  return q.due_wd ? `${q.due_wd} working days after the ${q.frequency === 'Yearly' ? 'year' : 'period'}` : `By the end of the ${q.frequency === 'Yearly' ? 'year' : 'period'}`;
+}
+
+const ACTION_LABEL: Record<string, string> = {
+  QMS_LINE_RECORDED: 'Recorded as done', QMS_LINE_CORRECTED: 'Record corrected', QMS_LINE_VERIFIED: 'Verified', QMS_LINE_RETURNED: 'Returned',
+  QMS_LINE_NOT_APPLICABLE: 'Marked not applicable', QMS_LINE_REOPENED: 'Applies again', QMS_LINE_DUE_MOVED: 'Due date moved',
+  QMS_ACTION_CREATED: 'Opened', QMS_ACTION_UPDATED: 'Updated', QMS_ACTION_EXTENDED: 'Committed date extended',
+  QMS_ACTION_IMPLEMENTATION_CHECKED: 'Implementation checked', QMS_ACTION_EFFECTIVENESS_CHECKED: 'Effectiveness checked', QMS_ACTION_CANCELLED: 'Cancelled'
+};
+const short = (v: unknown) => v == null || v === '' ? '—' : String(v).length > 60 ? String(v).slice(0, 60) + '…' : String(v);
+export function HistoryList({ rows }: { rows?: History[] }) {
+  if (!rows?.length) return <p className={`text-sm ${MUTED}`}>No changes yet.</p>;
+  return (
+    <ol className="space-y-2.5">
+      {rows.map((h, i) => (
+        <li key={i} className="text-sm">
+          <div className={INK}><b>{ACTION_LABEL[h.action] ?? h.action}</b> <span className={`text-xs ${FAINT}`}>· {h.username} · {fmtTs(h.ts)}</span></div>
+          {h.next && <div className={`text-xs ${MUTED}`}>{Object.entries(h.next).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${h.prev && k in h.prev ? `${short(h.prev[k])} → ` : ''}${short(v)}`).join(' · ')}</div>}
+          {h.details && <div className={`text-xs ${MUTED}`}>“{h.details}”</div>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Label/value pair for drawers. */
+export const Info = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div className="min-w-0"><div className={`text-[11px] uppercase tracking-wide ${FAINT}`}>{label}</div><div className={`text-sm ${INK} break-words`}>{children || '—'}</div></div>
+);

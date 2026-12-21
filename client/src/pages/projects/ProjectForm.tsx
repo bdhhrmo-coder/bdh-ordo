@@ -17,7 +17,7 @@ export default function ProjectForm({ project, onClose, onSaved }: { project?: P
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (k: keyof typeof f, v: string) => { setF(x => ({ ...x, [k]: v })); setErrors(e => ({ ...e, [k]: '' })); };
-  const leads = (people ?? []).filter(p => ['lead', 'hrmo', 'admin'].includes(p.role));
+  const leads = (people ?? []).filter(p => ['lead', 'owner', 'hrmo', 'admin'].includes(p.role));
 
   const save = async () => {
     const e: Record<string, string> = {};

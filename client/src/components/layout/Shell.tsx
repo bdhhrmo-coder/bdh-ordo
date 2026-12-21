@@ -1,6 +1,6 @@
 // App shell: role-based sidebar with item counts, sticky header with search (Ctrl/⌘+K),
 // one primary action, theme toggle and the user menu.
-import { ChevronDown, FilePlus2, FileText, FolderKanban, History, KeyRound, LayoutDashboard, LogOut, Menu, Moon, Search, Settings, Sun, X } from 'lucide-react';
+import { ChevronDown, ClipboardCheck, FilePlus2, FileText, FolderKanban, History, KeyRound, LayoutDashboard, LogOut, Menu, Moon, Search, Settings, Sun, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import seal from '../../assets/bdh-seal.png';
@@ -16,10 +16,11 @@ export const COPYRIGHT = `Copyright © ${YEAR}. All rights reserved.`;
 
 type CountKey = 'docs' | 'projects';
 const NAV: { to: string; label: string; icon: typeof FileText; roles: Role[]; end?: boolean; count?: CountKey }[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'hrmo', 'pacd', 'viewer', 'lead'], end: true },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'hrmo', 'pacd', 'viewer', 'lead', 'qms', 'owner'], end: true },
   { to: '/register', label: 'Document Register', icon: FileText, roles: ['admin', 'hrmo', 'pacd', 'viewer'], count: 'docs' },
-  { to: '/projects', label: 'Projects', icon: FolderKanban, roles: ['admin', 'hrmo', 'viewer', 'lead'], count: 'projects' },
-  { to: '/audit', label: 'Audit Trail', icon: History, roles: ['admin', 'hrmo', 'viewer'] },
+  { to: '/projects', label: 'Projects', icon: FolderKanban, roles: ['admin', 'hrmo', 'viewer', 'lead', 'qms', 'owner'], count: 'projects' },
+  { to: '/qms', label: 'QMS Monitoring', icon: ClipboardCheck, roles: ['admin', 'hrmo', 'qms', 'viewer', 'owner'] },
+  { to: '/audit', label: 'Audit Trail', icon: History, roles: ['admin', 'hrmo', 'viewer', 'qms'] },
   { to: '/admin', label: 'Administration', icon: Settings, roles: ['admin'] }
 ];
 
@@ -115,7 +116,7 @@ function HeaderSearch() {
     const f = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); ref.current?.focus(); } };
     window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
   }, []);
-  const canDocs = is('admin', 'hrmo', 'pacd', 'viewer'), canProjects = is('admin', 'hrmo', 'viewer', 'lead');
+  const canDocs = is('admin', 'hrmo', 'pacd', 'viewer'), canProjects = is('admin', 'hrmo', 'viewer', 'lead', 'qms', 'owner');
   const go = (text: string) => {
     // Project codes (PRJ-…) and lead accounts search Projects; everything else searches the Register.
     const toProjects = canProjects && (!canDocs || /^prj-/i.test(text));
@@ -138,7 +139,7 @@ export default function Shell({ children, onNewDocument, onChangePassword }:
   const [menu, setMenu] = useState(false);
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-night text-ink dark:text-slate-50">
-      <aside className="hidden lg:block fixed inset-y-0 left-0 w-60 bg-white dark:bg-gray-900 border-r border-slate-200 dark:border-slate-800 z-30"><Sidebar /></aside>
+      <aside className="hidden lg:block print:!hidden fixed inset-y-0 left-0 w-60 bg-white dark:bg-gray-900 border-r border-slate-200 dark:border-slate-800 z-30"><Sidebar /></aside>
       {menu && (
         <div className="lg:hidden fixed inset-0 z-50">
           <div className="absolute inset-0 bg-black/55" onClick={() => setMenu(false)} />
@@ -148,8 +149,8 @@ export default function Shell({ children, onNewDocument, onChangePassword }:
           </aside>
         </div>
       )}
-      <div className="lg:pl-60">
-        <header className="sticky top-0 z-40 bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-slate-800">
+      <div className="lg:pl-60 print:!pl-0">
+        <header className="print:hidden sticky top-0 z-40 bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-slate-800">
           <div className="h-16 flex items-center gap-2 px-3 sm:px-5">
             <button className={`${BTN_G} lg:hidden`} onClick={() => setMenu(true)} aria-label="Open menu"><Menu className="w-5 h-5" /></button>
             <img src={seal} alt="" className="lg:hidden w-8 h-8 rounded-full" />
@@ -161,7 +162,7 @@ export default function Shell({ children, onNewDocument, onChangePassword }:
           </div>
           <div className="md:hidden px-3 pb-3"><HeaderSearch /></div>
         </header>
-        <main className="p-3 sm:p-5 lg:p-6 max-w-[1500px]">{children}</main>
+        <main className="p-3 sm:p-5 lg:p-6 print:p-0 max-w-[1500px]">{children}</main>
       </div>
     </div>
   );

@@ -29,7 +29,7 @@ export default function ProjectsPage({ onNew }: { onNew: () => void }) {
 
   return (
     <>
-      <PageHeader title={is('lead') ? 'My projects' : 'Projects'} sub={loading ? 'Loading…' : `${rows.length} project${rows.length === 1 ? '' : 's'}`}
+      <PageHeader title={is('lead', 'owner') ? 'My projects' : 'Projects'} sub={loading ? 'Loading…' : `${rows.length} project${rows.length === 1 ? '' : 's'}`}
         actions={is('admin', 'hrmo') && <button className={BTN_P} onClick={onNew}><FolderPlus className="w-4 h-4" />New project</button>} />
       <div className={`${SURF} rounded-lg p-3 mb-4 grid sm:grid-cols-[1fr_auto] gap-2`}>
         <div className="relative"><Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -38,7 +38,7 @@ export default function ProjectsPage({ onNew }: { onNew: () => void }) {
           <option value="">All projects</option>{Object.entries(FLAGS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
       </div>
       <Card>
-        {error ? <Empty>{error}</Empty> : !rows.length ? <Empty>{loading ? 'Loading…' : is('lead') ? 'No projects are assigned to you yet.' : 'No projects yet.'}</Empty> : (
+        {error ? <Empty>{error}</Empty> : !rows.length ? <Empty>{loading ? 'Loading…' : is('lead', 'owner') ? 'No projects are assigned to you yet.' : 'No projects yet.'}</Empty> : (
           <Table head={<><TH>Project</TH><TH className="hidden md:table-cell">Lead</TH><TH className="hidden lg:table-cell">Next milestone</TH><TH className="hidden md:table-cell">Target</TH><TH>Status</TH><TH>Health</TH><TH className="hidden sm:table-cell">Last update</TH><TH>Progress</TH></>}>
             {rows.map(p => (
               <tr key={p.id} className={ROW}>

@@ -1,10 +1,11 @@
 // Shapes returned by the API (server/src/routes/*.js).
-export type Role = 'admin' | 'hrmo' | 'pacd' | 'viewer' | 'lead';
+export type Role = 'admin' | 'hrmo' | 'pacd' | 'viewer' | 'lead' | 'qms' | 'owner';
 export const ROLE_LABEL: Record<Role, string> = {
-  admin: 'Administrator (HRMU)', hrmo: 'HRMU encoder', pacd: 'Public Assistance (encode only)', viewer: 'AO / COH (view only)', lead: 'Project Lead'
+  admin: 'Administrator (HRMU)', hrmo: 'HRMU encoder', pacd: 'Public Assistance (encode only)', viewer: 'AO / COH (view only)', lead: 'Project Lead',
+  qms: 'QMS Coordinator', owner: 'Section head / focal person'
 };
 
-export interface Me { id: string; username: string; full_name: string; position: string; role: Role; must_change_password: boolean; }
+export interface Me { id: string; username: string; full_name: string; position: string; role: Role; section_code: string | null; must_change_password: boolean; }
 
 export type DocStatus = 'Received' | 'In Progress' | 'For Signature' | 'For Release' | 'Released' | 'Returned' | 'Closed' | 'Void';
 export const DOC_STATUSES: DocStatus[] = ['Received', 'In Progress', 'For Signature', 'For Release', 'Released', 'Returned', 'Closed'];

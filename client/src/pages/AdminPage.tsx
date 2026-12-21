@@ -9,7 +9,7 @@ import { ROLE_LABEL, type Role } from '../lib/types';
 import { BTN_P, BTN_S, BTN_XS, INK, INPUT, MUTED } from '../lib/ui';
 
 type Tab = 'users' | 'settings' | 'holidays' | 'sections' | 'numbers';
-interface U { id: string; username: string; full_name: string; position: string; role: Role; active: boolean; must_change_password: boolean; last_login_at: string | null; }
+interface U { id: string; username: string; full_name: string; position: string; role: Role; section_code: string | null; active: boolean; must_change_password: boolean; last_login_at: string | null; }
 
 function TempPassword({ who, pw, onClose }: { who: string; pw: string; onClose: () => void }) {
   return (
@@ -21,27 +21,30 @@ function TempPassword({ who, pw, onClose }: { who: string; pw: string; onClose: 
 }
 
 function Users() {
-  const { toast } = useSession();
+  const { toast, ref } = useSession();
   const { data, reload } = useApi<U[]>('/users');
-  const [form, setForm] = useState<{ username: string; full_name: string; position: string; role: Role } | null>(null);
+  const sections = (ref?.sections ?? []).filter(s => s.active);
+  const [form, setForm] = useState<{ username: string; full_name: string; position: string; role: Role; section_code: string } | null>(null);
   const [temp, setTemp] = useState<{ who: string; pw: string } | null>(null);
   const [err, setErr] = useState('');
   const create = async () => {
     try { const r = await api<{ temporaryPassword: string }>('POST', '/users', form); setTemp({ who: form!.full_name, pw: r.temporaryPassword }); setForm(null); reload(); }
     catch (e) { setErr((e as Error).message); }
   };
-  const update = async (u: U, patch: Partial<U>) => { try { await api('PATCH', `/users/${u.id}`, { full_name: u.full_name, role: u.role, ...patch }); toast('User updated'); reload(); } catch (e) { toast((e as Error).message, 'error'); } };
+  const update = async (u: U, patch: Partial<U>) => { try { await api('PATCH', `/users/${u.id}`, { full_name: u.full_name, role: u.role, section_code: u.section_code ?? '', ...patch }); toast('User updated'); reload(); } catch (e) { toast((e as Error).message, 'error'); } };
   const reset = async (u: U) => { try { const r = await api<{ temporaryPassword: string }>('POST', `/users/${u.id}/reset-password`); setTemp({ who: u.full_name, pw: r.temporaryPassword }); reload(); } catch (e) { toast((e as Error).message, 'error'); } };
   return (
-    <Card title="Users" action={<button className={BTN_XS} onClick={() => { setErr(''); setForm({ username: '', full_name: '', position: '', role: 'hrmo' }); }}><UserPlus className="w-3 h-3" />Add user</button>}>
+    <Card title="Users" action={<button className={BTN_XS} onClick={() => { setErr(''); setForm({ username: '', full_name: '', position: '', role: 'hrmo', section_code: '' }); }}><UserPlus className="w-3 h-3" />Add user</button>}>
       {!data ? <Empty>Loading…</Empty> : (
-        <Table head={<><TH>Name</TH><TH>Username</TH><TH>Role</TH><TH className="hidden md:table-cell">Last sign-in</TH><TH>Status</TH><TH /></>}>
+        <Table head={<><TH>Name</TH><TH>Username</TH><TH>Role</TH><TH>Section</TH><TH className="hidden md:table-cell">Last sign-in</TH><TH>Status</TH><TH /></>}>
           {data.map(u => (
             <tr key={u.id}>
               <TD><div className={`text-sm ${INK}`}>{u.full_name}</div><div className={`text-xs ${MUTED}`}>{u.position}</div></TD>
               <TD className="font-mono text-xs">{u.username}</TD>
               <TD><select aria-label={`Role of ${u.full_name}`} className={`${INPUT} !py-1 !text-xs !w-auto`} value={u.role} onChange={e => update(u, { role: e.target.value as Role })}>
                 {(Object.keys(ROLE_LABEL) as Role[]).map(r => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></TD>
+              <TD><select aria-label={`Section of ${u.full_name}`} className={`${INPUT} !py-1 !text-xs !w-auto`} value={u.section_code ?? ''} onChange={e => update(u, { section_code: e.target.value || null })}>
+                <option value="">—</option>{sections.map(s => <option key={s.code} value={s.code}>{s.code}</option>)}</select></TD>
               <TD className={`hidden md:table-cell text-xs ${MUTED}`}>{u.last_login_at ? fmtTs(u.last_login_at) : 'never'}</TD>
               <TD>{u.active ? <Badge tone="green">Active</Badge> : <Badge>Inactive</Badge>}{u.must_change_password && u.active && <Badge tone="amber" className="ml-1">Temp. password</Badge>}</TD>
               <TD className="whitespace-nowrap space-x-1">
@@ -52,7 +55,7 @@ function Users() {
           ))}
         </Table>
       )}
-      <p className={`px-4 py-3 text-xs ${MUTED}`}>Accounts are never deleted; deactivate people who leave. Project leads use the “Project Lead” role and only see their own projects.</p>
+      <p className={`px-4 py-3 text-xs ${MUTED}`}>Accounts are never deleted; deactivate people who leave. Project leads use the “Project Lead” role and only see their own projects. Section heads and QMS focal persons use “Section head / focal person” with their section: they see only their section’s QMS items and projects they lead.</p>
       {form && (
         <Modal title="Add user" onClose={() => setForm(null)} footer={<><button className={BTN_S} onClick={() => setForm(null)}>Cancel</button><button className={BTN_P} onClick={create}><UserPlus className="w-4 h-4" />Create</button></>}>
           <Field label="Full name" required><input className={inputCls()} value={form.full_name} onChange={e => setForm({ ...form, full_name: e.target.value })} /></Field>
@@ -60,6 +63,8 @@ function Users() {
           <Field label="Username" required hint="Letters, numbers, dot or dash, e.g. jdelacruz"><input className={inputCls()} value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} /></Field>
           <Field label="Role" required><select className={inputCls()} value={form.role} onChange={e => setForm({ ...form, role: e.target.value as Role })}>
             {(Object.keys(ROLE_LABEL) as Role[]).map(r => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></Field>
+          <Field label="Section" required={form.role === 'owner'} hint="Needed for section heads and focal persons (their QMS items follow the section)."><select className={inputCls()} value={form.section_code} onChange={e => setForm({ ...form, section_code: e.target.value })}>
+            <option value="">—</option>{sections.map(s => <option key={s.code} value={s.code}>{s.code} · {s.name}</option>)}</select></Field>
           {err && <p className="text-sm text-rose-700 dark:text-rose-400">{err}</p>}
         </Modal>
       )}
@@ -139,7 +144,7 @@ function Numbers() {
   const { data, reload } = useApi<{ series: string; year: number; last_value: number }[]>('/settings/sequences');
   const [f, setF] = useState({ series: 'END', year: Number(ref?.today.slice(0, 4) ?? 2027), last_value: 0 });
   const save = async () => { try { await api('PUT', '/settings/sequences', f); toast('Counter updated'); reload(); } catch (e) { toast((e as Error).message, 'error'); } };
-  const label: Record<string, string> = { IN: 'Incoming (BDH-IN)', OUT: 'Outgoing (BDH-OUT)', INT: 'Internal (BDH-INT)', END: 'Endorsement (C-YYYY)', PRJ: 'Projects (PRJ)' };
+  const label: Record<string, string> = { IN: 'Incoming (BDH-IN)', OUT: 'Outgoing (BDH-OUT)', INT: 'Internal (BDH-INT)', END: 'Endorsement (C-YYYY)', PRJ: 'Projects (PRJ)', ACT: 'QMS SIR and actions (ACT)' };
   return (
     <Card title="Number series">
       <div className={`px-4 py-3 text-sm ${MUTED}`}>Use this once, before go-live, to continue a series from the old tracker (e.g. set the Endorsement counter to the last C-number already issued). Counters can only move forward — numbers are never reused.</div>

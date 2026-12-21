@@ -1,5 +1,5 @@
 // Dashboard — what needs attention today, ARTA compliance, and project health.
-import { AlertTriangle, CalendarClock, Clock, FileStack, FolderKanban, Hourglass, ShieldCheck, TimerOff } from 'lucide-react';
+import { AlertTriangle, CalendarClock, CheckCheck, ClipboardCheck, Wrench, Clock, FileStack, FolderKanban, Hourglass, ShieldCheck, TimerOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Badge, Card, ControlNo, Empty, PageHeader, Person, ProgressBar } from '../components/ui';
@@ -17,6 +17,7 @@ interface Dash {
     attention: { id: string; control_no: string; subject: string; status: string; deadline: string | null; reason: string }[] };
   projects?: { active: number; delayed: number; atRisk: number; notUpdated: number; completed: number; upcomingMilestones: number; staleDays: number;
     list: { id: string; code: string; title: string; status: string; lead_name: string | null; target_date: string; progress: number; health: Health; days_since_update: number }[] };
+  qms?: { quarter: number; scheduleExists: boolean; onTimePct: number | null; due: number; overdue: number; dueSoon: number; awaitingVerification: number; actionsOpen: number; actionsOverdue: number };
 }
 
 // Alert cards (rose/amber) are tinted only when the value is non-zero; everything else stays calm.
@@ -42,7 +43,7 @@ export default function DashboardPage({ onOpenDoc }: { onOpenDoc: (id: string) =
   const { data, error } = useApi<Dash>('/dashboard');
   if (error) return <Card><Empty>{error}</Empty></Card>;
   if (!data) return <p className={`text-sm ${MUTED}`}>Loading…</p>;
-  const d = data.documents, p = data.projects;
+  const d = data.documents, p = data.projects, q = data.qms;
   const axis = dark ? '#9FB0A3' : '#4F635E', grid = dark ? '#263329' : '#D8E0D4';
   const months = d?.byMonth.map(m => ({ ...m, label: new Date(Number(m.month.slice(0, 4)), Number(m.month.slice(5)) - 1, 1).toLocaleDateString('en-PH', { month: 'short' }) }));
 
@@ -64,6 +65,17 @@ export default function DashboardPage({ onOpenDoc }: { onOpenDoc: (id: string) =
           {p && <Kpi label="At risk / Delayed" value={p.atRisk + p.delayed} hint={`${p.delayed} delayed${p.notUpdated ? ` · ${p.notUpdated} not updated in ${p.staleDays} days` : ''}`} icon={TimerOff} tone="rose" warn={p.atRisk + p.delayed + p.notUpdated > 0} to="/projects?flag=risk" />}
           {d && <Kpi label="Deadline compliance" value={d.compliance == null ? '—' : `${d.compliance}%`} hint={`${d.complianceBase} finished ARTA item${d.complianceBase === 1 ? '' : 's'}`} icon={ShieldCheck} tone="green" to="/register?flag=arta" />}
         </div>
+      )}
+      {q && (
+        <>
+          <h2 className={`text-sm font-semibold mb-2 ${INK}`}>QMS monitoring · Q{q.quarter}</h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+            <Kpi label="QMS on-time rate" value={q.onTimePct == null ? '—' : `${q.onTimePct}%`} hint={q.scheduleExists ? `${q.due} activities due so far this quarter` : 'Schedule not created yet'} icon={ClipboardCheck} tone="green" to="/qms?tab=dashboard" />
+            <Kpi label="QMS activities overdue" value={q.overdue} hint={`${q.dueSoon} due soon`} icon={AlertTriangle} tone="rose" warn={q.overdue > 0} to="/qms?tab=schedule&status=Overdue" />
+            <Kpi label="Waiting for verification" value={q.awaitingVerification} hint="Recorded, not yet checked" icon={CheckCheck} tone="brand" to="/qms?tab=schedule&status=Submitted" />
+            <Kpi label="Open SIRs and actions" value={q.actionsOpen} hint={`${q.actionsOverdue} overdue`} icon={Wrench} tone="rose" warn={q.actionsOverdue > 0} to="/qms?tab=actions" />
+          </div>
+        </>
       )}
 
       <div className={`grid ${d && p ? 'xl:grid-cols-2' : ''} gap-4 mb-4`}>
