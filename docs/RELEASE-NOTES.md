@@ -2,7 +2,7 @@
 
 ## Rebrand to Subay (not released; branch claude/project-thread-rq1i50, on top of v1.6.1)
 - New system name on screen: **Subay: BDH Document and Quality Monitoring System** (replaces "BDH Ordo").
-  Changed: browser tab title, login page (wordmark, welcome line, footer), sidebar name, server-down banner,
+  Changed: browser tab title, login page (wordmark, welcome line, footer, new description and a fourth feature line for QMS Monitoring), sidebar name, server-down banner,
   paper register printout, Email panel notes, QMS report footer and dashboard note, user guide, README, install guide prose.
 - Not changed (internal code name "ordo"): database and role names, `.env` keys, package and file names,
   the `X-Requested-With: ordo` header, Windows service `BDH-Ordo`, folder `C:\BDH\Ordo`, firewall rule name.

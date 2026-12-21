@@ -1,7 +1,7 @@
 // Sign-in page. Desktop: navy branding panel (left) + sign-in card (right). Mobile: stacked.
 // Sign-in logic is unchanged: POST /auth/login, server-side lockout, forced password change.
 // "Remember me" keeps the session for 7 days on that PC (unticked by default). No self-service reset: HRMU resets passwords.
-import { ArrowRight, CalendarClock, ChartNoAxesCombined, Eye, EyeOff, Files, LoaderCircle, Lock, ShieldCheck, User } from 'lucide-react';
+import { ArrowRight, CalendarClock, ChartNoAxesCombined, ClipboardCheck, Eye, EyeOff, Files, LoaderCircle, Lock, ShieldCheck, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import seal from '../assets/bdh-seal.png';
 import { YEAR } from '../components/layout/Shell';
@@ -12,8 +12,9 @@ import type { Me } from '../lib/types';
 const NAME = 'BDH Document and Quality Monitoring System';
 const FEATURES = [
   { icon: Files, t: 'Document & Records Management', d: 'Register, track, retrieve and keep official hospital records.' },
-  { icon: CalendarClock, t: 'ARTA Deadline Tracking', d: 'Monitor acknowledgment periods, prescribed timelines and compliance deadlines.' },
-  { icon: ChartNoAxesCombined, t: 'Hospital Project Monitoring', d: 'Track project implementation, milestones, deliverables and accomplishments.' }
+  { icon: CalendarClock, t: 'ARTA Deadline Tracking', d: 'Monitor acknowledgment periods and prescribed timelines.' },
+  { icon: ClipboardCheck, t: 'Quality Management (QMS) Monitoring', d: 'Monitor QMS activities and follow SIRs and actions to closure.' },
+  { icon: ChartNoAxesCombined, t: 'Hospital Project Monitoring', d: 'Track milestones, deliverables and accomplishments.' }
 ];
 
 /** Real availability: asks the server (which also checks the database) every 30 seconds. */
@@ -118,11 +119,11 @@ export default function LoginPage() {
       <section className="relative hidden lg:flex flex-col overflow-hidden bg-gradient-to-br from-[#142B49] via-[#132a4a] to-[#0B1C33] px-12 xl:px-16 py-10 xl:py-12">
         <PanelBackdrop />
         <div className="relative anim-rise"><Wordmark /></div>
-        <div className="relative my-auto py-8 max-w-xl anim-rise-2">
+        <div className="relative my-auto py-8 [@media(max-height:820px)]:py-4 max-w-xl anim-rise-2">
           <span className="block w-14 h-1 rounded-full bg-[#22A06B] mb-6" aria-hidden="true" />
-          <h2 className="text-5xl xl:text-[56px] font-extrabold tracking-tight text-white leading-[1.05]">One platform.<br />Clear accountability.</h2>
-          <p className="mt-5 text-lg text-[#BFD3F2] leading-relaxed">Connecting documents, records, people, and projects through one integrated administrative platform.</p>
-          <ul className="mt-9 space-y-5">
+          <h2 className="text-5xl xl:text-[56px] [@media(max-height:820px)]:text-[42px] font-extrabold tracking-tight text-white leading-[1.05]">One platform.<br />Clear accountability.</h2>
+          <p className="mt-5 text-lg text-[#BFD3F2] leading-relaxed">Follow every document, deadline, quality requirement and project from start to finish, in one place.</p>
+          <ul className="mt-9 space-y-5 [@media(max-height:820px)]:mt-6 [@media(max-height:820px)]:space-y-3">
             {FEATURES.map(f => (
               <li key={f.t} className="flex gap-4">
                 <span className="grid place-items-center w-12 h-12 shrink-0 rounded-xl bg-[#2563EB]/20 ring-1 ring-white/15"><f.icon className="w-6 h-6 text-white" /></span>
