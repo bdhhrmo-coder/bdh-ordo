@@ -44,6 +44,28 @@ export interface Requirement {
   notes: string; active: boolean; due_confirmed: boolean; due_confirmed_at: string | null; due_confirmed_by_name: string | null;
 }
 
+/** QMS manual titles (BDH-ADM-AO-xx). Short = for screens; full = official title, used in tooltips and the printed report. */
+export const MANUALS: Record<string, { short: string; full: string }> = {
+  'AO-00': { short: 'Quality Manual', full: 'Quality Manual' },
+  'AO-01': { short: 'Policy Manual', full: 'Policy Manual' },
+  'AO-02': { short: 'Documented Information', full: 'Control of Documented Information' },
+  'AO-03': { short: 'Risks and Opportunities', full: 'Risks and Opportunities Assessment' },
+  'AO-04': { short: 'Compliance Obligations', full: 'Identification, Access, Updating and Evaluation of Compliance Obligations' },
+  'AO-05': { short: 'Competence and Awareness', full: 'Competence and Awareness' },
+  'AO-06': { short: 'Management of Change', full: 'Management of Change' },
+  'AO-07': { short: 'Communication', full: 'Internal and External Communication' },
+  'AO-08': { short: 'Internal Quality Audit', full: 'Internal Quality Audit' },
+  'AO-09': { short: 'Nonconformity and Corrective Action', full: 'Nonconformity and Corrective Action' },
+  'AO-10': { short: 'Incident Reporting and Learning', full: 'Incident Reporting and Learning System' },
+  'AO-11': { short: 'Management Review', full: 'Management Review' },
+  'AO-12': { short: 'Monitoring and Measurement', full: 'Monitoring, Measurement, Analysis and Evaluation' },
+  'AO-13': { short: 'External Providers', full: 'Control of Externally Provided Products and Services' },
+  'AO-14': { short: 'Calibration', full: 'Calibration of Monitoring and Measuring Equipment' },
+};
+/** "AO-03 Risks and Opportunities"; unknown codes are shown as typed. */
+export const manualName = (code: string, full = false) => { const m = MANUALS[code]; return m ? `${code} ${full ? m.full : m.short}` : code; };
+export const manualFull = (code: string) => MANUALS[code] ? `BDH-ADM-${code} ${MANUALS[code].full}` : code;
+
 export type KeyName = 'manual' | 'section' | 'role' | 'person';
 export type Keys = Record<KeyName, string>;
 export const KEY_LABEL: Record<KeyName, string> = { manual: 'QMS manual', section: 'Section', role: 'Responsible role', person: 'Responsible individual' };

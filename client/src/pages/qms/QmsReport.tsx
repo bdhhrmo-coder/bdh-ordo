@@ -10,7 +10,7 @@ import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate, fmtTs } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { BTN_P, BTN_S, INPUT, MUTED } from '../../lib/ui';
-import { isManager, KEY_LABEL, type KeyName, type Summary } from './qmsBits';
+import { isManager, KEY_LABEL, manualName, type KeyName, type Summary } from './qmsBits';
 
 const T = 'w-full text-[12px] border-collapse [&_th]:border [&_td]:border [&_th]:border-slate-400 [&_td]:border-slate-400 [&_th]:px-2 [&_td]:px-2 [&_th]:py-1 [&_td]:py-1 [&_th]:text-left [&_th]:bg-slate-100 print:[&_th]:bg-slate-100';
 interface SnapMeta { id: string; year: number; quarter: number | null; version: number; data_cutoff_at: string; definitions_version: string; finalized_at: string; finalized_by_name: string; note: string; }
@@ -39,7 +39,7 @@ function ReportBody({ d, period, stamp }: { d: Summary; period: string; stamp: R
       {(['manual', 'section', 'role', 'person'] as KeyName[]).map((k, i) => (
         <section key={k} className="break-inside-avoid">{n(i + 2, `On-time rate by ${KEY_LABEL[k].toLowerCase()}`)}
           <table className={T}><thead><tr><th>{KEY_LABEL[k]}</th><th className="!text-right">Due</th><th className="!text-right">On time</th><th className="!text-right">Late</th><th className="!text-right">Overdue</th><th className="!text-right">Rate</th></tr></thead>
-            <tbody>{p.breakdowns[k].length ? p.breakdowns[k].map(r => <tr key={r.key}><td>{r.key}</td><td className="text-right">{r.due}</td><td className="text-right">{r.onTime}</td><td className="text-right">{r.late}</td><td className="text-right">{r.overdue}</td><td className="text-right font-semibold">{pct(r.pct)}</td></tr>)
+            <tbody>{p.breakdowns[k].length ? p.breakdowns[k].map(r => <tr key={r.key}><td>{k === 'manual' ? manualName(r.key, true) : r.key}</td><td className="text-right">{r.due}</td><td className="text-right">{r.onTime}</td><td className="text-right">{r.late}</td><td className="text-right">{r.overdue}</td><td className="text-right font-semibold">{pct(r.pct)}</td></tr>)
               : <tr><td colSpan={6}>No activities due in the period.</td></tr>}</tbody></table>
         </section>))}
 

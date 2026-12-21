@@ -6,7 +6,7 @@ import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate, fmtTs } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { BTN_G, BTN_P, BTN_S, INK, MUTED } from '../../lib/ui';
-import { canRecordLine, HistoryList, Info, isManager, LINE_HINT, LineBadge, type Line } from './qmsBits';
+import { canRecordLine, HistoryList, Info, isManager, LINE_HINT, LineBadge, manualFull, manualName, type Line } from './qmsBits';
 
 type Panel = null | 'record' | 'return' | 'na' | 'due';
 
@@ -41,7 +41,7 @@ export default function LineDrawer({ id, onClose }: { id: string; onClose: () =>
     <Drawer label={`${l.code} ${l.period_label}`} onClose={onClose}>
       <header className="sticky top-0 z-10 bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-slate-800 px-5 py-4 flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2"><ControlNo>{l.code}</ControlNo><span className={`text-xs ${MUTED}`}>{l.manual}{l.clause ? ` · ${l.clause}` : ''}</span><LineBadge s={l.status} late={l.late} /></div>
+          <div className="flex flex-wrap items-center gap-2"><ControlNo>{l.code}</ControlNo><span className={`text-xs ${MUTED}`} title={manualFull(l.manual)}>{manualName(l.manual)}{l.clause ? ` · ${l.clause}` : ''}</span><LineBadge s={l.status} late={l.late} /></div>
           <h2 className={`mt-1 font-semibold ${INK}`}>{l.title}</h2>
           <p className={`text-xs ${MUTED}`}>{LINE_HINT[l.status]}</p>
         </div>

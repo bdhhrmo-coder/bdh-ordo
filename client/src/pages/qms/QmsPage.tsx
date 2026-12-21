@@ -12,7 +12,7 @@ import DashboardTab from './DashboardTab';
 import ActionForm from './ActionForm';
 import LineDrawer from './LineDrawer';
 import RequirementForm from './RequirementForm';
-import { actionAge, ageBucket, dueRuleText, isManager, isRecorder, KINDS, LineBadge, StageBadge, type Action, type Line, type LineStatus, type Requirement } from './qmsBits';
+import { actionAge, ageBucket, dueRuleText, isManager, isRecorder, KINDS, LineBadge, manualFull, manualName, StageBadge, type Action, type Line, type LineStatus, type Requirement } from './qmsBits';
 
 type Tab = 'my' | 'dashboard' | 'schedule' | 'actions' | 'requirements';
 
@@ -29,7 +29,7 @@ function FilterChips({ params, setParams, labels }: { params: URLSearchParams; s
     <div className="flex flex-wrap items-center gap-1.5 px-3 pb-2">
       <span className={`text-xs ${MUTED}`}>Filtered from the dashboard:</span>
       {active.map(k => <button key={k} onClick={() => drop(k)} className="inline-flex items-center gap-1 rounded-full bg-pebble/50 dark:bg-moss/20 px-2.5 py-0.5 text-xs text-brand dark:text-pebble hover:line-through" title="Remove this filter">
-        {labels[k]}: {k === 'from' || k === 'to' ? fmtDate(params.get(k)) : k === 'late' ? 'yes' : params.get(k)} <X className="w-3 h-3" /></button>)}
+        {labels[k]}: {k === 'from' || k === 'to' ? fmtDate(params.get(k)) : k === 'late' ? 'yes' : k === 'manual' ? manualName(params.get(k) ?? '') : params.get(k)} <X className="w-3 h-3" /></button>)}
       <button className={`text-xs ${MUTED} underline`} onClick={() => { const p = new URLSearchParams({ tab: params.get('tab') ?? '' }); setParams(p); }}>Clear all</button>
     </div>
   );
@@ -72,7 +72,7 @@ function Schedule({ openLine }: { openLine: (id: string) => void }) {
     <Card>
       <div className="flex flex-wrap items-center gap-2 p-3 border-b border-slate-200 dark:border-slate-800">
         <select aria-label="Year" className={`${INPUT} !w-auto !py-1.5`} value={year} onChange={e => set('year', e.target.value)}>{[year - 1, year, year + 1].map(y => <option key={y}>{y}</option>)}</select>
-        <select aria-label="Manual" className={`${INPUT} !w-auto !py-1.5`} value={f.manual} onChange={e => set('manual', e.target.value)}><option value="">All manuals</option>{manuals.map(m => <option key={m}>{m}</option>)}</select>
+        <select aria-label="Manual" className={`${INPUT} !w-auto !py-1.5`} value={f.manual} onChange={e => set('manual', e.target.value)}><option value="">All manuals</option>{manuals.map(m => <option key={m} value={m}>{manualName(m)}</option>)}</select>
         <input aria-label="Search" placeholder="Search activity, code, section…" className={`${INPUT} !py-1.5 flex-1 min-w-[180px]`} value={q} onChange={e => setQ(e.target.value)} />
         {isManager(me) && <button className={BTN_S} onClick={create} title="Adds any missing lines; existing lines are kept"><CalendarPlus className="w-4 h-4" />{data?.exists ? 'Add missing lines' : `Create ${year} schedule`}</button>}
         {isManager(me) && data?.exists && <button className={picking ? BTN_P : BTN_S} onClick={() => { setPicking(p => !p); setPicked(new Set()); if (!picking) set('status', 'Submitted'); }}>
@@ -94,7 +94,7 @@ function Schedule({ openLine }: { openLine: (id: string) => void }) {
               {picking && <TD><input type="checkbox" aria-label={`Select ${l.code} ${l.period_label}`} disabled={!eligible(l)} checked={picked.has(l.id)}
                 title={eligible(l) ? '' : l.recorded_by === me?.id ? 'You recorded this; another person must verify it' : 'Only submitted records can be verified'}
                 onClick={e => e.stopPropagation()} onChange={() => togglePick(l.id)} /></TD>}
-              <TD><ControlNo>{l.code}</ControlNo><div className={`text-[11px] ${MUTED}`}>{l.manual}</div></TD>
+              <TD><ControlNo>{l.code}</ControlNo><div className={`text-[11px] ${MUTED}`} title={manualFull(l.manual)}>{manualName(l.manual)}</div></TD>
               <TD><button className={`text-left text-sm ${INK} hover:underline`} onClick={e => { e.stopPropagation(); openLine(l.id); }}>{l.title}</button><div className={`text-xs ${MUTED}`}>{l.record_form}</div>
                 {picking && l.done_on && <div className={`text-xs ${MUTED}`}>Done {fmtDate(l.done_on)} · {l.record_ref}</div>}</TD>
               <TD className="text-sm whitespace-nowrap">{l.period_label}</TD>
@@ -185,7 +185,7 @@ function Requirements() {
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-2 p-3 border-b border-slate-200 dark:border-slate-800">
-        <select aria-label="Manual" className={`${INPUT} !w-auto !py-1.5`} value={manual} onChange={e => setManual(e.target.value)}><option value="">All manuals</option>{manuals.map(m => <option key={m}>{m}</option>)}</select>
+        <select aria-label="Manual" className={`${INPUT} !w-auto !py-1.5`} value={manual} onChange={e => setManual(e.target.value)}><option value="">All manuals</option>{manuals.map(m => <option key={m} value={m}>{manualName(m)}</option>)}</select>
         <span className={`text-sm ${MUTED} flex-1`}>What the QMS manuals require to be done regularly. The yearly schedule is built from this list.</span>
         {is('admin') && <button className={BTN_P} onClick={() => setEdit('new')}><ClipboardList className="w-4 h-4" />Add requirement</button>}
       </div>
@@ -197,7 +197,7 @@ function Requirements() {
         <Table head={<><TH>Code</TH><TH>What must be done</TH><TH>How often</TH><TH className="hidden lg:table-cell">Due</TH><TH className="hidden md:table-cell">Responsible</TH><TH /></>}>
           {rows.map(r => (
             <tr key={r.id} className={r.active ? '' : 'opacity-50'}>
-              <TD><ControlNo>{r.code}</ControlNo><div className={`text-[11px] ${MUTED}`}>{r.manual}{r.clause ? ` · ${r.clause}` : ''}</div></TD>
+              <TD><ControlNo>{r.code}</ControlNo><div className={`text-[11px] ${MUTED}`} title={manualFull(r.manual)}>{manualName(r.manual)}{r.clause ? ` · ${r.clause}` : ''}</div></TD>
               <TD><div className={`text-sm ${INK}`}>{r.title}</div><div className={`text-xs ${MUTED}`}>{r.record_form}</div>{r.notes && <div className={`text-[11px] ${MUTED} italic`}>{r.notes}</div>}</TD>
               <TD className="text-sm">{r.frequency}{r.per_section && <div className={`text-[11px] ${MUTED}`}>each section</div>}</TD>
               <TD className={`hidden lg:table-cell text-xs ${MUTED}`}>{dueRuleText(r)}

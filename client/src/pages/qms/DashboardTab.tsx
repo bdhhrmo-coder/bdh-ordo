@@ -10,7 +10,7 @@ import { useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { BTN_S, INK, INPUT, MUTED, ROW, SURF, pill } from '../../lib/ui';
-import { isManager, KEY_LABEL, monthLabel, pctTone, StageBadge, type Counted, type KeyName, type Requirement, type Summary } from './qmsBits';
+import { isManager, KEY_LABEL, manualFull, manualName, monthLabel, pctTone, StageBadge, type Counted, type KeyName, type Requirement, type Summary } from './qmsBits';
 
 export type Go = (tab: 'schedule' | 'actions' | 'requirements', filters?: Record<string, string>) => void;
 
@@ -113,7 +113,7 @@ export default function DashboardTab({ go, openLine, openAction }: { go: Go; ope
           <Table head={<><TH>{KEY_LABEL[by]}</TH><TH className="text-right">Due</TH><TH className="text-right">On time</TH><TH className="text-right">Late</TH><TH className="text-right">Overdue</TH><TH className="text-right">Rate</TH></>}>
             {p.breakdowns[by].map(r => (
               <tr key={r.key} className={`${ROW} cursor-pointer`} onClick={() => go('schedule', { ...range, status: 'All', [by]: r.key })}>
-                <TD className={`text-sm ${INK}`}><button className="text-left hover:underline" onClick={e => { e.stopPropagation(); go('schedule', { ...range, status: 'All', [by]: r.key }); }}>{r.key}</button></TD>
+                <TD className={`text-sm ${INK}`}><button className="text-left hover:underline" title={by === 'manual' ? manualFull(r.key) : undefined} onClick={e => { e.stopPropagation(); go('schedule', { ...range, status: 'All', [by]: r.key }); }}>{by === 'manual' ? manualName(r.key) : r.key}</button></TD>
                 <TD className="text-right tabular-nums">{r.due}</TD><TD className="text-right tabular-nums">{r.onTime}</TD>
                 <TD className="text-right tabular-nums">{r.late || ''}</TD><TD className="text-right tabular-nums text-rose-700 dark:text-rose-400">{r.overdue || ''}</TD>
                 <TD className={`text-right tabular-nums font-semibold ${pctTone(r.pct)}`}>{r.pct == null ? '—' : `${r.pct}%`}</TD>
