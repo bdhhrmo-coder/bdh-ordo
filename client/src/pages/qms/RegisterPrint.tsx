@@ -1,0 +1,109 @@
+// Printouts of the QMS registers, landscape, for wet signature or e-signature:
+//   /qms/registers/roa/print[?version=<id>]   Risks and Opportunities Register (AO-03F03 Rev 1)
+//   /qms/registers/catchup/print              Compliance Obligations Catch-up Plan (AO-04F03 Rev 1)
+//   /qms/registers/obligations/print          Master List of Compliance Obligations (AO-04F01 Rev 1)
+import { ArrowLeft, Lock, Printer } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import seal from '../../assets/bdh-seal.png';
+import { useApi } from '../../lib/api';
+import { fmtDate, fmtTs } from '../../lib/format';
+import { BTN_P, BTN_S, MUTED } from '../../lib/ui';
+import type { ObligationList, Roa, RoaList } from './registerBits';
+
+const T = 'w-full text-[10px] leading-tight border-collapse [&_th]:border [&_td]:border [&_th]:border-slate-500 [&_td]:border-slate-500 [&_th]:px-1 [&_td]:px-1 [&_th]:py-0.5 [&_td]:py-0.5 [&_th]:text-left [&_th]:align-bottom [&_td]:align-top [&_th]:bg-slate-100';
+
+function Sheet({ code, title, sub, stamp, children, signatures, back }: { code: string; title: string; sub: ReactNode; stamp?: ReactNode; children: ReactNode;
+  signatures: [string, string][]; back: string }) {
+  return (
+    <div className="min-h-screen bg-slate-100 dark:bg-night print:bg-white py-6 print:py-0">
+      <style>{'@page { size: A4 landscape; margin: 10mm; }'}</style>
+      <div className="max-w-[1250px] mx-auto px-4 print:px-0 mb-3 flex gap-2 print:hidden">
+        <Link to={back} className={BTN_S}><ArrowLeft className="w-4 h-4" />Back</Link>
+        <button className={BTN_P} onClick={() => window.print()}><Printer className="w-4 h-4" />Print</button>
+      </div>
+      <article className="bg-white text-black max-w-[1250px] mx-auto p-6 print:p-0 shadow-sm print:shadow-none rounded-lg print:rounded-none space-y-3">
+        <header className="flex items-center gap-3 border-b-2 border-black pb-2">
+          <img src={seal} alt="" className="w-12 h-12" />
+          <div className="flex-1"><div className="text-[11px]">Republic of the Philippines · Provincial Government of Palawan</div><div className="font-bold">BATARAZA DISTRICT HOSPITAL</div>
+            <div className="text-[11px]">Marangas, Bataraza, Palawan</div></div>
+          <div className="text-right"><div className="font-bold uppercase">{title}</div><div className="text-[11px]">{code}</div><div className="text-[11px]">{sub}</div>{stamp}</div>
+        </header>
+        {children}
+        <div className="grid grid-cols-3 gap-8 pt-8 text-[11px] break-inside-avoid">
+          {signatures.map(([what, who]) => <div key={what}><div>{what}</div><div className="mt-8 border-t border-black pt-1 text-center">{who}</div>
+            <div className="text-center">Signature over printed name / date</div></div>)}
+        </div>
+        <p className="text-[9px]">Printed from BDH Ordo, {fmtTs(new Date().toISOString())}. No patient or employee names (RA 10173).</p>
+      </article>
+    </div>
+  );
+}
+
+const rat = (r: string | null) => r ?? '';
+export function RoaPrint() {
+  const [params] = useSearchParams();
+  const vid = params.get('version');
+  const { data: live } = useApi<RoaList>(vid ? null : '/qms/registers/roa');
+  const { data: snap } = useApi<{ version: number; latest_version: number; as_of: string; approved_on: string; recorded_at: string; recorded_by_name: string; note: string; rows: Roa[] }>(
+    vid ? `/qms/registers/roa/versions/${vid}` : null);
+  const rows = (vid ? snap?.rows : live?.rows)?.filter(x => x.validation !== 'Dropped' || vid);
+  if (!rows) return <p className={`p-8 ${MUTED}`}>Loading…</p>;
+  const stamp = snap
+    ? <div className="mt-1 inline-flex items-center gap-1 border border-black px-1.5 text-[11px] font-semibold"><Lock className="w-3 h-3" />APPROVED VERSION {snap.version}
+      {snap.version < snap.latest_version && <span className="font-normal">· superseded by version {snap.latest_version}</span>}</div>
+    : <div className="mt-1 inline-block border border-black px-1.5 text-[11px] font-semibold">WORKING COPY (not an approved version)</div>;
+  return (
+    <Sheet code="BDH-ADM-AO-03F03 · Revision 1 (ISO 9001:2026) · Criteria A01 Rev 1 · Risk types A02 Rev 1" title="Risks and Opportunities Register"
+      sub={snap ? <>As of {fmtDate(snap.as_of)} · approved by the COH {fmtDate(snap.approved_on)}</> : <>As of {fmtDate(live?.today)} · hospital-wide</>} stamp={stamp} back="/qms?tab=roa"
+      signatures={[['Prepared by:', 'Document Controller (HRMO)'], ['Reviewed by:', 'Management Committee'], ['Approved by:', 'Chief of Hospital']]}>
+      <table className={T}>
+        <thead><tr><th>Ref.</th><th>Status</th><th>Source / unit</th><th>Issue</th><th>Risk (cause → event → consequence)</th><th>Existing controls</th><th>O</th><th>S</th><th>C</th><th>RS</th><th>Rating</th>
+          <th>RTAP</th><th>Res. RS</th><th>Res. rating</th><th>Contingency</th><th>Owner</th><th>Target / status</th><th>Opportunity</th><th>OS</th><th>Opp. rating / decision</th></tr></thead>
+        <tbody>{rows.map(x => (
+          <tr key={x.id} className="break-inside-avoid"><td className="whitespace-nowrap">{x.ref_no}</td><td>{x.validation}</td><td>{x.source}<br />{x.unit}</td><td>{x.issue}</td>
+            <td>{x.risk_desc}</td><td>{x.existing_controls}</td><td>{x.occ}</td><td>{x.sev}</td><td>{x.ctl}</td><td>{x.calc.rs}</td><td>{rat(x.calc.rating)}</td><td>{x.rtap}</td>
+            <td>{x.calc.residualRs}</td><td>{rat(x.calc.residualRating)}</td><td>{x.contingency}</td><td>{x.risk_owner}</td>
+            <td className="whitespace-nowrap">{fmtDate(x.rtap_target)}<br />{x.rtap_status}</td><td>{x.opp_desc}{x.opp_plan && <><br /><i>{x.opp_plan}</i></>}</td><td>{x.calc.os}</td>
+            <td>{rat(x.calc.oppRating)}<br />{x.opp_decision}</td></tr>))}</tbody>
+      </table>
+      <p className="text-[9px]">O occurrence, S severity, C degree of control (A01, 1-5). RS = O × S × C. Rating: NC → High; RS 65-125 High; 28-64 or Severity 5 Moderate; 1-27 Low. OS = Σ feasibility × weight (30-120): 90+ Excellent, 60-89 Fair, below 60 Poor.</p>
+    </Sheet>
+  );
+}
+
+export function CatchupPrint() {
+  const { data } = useApi<ObligationList>('/qms/registers/obligations');
+  if (!data) return <p className={`p-8 ${MUTED}`}>Loading…</p>;
+  const rows = data.rows.filter(o => o.active && (o.latest?.status === 'P' || o.latest?.status === 'NC'));
+  return (
+    <Sheet code="BDH-ADM-AO-04F03 · Revision 1" title="Compliance Obligations Catch-up Plan" sub={<>As of {fmtDate(data.today)}</>} back="/qms?tab=compliance"
+      signatures={[['Prepared by:', 'Compliance Focal Person'], ['Reviewed by:', 'Administrative Officer'], ['Approved by:', 'Chief of Hospital']]}>
+      <table className={T}>
+        <thead><tr><th>No.</th><th>Compliance obligation/ requirement</th><th>Status</th><th>Resources</th><th>Department</th><th>Function responsible</th><th>Commit date, ETC</th><th>Status of plan</th><th>Remarks</th></tr></thead>
+        <tbody>{rows.length ? rows.map((o, i) => (
+          <tr key={o.id} className="break-inside-avoid"><td>{i + 1}</td><td><b>{o.law}</b><br />{o.requirement}</td><td>{o.latest?.status} (Q{o.latest?.quarter} {o.latest?.year})</td>
+            <td>{o.catchup_resources}</td><td>{o.catchup_department}</td><td>{o.catchup_function}</td><td className="whitespace-nowrap">{fmtDate(o.catchup_commit)}</td>
+            <td>{o.catchup_status}</td><td>{o.catchup_remarks}{o.sir_ref ? ` SIR ${o.sir_ref}.` : ''}</td></tr>))
+          : <tr><td colSpan={9}>No obligation is currently rated P or NC.</td></tr>}</tbody>
+      </table>
+    </Sheet>
+  );
+}
+
+export function ObligationsPrint() {
+  const { data } = useApi<ObligationList>('/qms/registers/obligations');
+  if (!data) return <p className={`p-8 ${MUTED}`}>Loading…</p>;
+  return (
+    <Sheet code="BDH-ADM-AO-04F01 · Revision 1" title="Master List of Compliance Obligations" sub={<>As of {fmtDate(data.today)} · latest quarterly evaluation</>} back="/qms?tab=compliance"
+      signatures={[['Prepared by:', 'Compliance Focal Person'], ['Reviewed by:', 'Administrative Officer'], ['Approved by:', 'Chief of Hospital']]}>
+      <table className={T}>
+        <thead><tr><th>Laws/ regulations</th><th>Specific requirements</th><th>Accountability</th><th>F, P, NC, N/A</th><th>Details of compliance</th><th>Remarks</th></tr></thead>
+        <tbody>{data.rows.filter(o => o.active).map(o => (
+          <tr key={o.id} className="break-inside-avoid"><td>{o.law}</td><td>{o.requirement}</td><td>{o.accountability}</td>
+            <td>{o.latest ? `${o.latest.status} (Q${o.latest.quarter} ${o.latest.year})` : ''}</td><td>{o.latest?.details}</td><td>{o.remarks}</td></tr>))}</tbody>
+      </table>
+      <p className="text-[9px]">F – Full compliance · P – Partial compliance · NC – Noncompliance · N/A – Not applicable</p>
+    </Sheet>
+  );
+}

@@ -4,6 +4,7 @@
 import { hashPassword } from '../src/auth.js';
 import { pool } from '../src/db.js';
 import { migrate } from '../src/migrate.js';
+import { seedRegisters } from './seed-demo-registers.js';
 
 await migrate({ quiet: true });
 const has = await pool.query('SELECT (SELECT count(*) FROM documents) + (SELECT count(*) FROM projects) AS n');
@@ -16,7 +17,8 @@ const users = [
   ['demo.ao', 'Ana Officer', 'Administrative Officer V', 'viewer'], ['demo.coh', 'Dr. Carlo Head', 'Chief of Hospital', 'viewer'],
   ['demo.lead', 'Leo Lead', 'Nurse III (CQI)', 'lead'], ['demo.lead2', 'Lara Lead', 'Med Tech II', 'lead'],
   ['demo.qms', 'Quinn Coordinator', 'QMS Coordinator', 'qms'], ['demo.lab', 'Lina Labhead', 'Chief Med Tech', 'owner', 'LAB'],
-  ['demo.nur', 'Nora Nurse', 'Chief Nurse', 'owner', 'NUR'], ['demo.eng', 'Ely Engineer', 'Engineering focal person', 'owner', 'ENG']
+  ['demo.nur', 'Nora Nurse', 'Chief Nurse', 'owner', 'NUR'], ['demo.eng', 'Ely Engineer', 'Engineering focal person', 'owner', 'ENG'],
+  ['demo.comp', 'Cora Compliance', 'Compliance Focal Person', 'owner', 'CQI']
 ];
 for (const [u, n, p, r, sec] of users) {
   await pool.query('INSERT INTO users (username, full_name, position, role, section_code, password_hash, must_change_password) VALUES ($1,$2,$3,$4,$5,$6,false) ON CONFLICT DO NOTHING',
@@ -93,6 +95,9 @@ await hr('POST', '/qms/actions', { kind: 'Change review', source: 'Other', sourc
 await qms('POST', `/qms/actions/${sir1.id}/escalations`, { escalated_to: 'Department head', escalated_on: day(-3), escalated_time: '10:00', remarks: 'Corrective action past the committed date (demo)' });
 const adm = await session('demo.admin');
 for (const r of reqs.slice(0, 2)) await adm('POST', `/qms/requirements/${r.id}/confirm-due`);
+
+// Phase 2 demo: registers (ROA, compliance obligations, licenses)
+await seedRegisters(session, day);
 
 console.log(`Demo data loaded. Users (password ${pw}): ${users.map(u => u[0]).join(', ')}`);
 await pool.end();

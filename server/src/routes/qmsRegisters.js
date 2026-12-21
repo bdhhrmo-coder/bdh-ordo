@@ -315,7 +315,7 @@ const LIC_SQL = `SELECT l.*, s.name AS section_name, o.law AS obligation_law, n.
   FROM qms_licenses l LEFT JOIN sections s ON s.code = l.section_code LEFT JOIN qms_obligations o ON o.id = l.obligation_id
   LEFT JOIN qms_licenses n ON n.id = l.superseded_by LEFT JOIN qms_licenses p ON p.id = l.previous_id`;
 const decorateLicense = (l, today, dueDays) => ({ ...l, renewal_date: renewalDate(l), status: licenseStatus(l, today, dueDays) });
-const dueDaysOf = cfg => Number(cfg.settings.QMS_LICENSE_DUE_DAYS ?? 30);
+const dueDaysOf = cfg => { const n = Number(cfg.settings.QMS_LICENSE_DUE_DAYS); return Number.isInteger(n) && n >= 0 && n <= 365 ? n : 30; };
 async function licenseFor(c, user, cfg, id, lock = false) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) throw notFound();
   const { rows: [l] } = await c.query(`SELECT * FROM qms_licenses WHERE id = $1${lock ? ' FOR UPDATE' : ''}`, [id]);

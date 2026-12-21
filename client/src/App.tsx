@@ -15,6 +15,7 @@ import ProjectForm from './pages/projects/ProjectForm';
 import ProjectsPage from './pages/projects/ProjectsPage';
 import QmsPage from './pages/qms/QmsPage';
 import QmsReport from './pages/qms/QmsReport';
+import { CatchupPrint, ObligationsPrint, RoaPrint } from './pages/qms/RegisterPrint';
 import DocumentDrawer from './pages/register/DocumentDrawer';
 import DocumentForm from './pages/register/DocumentForm';
 import RegisterPage from './pages/register/RegisterPage';
@@ -55,6 +56,9 @@ function Gate() {
           {projects && <Route path="/projects/:id" element={<ProjectDetailPage />} />}
           {qms && <Route path="/qms" element={<QmsPage />} />}
           {qms && <Route path="/qms/report" element={<QmsReport />} />}
+          {qms && <Route path="/qms/registers/roa/print" element={<RoaPrint />} />}
+          {qms && <Route path="/qms/registers/catchup/print" element={<CatchupPrint />} />}
+          {qms && <Route path="/qms/registers/obligations/print" element={<ObligationsPrint />} />}
           {is('admin', 'hrmo', 'viewer', 'qms') && <Route path="/audit" element={<AuditPage />} />}
           {is('admin') && <Route path="/admin" element={<AdminPage />} />}
           <Route path="*" element={<Navigate to="/" replace />} />

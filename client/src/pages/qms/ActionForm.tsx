@@ -14,13 +14,13 @@ type F = Record<(typeof HEAD)[number], string>;
 
 const DETECTED_LABEL: Record<Kind, string> = { SIR: 'Date detected', 'MR action': 'Date of the review', 'Change review': 'Date the change was implemented', Other: 'Date raised' };
 
-export default function ActionForm({ edit, reissue, onClose, onSaved }: { edit?: Action; reissue?: Action; onClose: () => void; onSaved: (id: string) => void }) {
+export default function ActionForm({ edit, reissue, preset, onClose, onSaved }: { edit?: Action; reissue?: Action; preset?: Partial<Record<string, string>>; onClose: () => void; onSaved: (id: string) => void }) {
   const { ref, toast } = useSession();
   const { data: people } = useApi<Person[]>('/users/directory');
   const src = edit ?? reissue;
   const [f, setF] = useState<F>(() => {
     const o = Object.fromEntries(HEAD.map(k => [k, src ? String((src as unknown as Record<string, unknown>)[k] ?? '') : ''])) as F;
-    if (!src) { o.kind = 'SIR'; o.classification = 'Minor'; }
+    if (!src) { o.kind = 'SIR'; o.classification = 'Minor'; Object.assign(o, preset ?? {}); } // preset: opened from a register (source, reference, section)
     if (reissue) { o.sir_no = ''; o.reissue_of = reissue.id; o.issued_on = ''; o.committed_date = ''; o.detected_on = ref?.today ?? ''; o.source_ref = reissue.sir_no ? `Re-issue of ${reissue.sir_no}` : reissue.source_ref; }
     return o;
   });
