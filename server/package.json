@@ -11,7 +11,7 @@
     "create-admin": "node scripts/create-admin.js",
     "seed-demo": "node scripts/seed-demo.js",
     "import-registers": "node scripts/import-registers.js",
-    "test": "node --test --test-concurrency=1 test/api.test.js test/qms.test.js test/qms11.test.js test/registers.test.js test/qms2.test.js"
+    "test": "node --test --test-concurrency=1 test/api.test.js test/qms.test.js test/qms11.test.js test/registers.test.js test/qms2.test.js test/p3calc.test.js"
   },
   "dependencies": {
     "bcryptjs": "2.4.3",

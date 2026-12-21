@@ -33,6 +33,7 @@ export function clean(body, spec, { partial = false } = {}) {
       case 'date': if (!isDate(v)) throw bad(`${rule.label ?? key} must be a date (YYYY-MM-DD).`); break;
       case 'bool': v = v === true || v === 'true'; break;
       case 'int': v = Number(v); if (!Number.isInteger(v) || (rule.min != null && v < rule.min) || (rule.max != null && v > rule.max)) throw bad(`${rule.label ?? key} is out of range.`); break;
+      case 'number': v = Number(v); if (!Number.isFinite(v) || (rule.min != null && v < rule.min) || (rule.max != null && v > rule.max)) throw bad(`${rule.label ?? key} must be a number.`); break;
       case 'enum': if (!rule.values.includes(v)) throw bad(`${rule.label ?? key} has an invalid value.`); break;
       case 'uuid': if (!/^[0-9a-f-]{36}$/i.test(v)) throw bad(`${rule.label ?? key} is invalid.`); break;
       default: break;

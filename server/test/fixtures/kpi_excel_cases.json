@@ -1,0 +1,249 @@
+{
+ "source": "BDH-ADM-AO-12F01 Quality Objectives and KPI Monitoring Rev 0.xlsx",
+ "cases": [
+  {
+   "input": {
+    "C": null
+   },
+   "excel": {
+    "latest": null,
+    "status": null,
+    "quartersBelow": null,
+    "trend": null
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Higher",
+    "I": 90
+   },
+   "excel": {
+    "latest": null,
+    "status": "No data",
+    "quartersBelow": 0,
+    "trend": null
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Higher",
+    "K": 88
+   },
+   "excel": {
+    "latest": 88,
+    "status": "No target",
+    "quartersBelow": null,
+    "trend": null
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Higher",
+    "I": 90,
+    "K": 88
+   },
+   "excel": {
+    "latest": 88,
+    "status": "Below target",
+    "quartersBelow": 1,
+    "trend": null
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Higher",
+    "I": 90,
+    "K": 90
+   },
+   "excel": {
+    "latest": 90,
+    "status": "Met",
+    "quartersBelow": 0,
+    "trend": null
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Higher",
+    "I": 90,
+    "K": 88,
+    "L": 93
+   },
+   "excel": {
+    "latest": 93,
+    "status": "Met",
+    "quartersBelow": 1,
+    "trend": null
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Higher",
+    "I": 90,
+    "K": 95,
+    "L": 85
+   },
+   "excel": {
+    "latest": 85,
+    "status": "Below target",
+    "quartersBelow": 1,
+    "trend": null
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Higher",
+    "I": 90,
+    "K": 85,
+    "L": 86
+   },
+   "excel": {
+    "latest": 86,
+    "status": "Below target",
+    "quartersBelow": 2,
+    "trend": "Review needed"
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Higher",
+    "I": 90,
+    "K": 85,
+    "L": 95,
+    "M": 80
+   },
+   "excel": {
+    "latest": 80,
+    "status": "Below target",
+    "quartersBelow": 2,
+    "trend": "Review needed"
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Lower",
+    "I": 5,
+    "K": 4
+   },
+   "excel": {
+    "latest": 4,
+    "status": "Met",
+    "quartersBelow": 0,
+    "trend": null
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Lower",
+    "I": 5,
+    "K": 6
+   },
+   "excel": {
+    "latest": 6,
+    "status": "Below target",
+    "quartersBelow": 1,
+    "trend": null
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Lower",
+    "I": 5,
+    "K": 6,
+    "L": 7,
+    "N": 8
+   },
+   "excel": {
+    "latest": 8,
+    "status": "Below target",
+    "quartersBelow": 3,
+    "trend": "Review needed"
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Lower",
+    "I": 5,
+    "K": 5
+   },
+   "excel": {
+    "latest": 5,
+    "status": "Met",
+    "quartersBelow": 0,
+    "trend": null
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Higher",
+    "I": 90,
+    "M": 70
+   },
+   "excel": {
+    "latest": 70,
+    "status": "Below target",
+    "quartersBelow": 1,
+    "trend": null
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Higher",
+    "I": 90,
+    "K": 89,
+    "L": 88,
+    "M": 87,
+    "N": 86
+   },
+   "excel": {
+    "latest": 86,
+    "status": "Below target",
+    "quartersBelow": 4,
+    "trend": "Review needed"
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Higher",
+    "I": 0,
+    "K": 0
+   },
+   "excel": {
+    "latest": 0,
+    "status": "Met",
+    "quartersBelow": 0,
+    "trend": null
+   }
+  },
+  {
+   "input": {
+    "C": "Sample KPI",
+    "H": "Lower",
+    "I": 0,
+    "K": 1,
+    "N": 0
+   },
+   "excel": {
+    "latest": 0,
+    "status": "Met",
+    "quartersBelow": 1,
+    "trend": null
+   }
+  }
+ ]
+}
