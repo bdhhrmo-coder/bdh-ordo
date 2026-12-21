@@ -2,6 +2,7 @@
 //   /qms/registers/roa/print[?version=<id>]   Risks and Opportunities Register (AO-03F03 Rev 1)
 //   /qms/registers/catchup/print              Compliance Obligations Catch-up Plan (AO-04F03 Rev 1)
 //   /qms/registers/obligations/print          Master List of Compliance Obligations (AO-04F01 Rev 1)
+//   /qms/registers/licenses/print             Master List of Licenses and Permits (AO-04F02 Rev 1), current licenses
 import { ArrowLeft, Lock, Printer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -9,7 +10,7 @@ import seal from '../../assets/bdh-seal.png';
 import { useApi } from '../../lib/api';
 import { fmtDate, fmtTs } from '../../lib/format';
 import { BTN_P, BTN_S, MUTED } from '../../lib/ui';
-import type { ObligationList, Roa, RoaList } from './registerBits';
+import type { LicenseList, ObligationList, Roa, RoaList } from './registerBits';
 
 const T = 'w-full text-[10px] leading-tight border-collapse [&_th]:border [&_td]:border [&_th]:border-slate-500 [&_td]:border-slate-500 [&_th]:px-1 [&_td]:px-1 [&_th]:py-0.5 [&_td]:py-0.5 [&_th]:text-left [&_th]:align-bottom [&_td]:align-top [&_th]:bg-slate-100';
 
@@ -104,6 +105,28 @@ export function ObligationsPrint() {
             <td>{o.latest ? `${o.latest.status} (Q${o.latest.quarter} ${o.latest.year})` : ''}</td><td>{o.latest?.details}</td><td>{o.remarks}</td></tr>))}</tbody>
       </table>
       <p className="text-[9px]">F – Full compliance · P – Partial compliance · NC – Noncompliance · N/A – Not applicable</p>
+    </Sheet>
+  );
+}
+
+export function LicensesPrint() {
+  const { data } = useApi<LicenseList>('/qms/registers/licenses');
+  if (!data) return <p className={`p-8 ${MUTED}`}>Loading…</p>;
+  const rows = data.rows.filter(l => l.status !== 'Superseded');
+  return (
+    <Sheet code="BDH-ADM-AO-04F02 · Revision 1" title="Master List of Licenses and Permits" sub={<>As of {fmtDate(data.today)}</>} back="/qms?tab=licenses"
+      signatures={[['Prepared by:', 'Compliance Focal Person'], ['Reviewed by:', 'Administrative Officer'], ['Approved by:', 'Chief of Hospital']]}>
+      <table className={T}>
+        <thead><tr><th>No.</th><th>Permit/ license no.</th><th>Title</th><th>Issuing agency</th><th>Date issued</th><th>Expiry date</th><th>File renewal by</th><th>Status</th>
+          <th>Copy holder</th><th>Copy issued</th><th>Copy retrieved</th><th>Remarks</th></tr></thead>
+        <tbody>{rows.length ? rows.map((l, i) => (
+          <tr key={l.id} className="break-inside-avoid"><td>{i + 1}</td><td>{l.license_no}</td><td>{l.title}</td><td>{l.agency}</td>
+            <td className="whitespace-nowrap">{fmtDate(l.date_issued)}</td><td className="whitespace-nowrap">{fmtDate(l.expiry_date)}</td><td className="whitespace-nowrap">{fmtDate(l.renewal_date)}</td>
+            <td>{l.status}{l.renewal_filed_on ? ` (filed ${fmtDate(l.renewal_filed_on)})` : ''}</td><td>{l.copy_holder}</td>
+            <td className="whitespace-nowrap">{fmtDate(l.copy_issued_on)}</td><td className="whitespace-nowrap">{fmtDate(l.copy_retrieved_on)}</td><td>{l.remarks}</td></tr>))
+          : <tr><td colSpan={12}>No license recorded yet.</td></tr>}</tbody>
+      </table>
+      <p className="text-[9px]">Renewal is filed not later than one month before expiry (AO-04), unless another lead time is set for the license.</p>
     </Sheet>
   );
 }

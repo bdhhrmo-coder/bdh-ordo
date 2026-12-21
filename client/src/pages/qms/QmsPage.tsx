@@ -13,10 +13,11 @@ import ActionForm from './ActionForm';
 import LineDrawer from './LineDrawer';
 import RequirementForm from './RequirementForm';
 import ComplianceTab from './ComplianceTab';
+import LicensesTab from './LicensesTab';
 import RoaTab from './RoaTab';
 import { actionAge, ageBucket, dueRuleText, isManager, isRecorder, KINDS, LineBadge, manualFull, manualName, StageBadge, type Action, type Line, type LineStatus, type Requirement } from './qmsBits';
 
-type Tab = 'my' | 'dashboard' | 'schedule' | 'actions' | 'roa' | 'compliance' | 'requirements';
+type Tab = 'my' | 'dashboard' | 'schedule' | 'actions' | 'roa' | 'compliance' | 'licenses' | 'requirements';
 
 /* ---------------- Monitoring schedule ---------------- */
 const STATUS_FILTERS: ('All' | 'Open' | LineStatus)[] = ['Open', 'Overdue', 'Due soon', 'Submitted', 'Returned', 'Verified', 'All'];
@@ -256,13 +257,14 @@ export default function QmsPage() {
       <PageHeader title="QMS Monitoring" sub={me?.role === 'owner' ? `Monitoring activities, SIRs and actions of ${me.section_code ?? 'your section'}` : 'Monitoring schedule from the QMS manuals, SIRs and actions, and on-time performance'} />
       <div className="mb-4"><Tabs<Tab> value={tab} onChange={t => go(t)} tabs={[
         { id: 'my', label: 'My items' }, { id: 'dashboard', label: 'Dashboard' }, { id: 'schedule', label: 'Monitoring schedule' },
-        { id: 'actions', label: 'SIRs and actions' }, { id: 'roa', label: 'Risks and opportunities' }, { id: 'compliance', label: 'Compliance' }, { id: 'requirements', label: 'Requirements' }]} /></div>
+        { id: 'actions', label: 'SIRs and actions' }, { id: 'roa', label: 'Risks and opportunities' }, { id: 'compliance', label: 'Compliance' }, { id: 'licenses', label: 'Licenses and permits' }, { id: 'requirements', label: 'Requirements' }]} /></div>
       {tab === 'my' && <MyItems openLine={setLineId} openAction={setActionId} />}
       {tab === 'dashboard' && <DashboardTab go={go} openLine={setLineId} openAction={setActionId} />}
       {tab === 'schedule' && <Schedule openLine={setLineId} />}
       {tab === 'actions' && <Actions openAction={setActionId} />}
       {tab === 'roa' && <RoaTab openAction={setActionId} />}
       {tab === 'compliance' && <ComplianceTab openAction={setActionId} />}
+      {tab === 'licenses' && <LicensesTab />}
       {tab === 'requirements' && <Requirements />}
       {lineId && <LineDrawer id={lineId} onClose={() => setLineId(null)} />}
       {actionId && <ActionDrawer key={actionId} id={actionId} onClose={() => setActionId(null)} onOpen={setActionId} />}

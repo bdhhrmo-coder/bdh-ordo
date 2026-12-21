@@ -179,7 +179,7 @@ function ObligationDrawer({ id, list, onClose, openAction }: { id: string; list:
 
         {!!o.licenses?.length && <section className="space-y-2">
           <h3 className={`text-sm font-semibold ${INK}`}>Licenses and permits under this obligation</h3>
-          <ul className="text-sm space-y-1">{o.licenses.map(l => <li key={l.id}>{l.license_no || '—'} · {l.title} · expires {fmtDate(l.expiry_date) || '—'}{l.superseded_by ? ' (superseded)' : ''}</li>)}</ul>
+          <ul className="text-sm space-y-1">{o.licenses.map(l => <li key={l.id}>{l.license_no || '—'} · {l.title} · expires {l.expiry_date ? fmtDate(l.expiry_date) : '—'}{l.superseded_by ? ' (superseded)' : ''}</li>)}</ul>
         </section>}
 
         <section><h3 className={`text-sm font-semibold ${INK} mb-2`}>History</h3><HistoryList rows={o.history} /></section>
