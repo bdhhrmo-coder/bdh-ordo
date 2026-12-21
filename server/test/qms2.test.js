@@ -48,7 +48,7 @@ async function tableState() {
   out.settings = (await pool.query('SELECT count(*)::int AS n FROM settings')).rows[0].n;
   return out;
 }
-let before007;
+let before007, after007;
 
 before(async () => {
   await pool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
@@ -59,13 +59,15 @@ before(async () => {
     ['labhead', 'owner', 'LAB'], ['radhead', 'owner', 'RAD'], ['focal', 'owner', 'ENG']]) await makeUser(u, role, sec);
   assert.equal((await api('enc', 'POST', '/qms/actions', { kind: 'SIR', sir_no: 'T-1', classification: 'Minor', title: 'Phase 1 SIR', section_code: 'LAB', detected_on: today })).status, 201);
   before007 = await tableState();
-  await migrate({ quiet: true });
+  await migrate({ quiet: true, until: '007_qms_registers.sql' });
+  after007 = await tableState();
+  await migrate({ quiet: true }); // later migrations (008) are tested in their own files
 });
 after(async () => { server.close(); await pool.end(); });
 
 describe('Migration 007', () => {
   test('M1 applies on a Phase 1.1 database with records; existing rows unchanged; 3 new settings', async () => {
-    const now = await tableState();
+    const now = after007;
     for (const t of TABLES) assert.deepEqual(now[t], before007[t], t);
     assert.equal(now.settings, before007.settings + 3);
     for (const t of ['qms_roa', 'qms_obligations', 'qms_obligation_evaluations', 'qms_licenses', 'qms_register_snapshots']) {
@@ -270,7 +272,7 @@ describe('Attention counts and audit', () => {
   });
   test('B2 QMS dashboard shows the register counts (definitions 1.2); existing fields kept', async () => {
     const d = (await api('dc', 'GET', '/qms/dashboard')).body;
-    assert.equal(d.definitionsVersion, '1.2');
+    assert.equal(d.definitionsVersion, '1.3');
     for (const k of ['overdue', 'dueSoon', 'awaitingVerification', 'actionsOpen', 'roaFlagged', 'obligationsNC', 'licensesAttention']) assert.equal(typeof d.current[k], 'number', k);
     assert.ok(d.registers.roa.entries >= 3, 'dropped entries not counted');
     assert.ok(d.registers.compliance.active >= 1);

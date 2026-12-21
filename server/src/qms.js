@@ -134,7 +134,7 @@ export function actionState(a, today, holidays) {
 }
 
 /* ---------------- Dashboard (Phase 1.1): definitions version 1.1, see docs/QMS.md ---------------- */
-export const DEFINITIONS_VERSION = '1.2';  // 1.2: Phase 2 register counts added (current.roaFlagged/obligationsNC/licensesAttention, registers)
+export const DEFINITIONS_VERSION = '1.3';  // 1.2: Phase 2 register counts (roaFlagged, obligationsNC, licensesAttention); 1.3: KPI and incident counts
 export const NO_SECTION = 'No section (hospital-wide role)';
 export const NO_ACCOUNT = 'No account assigned';
 
