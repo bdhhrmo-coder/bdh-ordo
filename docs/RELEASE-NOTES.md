@@ -1,5 +1,19 @@
 # BDH Ordo release notes
 
+## v1.6.1 (not released; branch feature/qms-phase-1.1-dashboard-enhancement, on top of v1.6.0)
+- QMS dashboard rebuilt on the same page in four areas: selected-period performance (by manual, section, role or
+  person), current management attention, 12-month trend (chart or table), SIR and action analytics. Numbers open the
+  matching filtered list.
+- **Verify selected** on the monitoring schedule (verify only; no self-verification; one audit entry per line).
+- **Escalation history** on SIRs and actions, with management response.
+- **Due-date confirmation** of requirements by the Document Controller.
+- Red count on the QMS Monitoring menu.
+- Quarterly report: **Draft** and **Finalized** versions (fixed snapshots, never overwritten).
+- Migration `006_qms_phase11.sql` (additive). **New tables**: hardened installs must run, as `ordo_owner`:
+  `GRANT SELECT, INSERT, UPDATE ON qms_action_escalations TO ordo_app;`
+  `GRANT SELECT, INSERT ON qms_report_snapshots TO ordo_app;` (the migration does it if `ordo_app` exists).
+- No new packages. No email or SMS. Rules and definitions: `docs/QMS.md`.
+
 ## v1.6.0 (not released; branch qms-1)
 - New **QMS Monitoring** menu: monitoring schedule from the QMS manuals (37 activities), SIR and action tracker,
   QMS dashboard, My items, printable quarterly report, CSV exports. Rules: `docs/QMS.md`.

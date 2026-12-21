@@ -38,11 +38,17 @@ A project with no update for 14 days shows **Not updated** on the AO/COH dashboa
 1. Open **QMS Monitoring > My items**. It lists your activities due in the next 31 days, anything overdue, and your SIRs and actions.
 2. When an activity is done, open it and click **Record as done**: date done and where the signed record is filed. The QMS Coordinator verifies it or returns it with a reason.
 3. For a SIR, fill in the correction, root cause (with the date) and corrective action, then the completion date. Only the QMS Coordinator can extend a committed date.
+4. The red number on the QMS Monitoring menu is how many of your activities are overdue, due soon or returned.
 
 ## QMS Coordinator
 - Create the year's schedule once in January (**Monitoring schedule > Create schedule**).
 - Each week: **My items > Records waiting for my verification**, then the Dashboard for overdue items.
-- Each quarter: **Dashboard > Report for Qn**, print, sign, and have it noted by the COH.
+- Each week: **Monitoring schedule > Verify selected** to verify several submitted records at once (review the list before confirming; return records one at a time with a reason).
+- When you escalate an overdue item, open the action and **Record escalation**; record management's reply with **Record management response**.
+- Each quarter: **Dashboard > Report for Qn**, click **Finalize** (a fixed copy is saved), print, sign, and have it noted by the COH. If a correction is needed later, finalize again with the reason; it becomes version 2.
+
+## Document Controller
+- **Requirements > Due date not yet confirmed**: check each due date against the manual, then click **Confirm due date**.
 
 ## If the system is down
 
