@@ -21,6 +21,9 @@ REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT SELECT, INSERT, UPDATE ON users, documents, projects, milestones, tasks, project_updates, settings, sections, sequences TO ordo_app;
 -- QMS registers (v1.6.0, migration 004): same rule, no delete
 GRANT SELECT, INSERT, UPDATE ON qms_requirements, qms_schedule, qms_actions TO ordo_app;
+-- QMS Phase 1.1 (migration 006): escalations UPDATE is limited by a trigger to adding the response; snapshots are insert-only
+GRANT SELECT, INSERT, UPDATE ON qms_action_escalations TO ordo_app;
+GRANT SELECT, INSERT ON qms_report_snapshots TO ordo_app;
 -- Configuration tables that may lose rows
 GRANT SELECT, INSERT, UPDATE, DELETE ON sessions, holidays TO ordo_app;
 -- Audit: append and read only

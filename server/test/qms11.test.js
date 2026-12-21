@@ -38,11 +38,61 @@ const L = (o) => ({ manual: 'AO-02', per_section: false, not_applicable: false, 
 
 before(async () => {
   await pool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
-  await migrate({ quiet: true });
+  // M1: start from a Phase 1 database (migrations up to 005) holding records, then apply 006.
+  await migrate({ quiet: true, until: '005_qms_requirements.sql' });
   server = createApp().listen(0);
   base = `http://localhost:${server.address().port}`;
   for (const [u, role, sec] of [['dc', 'admin'], ['coord', 'qms'], ['enc', 'hrmo'], ['coh', 'viewer'], ['pacd1', 'pacd'],
     ['labhead', 'owner', 'LAB'], ['radhead', 'owner', 'RAD']]) await makeUser(u, role, sec);
+  assert.equal((await api('coord', 'POST', '/qms/schedule/generate', { year })).status, 200);
+  assert.equal((await api('enc', 'POST', '/qms/actions', { kind: 'SIR', sir_no: 'T-1', classification: 'Minor', title: 'Test SIR', section_code: 'LAB', detected_on: today })).status, 201);
+  before006 = await tableState();
+  await migrate({ quiet: true });
+});
+let before006;
+const TABLES = ['users', 'qms_requirements', 'qms_schedule', 'qms_actions', 'audit_log', 'settings', 'sections'];
+async function tableState() {
+  const out = {};
+  for (const t of TABLES) out[t] = (await pool.query(`SELECT md5(string_agg(x::text, '|' ORDER BY x::text)) AS h, count(*)::int AS n FROM ${t} x`)).rows[0];
+  out.reqs = (await pool.query('SELECT code, manual, title, frequency, due_rule, due_wd, due_month, due_day, owner_user_id, per_section, notes, active FROM qms_requirements ORDER BY code')).rows;
+  return out;
+}
+
+describe('Migration 006', () => {
+  test('M1 applies on a Phase 1 database with records; existing rows unchanged', async () => {
+    const now = await tableState();
+    for (const t of ['users', 'qms_schedule', 'qms_actions', 'audit_log', 'sections']) assert.deepEqual(now[t], before006[t], t);
+    assert.equal(now.settings.n, before006.settings.n + 1, 'one new setting');
+    const { rows } = await pool.query("SELECT file FROM schema_migrations WHERE file = '006_qms_phase11.sql'");
+    assert.equal(rows.length, 1);
+  });
+  test('M2 all 37 requirements present, not confirmed, nothing else changed', async () => {
+    const now = await tableState();
+    assert.equal(now.reqs.length, 37);
+    assert.deepEqual(now.reqs, before006.reqs);
+    const c = await pool.query('SELECT count(*)::int AS n FROM qms_requirements WHERE due_confirmed');
+    assert.equal(c.rows[0].n, 0);
+  });
+  test('M3 finalized report rows cannot be changed or deleted', async () => {
+    const { rows } = await pool.query(`INSERT INTO qms_report_snapshots (year, quarter, period_from, period_to, version, data_cutoff_at, figures, definitions_version, finalized_by)
+      VALUES (2020, 1, '2020-01-01', '2020-03-31', 1, now(), '{}', 'test', $1) RETURNING id`, [ids.coord]);
+    await assert.rejects(pool.query("UPDATE qms_report_snapshots SET note = 'x' WHERE id = $1", [rows[0].id]), /cannot be changed/);
+    await assert.rejects(pool.query('DELETE FROM qms_report_snapshots WHERE id = $1', [rows[0].id]), /cannot be changed/);
+    await assert.rejects(pool.query('TRUNCATE qms_report_snapshots'), /cannot be changed/);
+    await assert.rejects(pool.query(`INSERT INTO qms_report_snapshots (year, quarter, period_from, period_to, version, data_cutoff_at, figures, definitions_version, finalized_by)
+      VALUES (2020, 1, '2020-01-01', '2020-03-31', 2, now(), '{}', 'test', $1)`, [ids.coord]), /check/i, 'a later version needs a note');
+  });
+  test('M4 escalation rows: response can be filled once; nothing else changes; no delete', async () => {
+    const a = (await pool.query("SELECT id FROM qms_actions LIMIT 1")).rows[0].id;
+    const { rows } = await pool.query(`INSERT INTO qms_action_escalations (action_id, level, escalated_to, escalated_at, initiated_by, remarks)
+      VALUES ($1, 1, 'Chief of Hospital', now(), $2, 'test') RETURNING id`, [a, ids.coord]);
+    const id = rows[0].id;
+    await assert.rejects(pool.query("UPDATE qms_action_escalations SET remarks = 'changed' WHERE id = $1", [id]), /only the management response/);
+    await pool.query("UPDATE qms_action_escalations SET response = 'noted', response_on = now()::date, response_recorded_by = $2, response_recorded_at = now() WHERE id = $1", [id, ids.coord]);
+    await assert.rejects(pool.query("UPDATE qms_action_escalations SET response = 'again' WHERE id = $1", [id]), /already recorded/);
+    await assert.rejects(pool.query('DELETE FROM qms_action_escalations WHERE id = $1', [id]), /cannot be deleted/);
+    // test rows written straight to the tables above are not removed: they cannot be. Later tests count from here.
+  });
 });
 after(async () => { server.close(); await pool.end(); });
 
@@ -108,10 +158,6 @@ describe('Dashboard calculations (pure)', () => {
 });
 
 describe('Dashboard endpoint', () => {
-  before(async () => {
-    assert.equal((await api('coord', 'POST', '/qms/schedule/generate', { year })).status, 200);
-    await api('enc', 'POST', '/qms/actions', { kind: 'SIR', sir_no: 'T-1', classification: 'Minor', title: 'Test SIR', section_code: 'LAB', detected_on: today });
-  });
   test('D2 and D7: four areas, each with its own time frame; Phase 1 fields kept', async () => {
     const r = (await api('coord', 'GET', `/qms/dashboard?year=${year}&quarter=1`)).body;
     for (const k of ['schedule', 'actions', 'scheduleExists', 'from', 'to']) assert.ok(k in r, `old field ${k}`);
