@@ -1,0 +1,675 @@
+{
+ "today": "2026-12-21",
+ "source": "roa.xlsx",
+ "cases": [
+  {
+   "input": {
+    "B": "For validation",
+    "J": "risk description"
+   },
+   "excel": {
+    "rs": null,
+    "rating": null,
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description"
+   },
+   "excel": {
+    "rs": null,
+    "rating": null,
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "Rate risk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 3,
+    "L": 3,
+    "M": 3
+   },
+   "excel": {
+    "rs": 27,
+    "rating": "Low",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 2,
+    "L": 3,
+    "M": 5
+   },
+   "excel": {
+    "rs": 30,
+    "rating": "Moderate",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "RTAP needed",
+     "Rate residual"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 4,
+    "L": 4,
+    "M": 4
+   },
+   "excel": {
+    "rs": 64,
+    "rating": "Moderate",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "RTAP needed",
+     "Rate residual"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 5,
+    "L": 3,
+    "M": 5
+   },
+   "excel": {
+    "rs": 75,
+    "rating": "High",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "RTAP needed",
+     "Report to COH",
+     "Rate residual"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 5,
+    "L": 4,
+    "M": 3
+   },
+   "excel": {
+    "rs": 60,
+    "rating": "Moderate",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "RTAP needed",
+     "Rate residual"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 1,
+    "L": 5,
+    "M": 1
+   },
+   "excel": {
+    "rs": 5,
+    "rating": "Moderate",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "RTAP needed",
+     "Report to COH",
+     "Rate residual",
+     "Contingency plan needed"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "F": "NC"
+   },
+   "excel": {
+    "rs": null,
+    "rating": "High",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "RTAP needed",
+     "Report to COH",
+     "Rate residual"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Revised",
+    "J": "risk description",
+    "F": "NC",
+    "K": 1,
+    "L": 1,
+    "M": 1
+   },
+   "excel": {
+    "rs": 1,
+    "rating": "High",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "RTAP needed",
+     "Report to COH",
+     "Rate residual"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 4,
+    "L": 4,
+    "M": 4,
+    "R": "rtap",
+    "S": 2,
+    "T": 2,
+    "U": 2
+   },
+   "excel": {
+    "rs": 64,
+    "rating": "Moderate",
+    "residualRs": 8,
+    "residualRating": "Low",
+    "os": null,
+    "oppRating": null,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 4,
+    "L": 4,
+    "M": 5,
+    "R": "rtap",
+    "S": 3,
+    "T": 3,
+    "U": 4,
+    "Q": "2026-12-18"
+   },
+   "excel": {
+    "rs": 80,
+    "rating": "High",
+    "residualRs": 36,
+    "residualRating": "Moderate",
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "Contingency plan needed"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 4,
+    "L": 4,
+    "M": 5,
+    "R": "rtap",
+    "S": 3,
+    "T": 3,
+    "U": 4,
+    "Q": "2026-12-18",
+    "X": "plan"
+   },
+   "excel": {
+    "rs": 80,
+    "rating": "High",
+    "residualRs": 36,
+    "residualRating": "Moderate",
+    "os": null,
+    "oppRating": null,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 2,
+    "L": 2,
+    "M": 2,
+    "Z": "2026-12-20",
+    "AA": "Ongoing"
+   },
+   "excel": {
+    "rs": 8,
+    "rating": "Low",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "RTAP OVERDUE"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 2,
+    "L": 2,
+    "M": 2,
+    "Z": "2026-12-20",
+    "AA": "Completed"
+   },
+   "excel": {
+    "rs": 8,
+    "rating": "Low",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 2,
+    "L": 2,
+    "M": 2,
+    "Z": "2026-12-20",
+    "AB": "2026-12-19"
+   },
+   "excel": {
+    "rs": 8,
+    "rating": "Low",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 2,
+    "L": 2,
+    "M": 2,
+    "Z": "2026-12-20",
+    "AA": "Not required"
+   },
+   "excel": {
+    "rs": 8,
+    "rating": "Low",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "K": 2,
+    "L": 2,
+    "M": 2,
+    "Z": "2026-12-21",
+    "AA": "Ongoing"
+   },
+   "excel": {
+    "rs": 8,
+    "rating": "Low",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Dropped",
+    "J": "risk description",
+    "K": 5,
+    "L": 5,
+    "M": 5
+   },
+   "excel": {
+    "rs": 125,
+    "rating": "High",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "AE": "opportunity"
+   },
+   "excel": {
+    "rs": null,
+    "rating": null,
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "Rate opportunity"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "AE": "opportunity",
+    "AF": 4,
+    "AG": 4,
+    "AH": 4,
+    "AI": 4,
+    "AJ": 4,
+    "AK": 4,
+    "AL": 4,
+    "AM": 4,
+    "AN": 4,
+    "AO": 4
+   },
+   "excel": {
+    "rs": null,
+    "rating": null,
+    "residualRs": null,
+    "residualRating": null,
+    "os": 120,
+    "oppRating": "Excellent",
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "AE": "opportunity",
+    "AF": 3,
+    "AG": 3,
+    "AH": 3,
+    "AI": 3,
+    "AJ": 3,
+    "AK": 3,
+    "AL": 3,
+    "AM": 3,
+    "AN": 3,
+    "AO": 3
+   },
+   "excel": {
+    "rs": null,
+    "rating": null,
+    "residualRs": null,
+    "residualRating": null,
+    "os": 90,
+    "oppRating": "Excellent",
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "AE": "opportunity",
+    "AF": 3,
+    "AG": 3,
+    "AH": 3,
+    "AI": 3,
+    "AJ": 3,
+    "AK": 3,
+    "AL": 3,
+    "AM": 2,
+    "AN": 3,
+    "AO": 3
+   },
+   "excel": {
+    "rs": null,
+    "rating": null,
+    "residualRs": null,
+    "residualRating": null,
+    "os": 89,
+    "oppRating": "Fair",
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "AE": "opportunity",
+    "AF": 2,
+    "AG": 2,
+    "AH": 2,
+    "AI": 2,
+    "AJ": 2,
+    "AK": 2,
+    "AL": 2,
+    "AM": 2,
+    "AN": 2,
+    "AO": 2
+   },
+   "excel": {
+    "rs": null,
+    "rating": null,
+    "residualRs": null,
+    "residualRating": null,
+    "os": 60,
+    "oppRating": "Fair",
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "AE": "opportunity",
+    "AF": 2,
+    "AG": 2,
+    "AH": 2,
+    "AI": 2,
+    "AJ": 2,
+    "AK": 2,
+    "AL": 2,
+    "AM": 1,
+    "AN": 2,
+    "AO": 2
+   },
+   "excel": {
+    "rs": null,
+    "rating": null,
+    "residualRs": null,
+    "residualRating": null,
+    "os": 59,
+    "oppRating": "Poor",
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "AE": "opportunity",
+    "AF": 4,
+    "AG": 4,
+    "AH": 4,
+    "AI": 4,
+    "AJ": 4,
+    "AK": 4,
+    "AL": 4,
+    "AM": 4,
+    "AN": 4,
+    "AO": null
+   },
+   "excel": {
+    "rs": null,
+    "rating": null,
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "Rate opportunity"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "AE": "opportunity",
+    "AR": "Pursue",
+    "AF": 4,
+    "AG": 4,
+    "AH": 4,
+    "AI": 4,
+    "AJ": 4,
+    "AK": 4,
+    "AL": 4,
+    "AM": 4,
+    "AN": 4,
+    "AO": 4
+   },
+   "excel": {
+    "rs": null,
+    "rating": null,
+    "residualRs": null,
+    "residualRating": null,
+    "os": 120,
+    "oppRating": "Excellent",
+    "flags": [
+     "Opportunity plan needed"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "AE": "opportunity",
+    "AR": "Pursue",
+    "AS": "plan",
+    "AU": "2026-12-16",
+    "AV": "Not started",
+    "AF": 4,
+    "AG": 4,
+    "AH": 4,
+    "AI": 4,
+    "AJ": 4,
+    "AK": 4,
+    "AL": 4,
+    "AM": 4,
+    "AN": 4,
+    "AO": 4
+   },
+   "excel": {
+    "rs": null,
+    "rating": null,
+    "residualRs": null,
+    "residualRating": null,
+    "os": 120,
+    "oppRating": "Excellent",
+    "flags": [
+     "OPP. ACTION OVERDUE"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Validated",
+    "J": "risk description",
+    "AE": "opportunity",
+    "K": 5,
+    "L": 5,
+    "M": 5
+   },
+   "excel": {
+    "rs": 125,
+    "rating": "High",
+    "residualRs": null,
+    "residualRating": null,
+    "os": null,
+    "oppRating": null,
+    "flags": [
+     "RTAP needed",
+     "Report to COH",
+     "Rate residual",
+     "Contingency plan needed",
+     "Rate opportunity"
+    ]
+   }
+  },
+  {
+   "input": {
+    "B": "Revised",
+    "J": "risk description",
+    "K": 5,
+    "L": 5,
+    "M": 5,
+    "R": "rtap",
+    "Q": "2026-12-20",
+    "S": 1,
+    "T": 5,
+    "U": 1,
+    "X": "c"
+   },
+   "excel": {
+    "rs": 125,
+    "rating": "High",
+    "residualRs": 5,
+    "residualRating": "Moderate",
+    "os": null,
+    "oppRating": null,
+    "flags": []
+   }
+  }
+ ]
+}
