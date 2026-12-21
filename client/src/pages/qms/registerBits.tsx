@@ -65,3 +65,41 @@ export const clip = (s: string, n = 110) => (s.length > n ? s.slice(0, n) + '…
 export const OCC = ['1 Rare', '2 Unlikely', '3 Possible', '4 Likely', '5 Almost certain'];
 export const SEV = ['1 Slight', '2 Minor', '3 Serious', '4 Major', '5 Catastrophic'];
 export const CTL = ['1 Very effective', '2 Effective', '3 Partially effective', '4 Weak', '5 None']; // A01 Rev 1 Table C
+
+/* ---------------- Phase 3: KPI Monitoring (AO-12F01) and Incident Log (AO-10F02) ---------------- */
+export type KpiStatus = 'Met' | 'Below target' | 'No data' | 'No target';
+export interface KpiCalc { latest: number | null; status: KpiStatus | null; quartersBelow: number | null; excelTrend: string | null; reviewReasons: string[]; missing: number[]; flags: string[]; }
+export interface Kpi {
+  id: string; year: number; seq: number; direction: string | null; kpi: string; definition: string; data_source: string; unit: string; section_code: string | null;
+  section_name: string | null; owner_position: string; better: 'Higher' | 'Lower'; target: number | null; frequency: string;
+  q1: number | null; q2: number | null; q3: number | null; q4: number | null; explanation: string; system_cause: boolean; sir_action_id: string | null; sir_ref: string | null;
+  active: boolean; remarks: string; prev_id: string | null; updated_at: string | null; updated_by_name: string | null; calc: KpiCalc;
+  approved_on?: string | null; editable?: string[]; history?: History[];
+}
+export interface KpiGroup { key: string; total: number; met: number; below: number; noData: number; }
+export interface KpiList {
+  today: string; year: number; years: { year: number; approved_on: string | null; n: number }[]; approved_on: string | null; rows: Kpi[];
+  dashboard: { summary: Record<string, number>; byDirection: KpiGroup[]; bySection: KpiGroup[] };
+  lists: { direction: string[]; better: string[]; frequency: string[] }; canManage: boolean; ownerFields: string[]; canLinkSir: boolean;
+}
+export const KPI_TONE: Record<string, Tone> = { Met: 'green', 'Below target': 'rose', 'No data': 'gray', 'No target': 'gray' };
+export const KpiBadge = ({ s }: { s: string | null }) => s ? <Badge tone={KPI_TONE[s] ?? 'gray'}>{s}</Badge> : null;
+export const fmtNum = (v: number | null | undefined) => (v == null ? '' : Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100));
+
+export interface IncidentCalc { reviewLevel: string | null; reviewDue: string | null; daysOpen: number | null; flags: string[]; suggestedSeverity: number | null; }
+export interface Incident {
+  id: string; ir_no: string; received_on: string; occurred_on: string | null; unit: string; person: string | null; category: string | null; description: string;
+  harm: string | null; severity: number | null; sentinel: boolean; sir_no: string; sir_action_id: string | null; sir_ref: string | null; external: string | null;
+  disclosed: string | null; status: string; closed_on: string | null; roa_ref: string; remarks: string; updated_at: string | null; updated_by_name: string | null;
+  calc: IncidentCalc; editable?: boolean; history?: History[];
+}
+export interface MonthRow { key: string; months: number[]; total: number; }
+export interface IncidentSummary {
+  year: number; byCategory: MonthRow[]; categoryTotal: number[]; byHarm: MonthRow[]; harmTotal: number[]; byPerson: MonthRow[]; personTotal: number[];
+  status: { open: number; reviewOverdue: number; sentinel: number; rca: number }; last12: { key: string; count: number }[]; last12From: string;
+}
+export interface IncidentList {
+  today: string; year: number; rows: Incident[]; summary: IncidentSummary; canEdit: boolean; units: string[];
+  lists: { person: string[]; category: string[]; harm: string[]; external: string[]; disclosed: string[]; status: string[] };
+}
+export const INC_STATUS_TONE: Record<string, Tone> = { Open: 'amber', 'Under review': 'blue', 'Actions ongoing': 'blue', Closed: 'green' };

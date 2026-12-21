@@ -3,6 +3,8 @@
 //   /qms/registers/catchup/print              Compliance Obligations Catch-up Plan (AO-04F03 Rev 1)
 //   /qms/registers/obligations/print          Master List of Compliance Obligations (AO-04F01 Rev 1)
 //   /qms/registers/licenses/print             Master List of Licenses and Permits (AO-04F02 Rev 1), current licenses
+//   /qms/registers/kpis/print?year=YYYY       Quality Objectives and KPI Monitoring (AO-12F01 Rev 0)
+//   /qms/registers/incidents/print?year=YYYY  Incident Log monthly summary (AO-10F02), counts only (PSO, PSC, COH)
 import { ArrowLeft, Lock, Printer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -10,7 +12,7 @@ import seal from '../../assets/bdh-seal.png';
 import { useApi } from '../../lib/api';
 import { fmtDate, fmtTs } from '../../lib/format';
 import { BTN_P, BTN_S, MUTED } from '../../lib/ui';
-import type { LicenseList, ObligationList, Roa, RoaList } from './registerBits';
+import { fmtNum, type IncidentList, type KpiList, type MonthRow, type LicenseList, type ObligationList, type Roa, type RoaList } from './registerBits';
 
 const T = 'w-full text-[10px] leading-tight border-collapse [&_th]:border [&_td]:border [&_th]:border-slate-500 [&_td]:border-slate-500 [&_th]:px-1 [&_td]:px-1 [&_th]:py-0.5 [&_td]:py-0.5 [&_th]:text-left [&_th]:align-bottom [&_td]:align-top [&_th]:bg-slate-100';
 
@@ -130,3 +132,54 @@ export function LicensesPrint() {
     </Sheet>
   );
 }
+
+export function KpiPrint() {
+  const [params] = useSearchParams();
+  const year = params.get('year') ?? '';
+  const { data } = useApi<KpiList>(`/qms/registers/kpis?year=${year}`);
+  if (!data) return <p className={`p-8 ${MUTED}`}>Loading…</p>;
+  const rows = data.rows.filter(k => k.active);
+  const s = data.dashboard.summary;
+  return (
+    <Sheet code="BDH-ADM-AO-12F01 · Revision 0" title="Quality Objectives and KPI Monitoring" back="/qms?tab=kpis"
+      sub={<>Year {data.year} · Met {s.met} · Below target {s.below}{data.approved_on ? ` · list approved ${fmtDate(data.approved_on)}` : ' · list not yet approved'}</>}
+      signatures={[['Prepared by:', 'QMS Coordinator'], ['Reviewed by:', 'Management Committee'], ['Approved by:', 'Chief of Hospital']]}>
+      <table className={T}>
+        <thead><tr><th>No.</th><th>Strategic direction</th><th>Quality objective/ KPI</th><th>Definition and formula</th><th>Data source</th><th>Unit</th><th>Indicator owner</th>
+          <th>Better when</th><th>Target</th><th>Frequency</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Latest</th><th>Status</th><th>Qtrs below</th><th>Review needed</th><th>Explanation and action</th></tr></thead>
+        <tbody>{rows.length ? rows.map(k => (
+          <tr key={k.id} className="break-inside-avoid"><td>{k.seq}</td><td>{k.direction}</td><td>{k.kpi}</td><td>{k.definition}</td><td>{k.data_source}</td><td>{k.unit}</td><td>{k.owner_position}</td>
+            <td>{k.better}</td><td>{fmtNum(k.target)}</td><td>{k.frequency}</td><td>{fmtNum(k.q1)}</td><td>{fmtNum(k.q2)}</td><td>{fmtNum(k.q3)}</td><td>{fmtNum(k.q4)}</td>
+            <td>{fmtNum(k.calc.latest)}</td><td>{k.calc.status}</td><td>{k.calc.quartersBelow ?? ''}</td><td>{k.calc.reviewReasons.join('; ')}</td><td>{k.explanation}{k.sir_ref ? ` SIR ${k.sir_ref}.` : ''}</td></tr>))
+          : <tr><td colSpan={19}>No KPIs for this year.</td></tr>}</tbody>
+      </table>
+      <p className="text-[9px]">Results are in the KPI's unit. Status compares the latest result with the target. Review needed (AO-12 Section 5): two consecutive periods below target, or a worsening trend over three periods.</p>
+    </Sheet>
+  );
+}
+
+/** Incident Log monthly summary (AO-10F02 Summary sheet): counts only, no IR details, for the PSC and Management Review. */
+export function IncidentPrint() {
+  const [params] = useSearchParams();
+  const year = params.get('year') ?? '';
+  const { data, error } = useApi<IncidentList>(`/qms/registers/incidents?year=${year}`);
+  if (error) return <p className={`p-8 ${MUTED}`}>{error}</p>;
+  if (!data) return <p className={`p-8 ${MUTED}`}>Loading…</p>;
+  const s = data.summary;
+  const block = (label: string, rows: MonthRow[], total: number[]) => (
+    <table className={T}>
+      <thead><tr><th>{label}</th>{MONTHS.map(m => <th key={m} className="!text-right">{m}</th>)}<th className="!text-right">Total</th></tr></thead>
+      <tbody>{rows.map(r => <tr key={r.key}><td>{r.key}</td>{r.months.map((n, j) => <td key={j} className="text-right">{n || ''}</td>)}<td className="text-right font-bold">{r.total || ''}</td></tr>)}
+        <tr className="font-bold"><td>Total</td>{total.slice(0, 12).map((n, j) => <td key={j} className="text-right">{n || ''}</td>)}<td className="text-right">{total.slice(0, 12).reduce((a, b) => a + b, 0)}</td></tr></tbody>
+    </table>);
+  return (
+    <Sheet code="BDH-ADM-AO-10F02 · Revision 0 · Summary" title="Incident Log: Monthly Summary (counts only)" back="/qms?tab=incidents"
+      sub={<>Year {data.year} · open {s.status.open} · review overdue {s.status.reviewOverdue} · sentinel {s.status.sentinel} · needing RCA {s.status.rca} · as of {fmtDate(data.today)}</>}
+      signatures={[['Prepared by:', 'Patient Safety Officer'], ['Reviewed by:', 'Patient Safety Committee'], ['Noted by:', 'Chief of Hospital']]}>
+      {block('Category', s.byCategory, s.categoryTotal)}
+      <div className="grid grid-cols-2 gap-3">{block('Harm level', s.byHarm, s.harmTotal)}{block('Person affected', s.byPerson, s.personTotal)}</div>
+      <p className="text-[9px]">Confidential (AO-10). Counted by the date of the incident. No names or incident details are printed on this summary.</p>
+    </Sheet>
+  );
+}
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

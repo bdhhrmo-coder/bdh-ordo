@@ -71,3 +71,75 @@ export async function seedRegisters(session, day) {
   for (const l of lic) lids.push((await comp('POST', '/qms/registers/licenses', l)).id);
   await comp('POST', `/qms/registers/licenses/${lids[2]}/renew`, { license_no: 'LAB-DEMO-2', date_issued: day(-1), expiry_date: day(364) });
 }
+
+// Demo data for Phase 3 (all made up): one KPI list for this year, results entered by the section heads, and a few
+// de-identified incidents logged by the demo PSO. demo.pso is the PSO and demo.coh the reader (PSC/ COH).
+export async function seedPhase3(session, day) {
+  const adm = await session('demo.admin');
+  const qms = await session('demo.qms');
+  await adm('PUT', '/settings/settings/QMS_INCIDENT_PSO', { value: 'demo.pso' });
+  await adm('PUT', '/settings/settings/QMS_INCIDENT_READERS', { value: 'demo.coh' });
+  const year = Number(day(0).slice(0, 4));
+
+  // ---- KPIs (AO-12F01) ----
+  const D = { care: 'Excellence in Healthcare Service Delivery', qps: 'Quality Management, Patient Safety and Clinical Governance',
+    hr: 'Human Capital Development and Organizational Excellence', gov: 'Good Governance, Operational Efficiency and Financial Sustainability' };
+  const kpis = [
+    { direction: D.care, kpi: 'Laboratory results released within turnaround time (demo)', definition: 'Results released on time ÷ all results × 100', data_source: 'Laboratory logbook',
+      unit: '%', section_code: 'LAB', owner_position: 'Chief Medical Technologist', better: 'Higher', target: 95, frequency: 'Monthly' },
+    { direction: D.qps, kpi: 'Patient falls per 1,000 patient-days (demo)', definition: 'Falls ÷ patient-days × 1,000', data_source: 'Incident Log; census',
+      unit: 'per 1,000', section_code: 'NUR', owner_position: 'Chief Nurse', better: 'Lower', target: 1, frequency: 'Quarterly' },
+    { direction: D.qps, kpi: 'Compliance with hand hygiene (demo)', definition: 'Correct moments ÷ observed moments × 100', data_source: 'IPC audit',
+      unit: '%', section_code: 'NUR', owner_position: 'IPC Nurse', better: 'Higher', target: 85, frequency: 'Quarterly' },
+    { direction: D.care, kpi: 'Client satisfaction rating (demo)', definition: 'Satisfied and very satisfied ÷ respondents × 100', data_source: 'Client satisfaction survey',
+      unit: '%', section_code: 'CQI', owner_position: 'QMS Coordinator', better: 'Higher', target: 90, frequency: 'Quarterly' },
+    { direction: D.gov, kpi: 'Preventive maintenance done as scheduled (demo)', definition: 'PM done on time ÷ PM scheduled × 100', data_source: 'PM schedule',
+      unit: '%', section_code: 'ENG', owner_position: 'Engineering focal person', better: 'Higher', target: 90, frequency: 'Quarterly' },
+    { direction: D.hr, kpi: 'Staff who completed required training (demo)', definition: 'Staff trained ÷ staff required × 100', data_source: 'Training records',
+      unit: '%', section_code: 'HRM', owner_position: 'HRMO', better: 'Higher', target: 80, frequency: 'Semestral' },
+    { direction: D.care, kpi: 'OPD waiting time (demo)', definition: 'Median minutes from registration to consultation', data_source: 'OPD queue log',
+      unit: 'minutes', owner_position: 'OPD Head', better: 'Lower', target: 60, frequency: 'Quarterly' },
+  ];
+  const kid = [];
+  for (const k of kpis) kid.push((await qms('POST', '/qms/registers/kpis', { ...k, year })).id);
+  await qms('POST', `/qms/registers/kpis/years/${year}/approve`, { approved_on: `${year}-01-20` });
+
+  const lab = await session('demo.lab'), nur = await session('demo.nur'), eng = await session('demo.eng');
+  await lab('PATCH', `/qms/registers/kpis/${kid[0]}`, { q1: 96.5, q2: 97, q3: 95.2 });
+  await nur('PATCH', `/qms/registers/kpis/${kid[1]}`, { q1: 0.8, q2: 1.4, q3: 1.6,
+    explanation: 'Two falls at night in the Medical Ward; bed rails not raised. Fall-risk tagging re-taught (demo).', system_cause: true });
+  await nur('PATCH', `/qms/registers/kpis/${kid[2]}`, { q1: 88, q2: 86 });   // Q3 not yet entered
+  await qms('PATCH', `/qms/registers/kpis/${kid[3]}`, { q1: 92, q2: 91, q3: 93 });
+  await eng('PATCH', `/qms/registers/kpis/${kid[4]}`, { q1: 95, q2: 88, q3: 82,
+    explanation: 'Spare parts arrived late; two PM visits moved to next month (demo).' });
+  await qms('PATCH', `/qms/registers/kpis/${kid[6]}`, { q1: 55, q2: 58, q3: 52 });
+
+  // ---- Incidents (AO-10F02): no names, short neutral descriptions ----
+  const pso = await session('demo.pso');
+  const inc = [
+    { received_on: `${year}-01-14`, occurred_on: `${year}-01-13`, unit: 'Medical Ward', person: 'Patient', category: 'Patient fall', harm: 'Mild', severity: 2,
+      description: 'Patient slipped on the way to the toilet at night (demo).', status: 'Closed', closed_on: `${year}-02-03`, disclosed: 'Yes', external: 'None' },
+    { received_on: `${year}-03-02`, occurred_on: `${year}-03-01`, unit: 'Pharmacy', person: 'Patient', category: 'Medication/ IV fluid', harm: 'Near miss', severity: 1,
+      description: 'Wrong strength dispensed; caught at the ward before giving (demo).', status: 'Closed', closed_on: `${year}-03-10`, disclosed: 'N/A', external: 'None' },
+    { received_on: `${year}-05-19`, occurred_on: `${year}-05-18`, unit: 'Emergency Room', person: 'Personnel', category: 'Needlestick/ sharps injury', harm: 'Not applicable (non-patient)', severity: 2,
+      description: 'Needlestick while recapping (demo).', status: 'Closed', closed_on: `${year}-06-02`, external: 'Surveillance' },
+    { received_on: `${year}-07-08`, occurred_on: `${year}-07-07`, unit: 'Medical Ward', person: 'Patient', category: 'Patient fall', harm: 'Moderate', severity: 3,
+      description: 'Fall from bed; bed rails down (demo).', status: 'Closed', closed_on: `${year}-07-20`, disclosed: 'Yes', external: 'None' },
+    { received_on: `${year}-08-25`, occurred_on: `${year}-08-24`, unit: 'Delivery Room', person: 'Patient', category: 'Maternal/ newborn care', harm: 'Severe', severity: 4,
+      description: 'Delayed referral of a high-risk delivery (demo).', status: 'Actions ongoing', disclosed: 'Yes', external: 'None' },
+    { received_on: `${year}-09-30`, occurred_on: `${year}-09-30`, unit: 'Laboratory', person: 'Patient', category: 'Patient identification', harm: 'No harm', severity: 1,
+      description: 'Specimen label did not match the request; recollected (demo).', status: 'Closed', closed_on: `${year}-10-06`, disclosed: 'Yes', external: 'None' },
+    { received_on: day(-40), occurred_on: day(-41), unit: 'Pediatric Ward', person: 'Patient', category: 'Medication/ IV fluid', harm: 'Severe', severity: 4, sentinel: true,
+      description: 'Ten-fold dose error of an IV medicine (demo).', status: 'Under review', disclosed: 'Yes', external: 'FDA' },
+    { received_on: day(-4), occurred_on: day(-5), unit: 'Medical Ward', person: 'Patient', category: 'Patient fall', harm: 'Moderate', severity: 3,
+      description: 'Fall while standing up without help (demo).', status: 'Open', disclosed: 'Yes', external: 'None' },
+    { received_on: day(-3), occurred_on: day(-3), unit: 'Engineering', person: 'None', category: 'Utility (power/ water/ oxygen)', harm: 'Not applicable (non-patient)',
+      description: 'Generator did not start during a power outage for 10 minutes (demo).', status: 'Open' },
+  ];
+  const iid = [];
+  for (const i of inc) iid.push((await pso('POST', '/qms/registers/incidents', i)).id);
+  const sir = await qms('POST', '/qms/actions', { kind: 'SIR', sir_no: `${year}-005`, source: 'Incident', source_ref: 'Incident Log (demo)', classification: 'Major',
+    title: `Follow-up of IR-${year}-005`, section_code: 'NUR', detected_on: `${year}-08-26`, issued_on: `${year}-08-27` });
+  const a = await qms('GET', `/qms/actions/${sir.id}`);
+  await pso('POST', `/qms/registers/incidents/${iid[4]}/link-sir`, { ref_no: a.ref_no });
+}
