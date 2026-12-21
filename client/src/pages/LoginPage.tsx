@@ -1,7 +1,7 @@
 // Sign-in page. Desktop: navy branding panel (left) + sign-in card (right). Mobile: stacked.
 // Sign-in logic is unchanged: POST /auth/login, server-side lockout, forced password change.
 // "Remember me" keeps the session for 7 days on that PC (unticked by default). No self-service reset: HRMU resets passwords.
-import { ArrowRight, CalendarClock, ChartNoAxesCombined, ClipboardCheck, Eye, EyeOff, Files, LoaderCircle, Lock, ShieldCheck, User } from 'lucide-react';
+import { ArrowRight, ChartNoAxesCombined, Eye, EyeOff, FileText, LoaderCircle, Lock, ShieldCheck, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import seal from '../assets/bdh-seal.png';
 import { YEAR } from '../components/layout/Shell';
@@ -9,12 +9,11 @@ import { api } from '../lib/api';
 import { useSession } from '../lib/session';
 import type { Me } from '../lib/types';
 
-const NAME = 'BDH Document and Quality Monitoring System';
+const NAME = 'BDH Document & Quality Monitoring System';
 const FEATURES = [
-  { icon: Files, t: 'Document & Records Management', d: 'Register, track, retrieve and keep official hospital records.' },
-  { icon: CalendarClock, t: 'ARTA Deadline Tracking', d: 'Monitor acknowledgment periods and prescribed timelines.' },
-  { icon: ClipboardCheck, t: 'Quality Management (QMS) Monitoring', d: 'Monitor QMS activities and follow SIRs and actions to closure.' },
-  { icon: ChartNoAxesCombined, t: 'Hospital Project Monitoring', d: 'Track milestones, deliverables and accomplishments.' }
+  { icon: FileText, t: 'Document & Records Management', d: 'Register, track, retrieve and safeguard official hospital records.' },
+  { icon: ShieldCheck, t: 'Quality & Compliance Monitoring', d: 'Monitor requirements, deadlines, findings and corrective actions.' },
+  { icon: ChartNoAxesCombined, t: 'Hospital Project Monitoring', d: 'Track implementation, milestones and deliverables.' }
 ];
 
 /** Real availability: asks the server (which also checks the database) every 30 seconds. */
@@ -64,8 +63,7 @@ function Footer({ onDark }: { onDark: boolean }) {
     <div className={`text-[11px] leading-relaxed ${onDark ? 'text-white/60' : 'text-[#64748B]'}`}>
       <div className={`flex items-center gap-2 text-xs font-bold tracking-wide ${onDark ? 'text-white/90' : 'text-[#142B49]'}`}>
         <span className="w-1 h-4 rounded-full bg-[#22A06B]" aria-hidden="true" />BATARAZA DISTRICT HOSPITAL</div>
-      <p className="mt-1">© {YEAR} Bataraza District Hospital. All Rights Reserved.</p>
-      <p>SUBAY – {NAME}</p>
+      <p className="mt-1">© {YEAR} Bataraza District Hospital. All rights reserved.</p>
     </div>
   );
 }
@@ -122,7 +120,7 @@ export default function LoginPage() {
         <div className="relative my-auto py-8 [@media(max-height:820px)]:py-4 max-w-xl anim-rise-2">
           <span className="block w-14 h-1 rounded-full bg-[#22A06B] mb-6" aria-hidden="true" />
           <h2 className="text-5xl xl:text-[56px] [@media(max-height:820px)]:text-[42px] font-extrabold tracking-tight text-white leading-[1.05]">One platform.<br />Clear accountability.</h2>
-          <p className="mt-5 text-lg text-[#BFD3F2] leading-relaxed">Follow every document, deadline, quality requirement and project from start to finish, in one place.</p>
+          <p className="mt-5 text-lg text-[#BFD3F2] leading-relaxed">Connecting documents, records, people, and projects through one integrated hospital platform.</p>
           <ul className="mt-9 space-y-5 [@media(max-height:820px)]:mt-6 [@media(max-height:820px)]:space-y-3">
             {FEATURES.map(f => (
               <li key={f.t} className="flex gap-4">
