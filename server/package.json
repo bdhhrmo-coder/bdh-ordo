@@ -10,6 +10,7 @@
     "migrate": "node src/migrate.js",
     "create-admin": "node scripts/create-admin.js",
     "seed-demo": "node scripts/seed-demo.js",
+    "import-registers": "node scripts/import-registers.js",
     "test": "node --test --test-concurrency=1 test/api.test.js test/qms.test.js test/qms11.test.js test/registers.test.js"
   },
   "dependencies": {

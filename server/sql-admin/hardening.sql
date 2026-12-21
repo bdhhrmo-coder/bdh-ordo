@@ -24,6 +24,9 @@ GRANT SELECT, INSERT, UPDATE ON qms_requirements, qms_schedule, qms_actions TO o
 -- QMS Phase 1.1 (migration 006): escalations UPDATE is limited by a trigger to adding the response; snapshots are insert-only
 GRANT SELECT, INSERT, UPDATE ON qms_action_escalations TO ordo_app;
 GRANT SELECT, INSERT ON qms_report_snapshots TO ordo_app;
+-- QMS Phase 2 (migration 007): registers are never deleted (trigger); evaluations and approved versions are insert-only
+GRANT SELECT, INSERT, UPDATE ON qms_roa, qms_obligations, qms_licenses TO ordo_app;
+GRANT SELECT, INSERT ON qms_obligation_evaluations, qms_register_snapshots TO ordo_app;
 -- Configuration tables that may lose rows
 GRANT SELECT, INSERT, UPDATE, DELETE ON sessions, holidays TO ordo_app;
 -- Audit: append and read only

@@ -185,3 +185,53 @@ export function licenseStatus(l, today, dueDays = LICENSE_DUE_DAYS_DEFAULT) {
   return 'Valid';
 }
 export const LICENSE_ATTENTION = new Set(['Renewal due', 'Renewal overdue', 'Expired']);
+
+/* ---------------- Field specs (for common.clean) ---------------- */
+const T = (label, max = 4000) => ({ type: 'text', label, max });
+const E = (label, values) => ({ type: 'enum', label, values });
+const R5 = label => ({ type: 'int', label, min: 1, max: 5 });
+const D = label => ({ type: 'date', label });
+export const ROA_SPEC = {
+  validation: E('Validation Status', ROA_LISTS.validation), source: E('Source', ROA_LISTS.source), unit: T('Unit/ Process', 120),
+  issue: T('Issue'), comp_status: E('Compliance Status', ROA_LISTS.comp_status), existing_controls: T('Existing Controls'),
+  risk_type: E('Risk Type', ROA_LISTS.risk_type), causal_factors: T('Causal Factor(s)'), risk_desc: T('Description of Risk'),
+  occ: R5('Occurrence'), sev: R5('Severity'), ctl: R5('Control'), basis: E('Basis of Rating', ROA_LISTS.basis), coh_reported_on: D('Date Reported to COH'),
+  rtap: T('RTAP'), r_occ: R5('Residual Occurrence'), r_sev: R5('Residual Severity'), r_ctl: R5('Residual Control'), contingency: T('Contingency Plan'),
+  risk_owner: T('Risk Owner (position)', 200), owner_section: { type: 'text', label: 'Risk Owner section', max: 20 },
+  rtap_target: D('RTAP Target Date'), rtap_status: E('RTAP Status', ROA_LISTS.action_status), rtap_done_on: D('RTAP Date Completed'),
+  rtap_effect: E('RTAP Effectiveness', ROA_LISTS.effectiveness),
+  opp_desc: T('Description of Opportunity'), opp_scores: { type: 'scores', label: 'Opportunity ratings' },
+  opp_decision: E('Management Decision', ROA_LISTS.decision), opp_plan: T('Opportunity Action Plan'), opp_owner: T('Opp. Action Owner (position)', 200),
+  opp_target: D('Opp. Target Date'), opp_status: E('Opp. Action Status', ROA_LISTS.action_status), opp_done_on: D('Opp. Date Completed'),
+  opp_result: E('Opp. Result', ROA_LISTS.opp_result), remarks: T('Remarks'),
+};
+/** What a Risk Owner (section head) may change on their own entries (decision 1, Dec 21, 2026). */
+export const ROA_OWNER_FIELDS = ['rtap_status', 'rtap_done_on', 'opp_status', 'opp_done_on'];
+
+/** 10 opportunity ratings, each 1-4 or blank; all blank = null. Throws a message string on bad input. */
+export function cleanScores(v) {
+  if (v == null || v === '') return null;
+  if (!Array.isArray(v) || v.length !== 10) throw 'Opportunity ratings must be a list of 10 values.';
+  const s = v.map(x => (x === '' || x == null ? null : Number(x)));
+  if (s.some(x => x != null && (!Number.isInteger(x) || x < 1 || x > 4))) throw 'Each opportunity rating must be 1 to 4.';
+  return s.every(x => x == null) ? null : s;
+}
+
+export const OBLIGATION_SPEC = {
+  law: { ...T('Law/ regulation', 500), required: true }, requirement: T('Specific requirements'), accountability: T('Accountability', 300),
+  section_code: { type: 'text', label: 'Section', max: 20 }, origin: E('Origin', ['Statutory/ regulatory', 'Interested party', 'Other']),
+  remarks: T('Remarks'), active: { type: 'bool', label: 'Active' }, roa_id: { type: 'uuid', label: 'Related ROA entry' },
+  catchup_resources: T('Resources'), catchup_department: T('Department', 200), catchup_function: T('Function responsible', 200),
+  catchup_commit: D('Commit date'), catchup_status: E('Catch-up status', CATCHUP_STATUS), catchup_remarks: T('Catch-up remarks'),
+};
+export const EVALUATION_SPEC = {
+  status: { ...E('Status', ROA_LISTS.comp_status), required: true }, details: T('Details of compliance'),
+  evaluated_on: { ...D('Date evaluated'), required: true },
+};
+export const LICENSE_SPEC = {
+  license_no: T('Permit/ license no.', 100), title: { ...T('Title', 300), required: true }, agency: T('Issuing agency', 200),
+  section_code: { type: 'text', label: 'Section', max: 20 }, obligation_id: { type: 'uuid', label: 'Compliance obligation' },
+  date_issued: D('Date issued'), expiry_date: D('Expiry date'), lead_months: { type: 'int', label: 'File renewal (months before expiry)', min: 1, max: 24 },
+  renewal_filed_on: D('Renewal filed on'), copy_holder: T('Copy holder (position/ office)', 200), copy_issued_on: D('Copy issued on'),
+  copy_retrieved_on: D('Copy retrieved on'), remarks: T('Remarks'),
+};
