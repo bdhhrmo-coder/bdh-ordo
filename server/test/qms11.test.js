@@ -47,7 +47,7 @@ before(async () => {
   assert.equal((await api('coord', 'POST', '/qms/schedule/generate', { year })).status, 200);
   assert.equal((await api('enc', 'POST', '/qms/actions', { kind: 'SIR', sir_no: 'T-1', classification: 'Minor', title: 'Test SIR', section_code: 'LAB', detected_on: today })).status, 201);
   before006 = await tableState();
-  await migrate({ quiet: true });
+  await migrate({ quiet: true, until: '006_qms_phase11.sql' }); // later migrations are tested in their own files
 });
 let before006;
 const TABLES = ['users', 'qms_requirements', 'qms_schedule', 'qms_actions', 'audit_log', 'settings', 'sections'];

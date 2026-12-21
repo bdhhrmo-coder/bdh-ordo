@@ -1,0 +1,17 @@
+{
+ "made_from": ["sample F03.xlsx", "sample F01.xlsx"],
+ "made_on": "2026-12-21",
+ "roa": [
+  {"ref_no": "RO-001", "validation": "For validation", "source": "Organizational Context - Internal", "unit": "Hospital-wide", "issue": "Sample issue one",
+   "risk_type": "Compliance risk", "risk_desc": "Sample risk one", "opp_desc": "Sample opportunity one", "excel_row": 10},
+  {"ref_no": "RO-002", "validation": "Validated", "source": "Operational / Process", "unit": "Laboratory", "issue": "Sample issue two",
+   "risk_type": "Operational risk", "risk_desc": "Sample risk two", "occ": 4, "sev": 4, "ctl": 4, "owner_section": "LAB", "risk_owner": "Chief Medical Technologist",
+   "rtap": "Sample RTAP", "rtap_target": "2026-01-15", "rtap_status": "Ongoing", "excel_row": 11},
+  {"ref_no": "RO-003", "validation": "Validated", "source": "Interested Party", "unit": "Radiology", "issue": "Sample issue three",
+   "risk_desc": "Sample risk three", "occ": 1, "sev": 5, "ctl": 1, "owner_section": "RAD", "opp_scores": [4, 4, 4, 4, 4, 4, 4, 4, 4, null], "excel_row": 12}
+ ],
+ "obligations": [
+  {"seq": 1, "law": "Sample law A", "requirement": "Sample requirement A", "accountability": "COH/ AO", "excel_row": 5},
+  {"seq": 2, "law": "Sample law B", "requirement": "Sample requirement B", "accountability": "Laboratory head", "status": "P", "details": "Sample details", "excel_row": 6}
+ ]
+}

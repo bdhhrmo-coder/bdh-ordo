@@ -14,6 +14,7 @@ import dashboardRoutes from './routes/dashboard.js';
 import documentRoutes from './routes/documents.js';
 import projectRoutes from './routes/projects.js';
 import qmsRoutes from './routes/qms.js';
+import qmsRegisterRoutes from './routes/qmsRegisters.js';
 import settingsRoutes from './routes/settings.js';
 import userRoutes from './routes/users.js';
 
@@ -41,6 +42,7 @@ export function createApp() {
   api.use('/settings', settingsRoutes);
   api.use('/documents', documentRoutes);
   api.use('/projects', projectRoutes);
+  api.use('/qms/registers', qmsRegisterRoutes);
   api.use('/qms', qmsRoutes);
   api.use('/dashboard', dashboardRoutes);
   api.use('/audit', auditRoutes);
