@@ -1,76 +1,136 @@
 // Quarterly (or yearly) QMS monitoring report, for printing. Signatures stay on paper.
-import { ArrowLeft, Printer } from 'lucide-react';
+// Draft = live figures. Final = an immutable snapshot (version N) taken when the Coordinator finalized it;
+// a later finalization creates a new version and the earlier one is marked superseded.
+import { ArrowLeft, Lock, Printer } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import seal from '../../assets/bdh-seal.png';
-import { useApi } from '../../lib/api';
-import { fmtDate } from '../../lib/format';
+import { Field, Modal, inputCls } from '../../components/ui';
+import { api, notifyChanged, useApi } from '../../lib/api';
+import { fmtDate, fmtTs } from '../../lib/format';
 import { useSession } from '../../lib/session';
-import { BTN_P, BTN_S, MUTED } from '../../lib/ui';
-import { groupLabel, type Summary } from './qmsBits';
+import { BTN_P, BTN_S, INPUT, MUTED } from '../../lib/ui';
+import { isManager, KEY_LABEL, type KeyName, type Summary } from './qmsBits';
 
-const T = 'w-full text-[12px] border-collapse [&_th]:border [&_td]:border [&_th]:border-slate-400 [&_td]:border-slate-400 [&_th]:px-2 [&_td]:px-2 [&_th]:py-1 [&_td]:py-1 [&_th]:text-left [&_th]:bg-slate-100 dark:[&_th]:bg-slate-800 print:[&_th]:bg-slate-100';
+const T = 'w-full text-[12px] border-collapse [&_th]:border [&_td]:border [&_th]:border-slate-400 [&_td]:border-slate-400 [&_th]:px-2 [&_td]:px-2 [&_th]:py-1 [&_td]:py-1 [&_th]:text-left [&_th]:bg-slate-100 print:[&_th]:bg-slate-100';
+interface SnapMeta { id: string; year: number; quarter: number | null; version: number; data_cutoff_at: string; definitions_version: string; finalized_at: string; finalized_by_name: string; note: string; }
+interface Snap extends SnapMeta { figures: Summary; latest_version: number; }
+
+function ReportBody({ d, period, stamp }: { d: Summary; period: string; stamp: React.ReactNode }) {
+  const p = d.period, a = d.actions, aa = d.actionAnalytics;
+  const pct = (x: number | null) => x == null ? '—' : `${x}%`;
+  const n = (i: number, t: string) => <h2 className="font-semibold text-sm mb-1">{i}. {t}</h2>;
+  return (
+    <article className="bg-white text-black max-w-[820px] mx-auto p-8 print:p-0 shadow-sm print:shadow-none rounded-lg print:rounded-none space-y-5">
+      <header className="flex items-center gap-4 border-b-2 border-black pb-3">
+        <img src={seal} alt="" className="w-16 h-16" />
+        <div><div className="text-[13px]">Republic of the Philippines · Province of Palawan</div><div className="text-lg font-bold">BATARAZA DISTRICT HOSPITAL</div><div className="text-[13px]">CQI Committee / Quality Management System</div></div>
+      </header>
+      <div className="text-center"><h1 className="text-base font-bold uppercase">QMS Monitoring Report</h1><p className="text-[13px]">{period} ({fmtDate(d.from)} to {fmtDate(d.to)})</p>{stamp}</div>
+
+      <section>{n(1, 'Performance in the period')}
+        <table className={T}><tbody>
+          <tr><th>Monitoring activities due in the period</th><td className="text-right">{p.due}</td><th>Done on time</th><td className="text-right">{p.onTime} ({pct(p.pct)})</td></tr>
+          <tr><th>Done late</th><td className="text-right">{p.late}</td><th>Still overdue (due in the period)</th><td className="text-right">{p.overdue}</td></tr>
+        </tbody></table>
+        <p className="text-[11px] mt-1">On-time rate = activities done on or before the due date ÷ activities already due in the period (not-applicable lines excluded).</p>
+      </section>
+
+      {(['manual', 'section', 'role', 'person'] as KeyName[]).map((k, i) => (
+        <section key={k} className="break-inside-avoid">{n(i + 2, `On-time rate by ${KEY_LABEL[k].toLowerCase()}`)}
+          <table className={T}><thead><tr><th>{KEY_LABEL[k]}</th><th className="!text-right">Due</th><th className="!text-right">On time</th><th className="!text-right">Late</th><th className="!text-right">Overdue</th><th className="!text-right">Rate</th></tr></thead>
+            <tbody>{p.breakdowns[k].length ? p.breakdowns[k].map(r => <tr key={r.key}><td>{r.key}</td><td className="text-right">{r.due}</td><td className="text-right">{r.onTime}</td><td className="text-right">{r.late}</td><td className="text-right">{r.overdue}</td><td className="text-right font-semibold">{pct(r.pct)}</td></tr>)
+              : <tr><td colSpan={6}>No activities due in the period.</td></tr>}</tbody></table>
+        </section>))}
+
+      <section>{n(6, `Needs management attention (as of ${fmtDate(d.today)}, all periods)`)}
+        <table className={T}><tbody>
+          <tr><th>Overdue activities</th><td className="text-right">{d.current.overdue}</td><th>Waiting for verification</th><td className="text-right">{d.current.awaitingVerification}</td></tr>
+          <tr><th>Returned records</th><td className="text-right">{d.current.returned}</td><th>Open SIRs and actions (overdue)</th><td className="text-right">{d.current.actionsOpen} ({d.current.actionsOverdue})</td></tr>
+          <tr><th>Escalations awaiting management response</th><td className="text-right">{d.current.escalationsAwaitingResponse}</td><th>Open items over 90 days old</th><td className="text-right">{aa.aging[3]?.count ?? 0}</td></tr>
+        </tbody></table>
+        <table className={`${T} mt-2`}><thead><tr><th>Code</th><th>Overdue activity</th><th>Period</th><th>Responsible</th><th>Due</th></tr></thead>
+          <tbody>{d.current.overdueList.length ? d.current.overdueList.map(l => <tr key={l.id}><td className="whitespace-nowrap">{l.code}</td><td>{l.title}</td><td className="whitespace-nowrap">{l.period_label}</td><td>{l.keys.role}<br />{l.keys.person}</td><td className="whitespace-nowrap">{fmtDate(l.due_date)}</td></tr>)
+            : <tr><td colSpan={5}>None.</td></tr>}</tbody></table>
+      </section>
+
+      <section>{n(7, 'SIRs and corrective actions')}
+        <table className={T}><tbody>
+          <tr><th>Closed in the period</th><td className="text-right">{aa.closedInRange}</td><th>Closed on or before the committed date</th><td className="text-right">{aa.closedOnTime} of {aa.closedWithDue} ({pct(aa.closedOnTimePct)})</td></tr>
+          <tr><th>Open by stage</th><td colSpan={3}>{aa.byStage.map(x => `${x.key}: ${x.count}`).join(' · ') || 'None'}</td></tr>
+          <tr><th>Open by source</th><td colSpan={3}>{aa.bySource.map(x => `${x.key}: ${x.count}`).join(' · ') || 'None'}</td></tr>
+        </tbody></table>
+        <table className={`${T} mt-2`}><thead><tr><th>Ref. no.</th><th>Title</th><th>Issued to</th><th>Stage</th><th>Next due</th></tr></thead>
+          <tbody>{a.openList.length ? a.openList.map(x => <tr key={x.id}><td className="whitespace-nowrap">{x.ref_no}{x.sir_no ? <><br />SIR {x.sir_no}</> : null}</td><td>{x.title}{x.flags.length ? <div className="text-[11px] italic">{x.flags.join('; ')}</div> : null}</td>
+            <td>{x.section_name ?? x.responsible_name}</td><td>{x.stage}</td><td className="whitespace-nowrap">{x.next_due ? fmtDate(x.next_due) : '—'}</td></tr>)
+            : <tr><td colSpan={5}>None.</td></tr>}</tbody></table>
+      </section>
+      <p className="text-[11px]">Indicator definitions version {d.definitionsVersion} (BDH Ordo, docs/QMS.md).</p>
+
+      <section className="grid grid-cols-2 gap-10 pt-8 text-[13px] break-inside-avoid">
+        {[['Prepared by:', 'QMS Coordinator'], ['Noted by:', 'Chief of Hospital']].map(([l, r]) => (
+          <div key={l}><div>{l}</div><div className="mt-10 border-b border-black" /><div className="text-center">{r}</div><div className="mt-1">Date: ____________________</div></div>))}
+      </section>
+    </article>
+  );
+}
 
 export default function QmsReport() {
-  const { ref } = useSession();
-  const [params] = useSearchParams();
+  const { me, ref, toast, is } = useSession();
+  const [params, setParams] = useSearchParams();
   const year = Number(params.get('year') ?? ref?.today.slice(0, 4) ?? new Date().getFullYear());
   const quarter = Number(params.get('quarter') ?? 0);
-  const { data: d, error } = useApi<Summary>(`/qms/dashboard?year=${year}${quarter ? `&quarter=${quarter}` : ''}`);
+  const snapId = params.get('v');
+  const canSnap = is('admin', 'qms', 'hrmo', 'viewer');
+  const { data: live, error } = useApi<Summary>(snapId ? null : `/qms/dashboard?year=${year}${quarter ? `&quarter=${quarter}` : ''}`);
+  const { data: versions, reload } = useApi<SnapMeta[]>(canSnap ? `/qms/reports?year=${year}${quarter ? `&quarter=${quarter}` : ''}` : null);
+  const { data: snap } = useApi<Snap>(snapId ? `/qms/reports/${snapId}` : null);
+  const [fin, setFin] = useState(false);
+  const [note, setNote] = useState('');
+  const [err, setErr] = useState('');
   const period = quarter ? `${['First', 'Second', 'Third', 'Fourth'][quarter - 1]} Quarter ${year}` : `Calendar Year ${year}`;
+  const open = (v: string | null) => { const p = new URLSearchParams(params); if (v) p.set('v', v); else p.delete('v'); setParams(p); };
+  const latest = versions?.[0];
+
+  const finalize = async () => {
+    setErr('');
+    try {
+      const r = await api<{ id: string }>('POST', '/qms/reports/finalize', { year, quarter: quarter || null, note });
+      toast('Report finalized'); setFin(false); setNote(''); await reload(); notifyChanged(); open(r.id);
+    } catch (e) { setErr((e as Error).message); }
+  };
+
   if (error) return <p>{error}</p>;
+  const d = snapId ? snap?.figures : live;
   if (!d) return <p className={`text-sm ${MUTED}`}>Loading…</p>;
-  const s = d.schedule, a = d.actions;
-  const pct = (p: number | null) => p == null ? '—' : `${p}%`;
+  const stamp = snapId && snap
+    ? <p className="text-[12px] mt-1 font-semibold">FINAL · version {snap.version} · data cut-off {fmtTs(snap.data_cutoff_at)} · finalized by {snap.finalized_by_name} on {fmtTs(snap.finalized_at)}
+        {snap.version < snap.latest_version && <span className="block text-rose-700">Superseded by version {snap.latest_version}</span>}
+        {snap.note && <span className="block font-normal">Reason for this version: {snap.note}</span>}</p>
+    : <p className="text-[12px] mt-1 font-semibold">DRAFT · live figures as of {fmtDate(d.today)} · not finalized</p>;
+
   return (
     <>
-      <div className="print:hidden flex flex-wrap gap-2 mb-4">
+      <div className="print:hidden flex flex-wrap items-center gap-2 mb-4">
         <Link to="/qms?tab=dashboard" className={BTN_S}><ArrowLeft className="w-4 h-4" />Back</Link>
+        {canSnap && (
+          <select aria-label="Version" className={`${INPUT} !w-auto !py-1.5`} value={snapId ?? ''} onChange={e => open(e.target.value || null)}>
+            <option value="">Draft (live figures)</option>
+            {(versions ?? []).map(v => <option key={v.id} value={v.id}>Final version {v.version} · {fmtDate(v.finalized_at)}{v.id === latest?.id ? ' (latest)' : ''}</option>)}
+          </select>)}
         <button className={BTN_P} onClick={() => window.print()}><Printer className="w-4 h-4" />Print</button>
-        <span className={`text-xs ${MUTED} self-center`}>Print on A4 or Folio. Figures are as of {fmtDate(d.today)}.</span>
+        {isManager(me) && !snapId && <button className={BTN_S} onClick={() => { setErr(''); setFin(true); }}><Lock className="w-4 h-4" />Finalize report</button>}
+        <span className={`text-xs ${MUTED}`}>Print on A4 or Folio.</span>
       </div>
-      <article className="bg-white text-black dark:bg-white dark:text-black max-w-[820px] mx-auto p-8 print:p-0 shadow-sm print:shadow-none rounded-lg print:rounded-none space-y-5">
-        <header className="flex items-center gap-4 border-b-2 border-black pb-3">
-          <img src={seal} alt="" className="w-16 h-16" />
-          <div><div className="text-[13px]">Republic of the Philippines · Province of Palawan</div><div className="text-lg font-bold">BATARAZA DISTRICT HOSPITAL</div><div className="text-[13px]">CQI Committee / Quality Management System</div></div>
-        </header>
-        <div className="text-center"><h1 className="text-base font-bold uppercase">QMS Monitoring Report</h1><p className="text-[13px]">{period} ({fmtDate(d.from)} to {fmtDate(d.to)}) · as of {fmtDate(d.today)}</p></div>
-
-        <section><h2 className="font-semibold text-sm mb-1">1. Summary</h2>
-          <table className={T}><tbody>
-            <tr><th>Monitoring activities due in the period</th><td className="text-right">{s.due}</td><th>Done on time</th><td className="text-right">{s.onTime} ({pct(s.pct)})</td></tr>
-            <tr><th>Done late</th><td className="text-right">{s.late}</td><th>Overdue (not done)</th><td className="text-right">{s.overdue}</td></tr>
-            <tr><th>Recorded, waiting for verification</th><td className="text-right">{s.awaitingVerification}</td><th>Open SIRs and actions (as of today)</th><td className="text-right">{a.open} ({a.overdue} overdue)</td></tr>
-            <tr><th>Open SIRs</th><td className="text-right">{a.sirOpen}</td><th>Items closed in the period</th><td className="text-right">{a.closedInRange}</td></tr>
-          </tbody></table>
-          <p className="text-[11px] mt-1">On-time rate = activities done on or before the due date ÷ activities already due in the period (not-applicable lines excluded).</p>
-        </section>
-
-        {[{ t: '2. On-time rate by manual', k: 'Manual', rows: s.byManual }, { t: '3. On-time rate by section', k: 'Section', rows: s.bySection }].map(g => (
-          <section key={g.t}><h2 className="font-semibold text-sm mb-1">{g.t}</h2>
-            <table className={T}><thead><tr><th>{g.k}</th><th className="!text-right">Due</th><th className="!text-right">On time</th><th className="!text-right">Late</th><th className="!text-right">Overdue</th><th className="!text-right">Rate</th></tr></thead>
-              <tbody>{g.rows.length ? g.rows.map(r => <tr key={r.key}><td>{groupLabel(r.key)}</td><td className="text-right">{r.due}</td><td className="text-right">{r.onTime}</td><td className="text-right">{r.late}</td><td className="text-right">{r.overdue}</td><td className="text-right font-semibold">{pct(r.pct)}</td></tr>)
-                : <tr><td colSpan={6}>No activities due in the period.</td></tr>}</tbody></table>
-          </section>
-        ))}
-
-        <section><h2 className="font-semibold text-sm mb-1">4. Overdue monitoring activities ({year} to date, any quarter)</h2>
-          <table className={T}><thead><tr><th>Code</th><th>Activity</th><th>Period</th><th>Responsible</th><th>Due</th></tr></thead>
-            <tbody>{s.overdueList.length ? s.overdueList.map(l => <tr key={l.id}><td className="whitespace-nowrap">{l.code}</td><td>{l.title}</td><td className="whitespace-nowrap">{l.period_label}</td><td>{l.accountable}</td><td className="whitespace-nowrap">{fmtDate(l.due_date)}</td></tr>)
-              : <tr><td colSpan={5}>None.</td></tr>}</tbody></table>
-        </section>
-
-        <section><h2 className="font-semibold text-sm mb-1">5. Open SIRs and actions</h2>
-          <table className={T}><thead><tr><th>Ref. no.</th><th>Title</th><th>Issued to</th><th>Stage</th><th>Next due</th></tr></thead>
-            <tbody>{a.openList.length ? a.openList.map(x => <tr key={x.id}><td className="whitespace-nowrap">{x.ref_no}{x.sir_no ? <><br />SIR {x.sir_no}</> : null}</td><td>{x.title}{x.flags.length ? <div className="text-[11px] italic">{x.flags.join('; ')}</div> : null}</td>
-              <td>{x.section_name ?? x.responsible_name}</td><td>{x.stage}</td><td className="whitespace-nowrap">{x.next_due ? fmtDate(x.next_due) : '—'}</td></tr>)
-              : <tr><td colSpan={5}>None.</td></tr>}</tbody></table>
-        </section>
-
-        <section className="grid grid-cols-2 gap-10 pt-8 text-[13px] break-inside-avoid">
-          {[['Prepared by:', 'QMS Coordinator'], ['Noted by:', 'Chief of Hospital']].map(([l, r]) => (
-            <div key={l}><div>{l}</div><div className="mt-10 border-b border-black" /><div className="text-center">{r}</div><div className="mt-1">Date: ____________________</div></div>))}
-        </section>
-      </article>
+      <ReportBody d={d} period={period} stamp={stamp} />
+      {fin && (
+        <Modal title={`Finalize the ${period} report`} onClose={() => setFin(false)}
+          footer={<><button className={BTN_S} onClick={() => setFin(false)}>Cancel</button><button className={BTN_P} onClick={finalize}><Lock className="w-4 h-4" />Finalize version {(latest?.version ?? 0) + 1}</button></>}>
+          <p className="text-sm">The figures as they are now will be saved as <b>version {(latest?.version ?? 0) + 1}</b>, with this date and time as the data cut-off. A finalized version can never be changed. Records entered later appear only in a new version.</p>
+          {latest && <Field label="Reason for a new version" required hint={`Version ${latest.version} was finalized on ${fmtDate(latest.finalized_at)}.`}>
+            <input className={inputCls()} value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. late records received from two sections" /></Field>}
+          {err && <p role="alert" className="text-sm text-rose-700 dark:text-rose-400">{err}</p>}
+        </Modal>)}
     </>
   );
 }

@@ -115,7 +115,8 @@ const ACTION_LABEL: Record<string, string> = {
   QMS_LINE_RECORDED: 'Recorded as done', QMS_LINE_CORRECTED: 'Record corrected', QMS_LINE_VERIFIED: 'Verified', QMS_LINE_RETURNED: 'Returned',
   QMS_LINE_NOT_APPLICABLE: 'Marked not applicable', QMS_LINE_REOPENED: 'Applies again', QMS_LINE_DUE_MOVED: 'Due date moved',
   QMS_ACTION_CREATED: 'Opened', QMS_ACTION_UPDATED: 'Updated', QMS_ACTION_EXTENDED: 'Committed date extended',
-  QMS_ACTION_IMPLEMENTATION_CHECKED: 'Implementation checked', QMS_ACTION_EFFECTIVENESS_CHECKED: 'Effectiveness checked', QMS_ACTION_CANCELLED: 'Cancelled'
+  QMS_ACTION_IMPLEMENTATION_CHECKED: 'Implementation checked', QMS_ACTION_EFFECTIVENESS_CHECKED: 'Effectiveness checked', QMS_ACTION_CANCELLED: 'Cancelled',
+  QMS_ACTION_ESCALATED: 'Escalation recorded', QMS_ESCALATION_RESPONSE: 'Management response recorded'
 };
 const short = (v: unknown) => v == null || v === '' ? '—' : String(v).length > 60 ? String(v).slice(0, 60) + '…' : String(v);
 export function HistoryList({ rows }: { rows?: History[] }) {
@@ -125,7 +126,7 @@ export function HistoryList({ rows }: { rows?: History[] }) {
       {rows.map((h, i) => (
         <li key={i} className="text-sm">
           <div className={INK}><b>{ACTION_LABEL[h.action] ?? h.action}</b> <span className={`text-xs ${FAINT}`}>· {h.username} · {fmtTs(h.ts)}</span></div>
-          {h.next && <div className={`text-xs ${MUTED}`}>{Object.entries(h.next).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${h.prev && k in h.prev ? `${short(h.prev[k])} → ` : ''}${short(v)}`).join(' · ')}</div>}
+          {h.next && <div className={`text-xs ${MUTED}`}>{Object.entries(h.next).filter(([k]) => !k.endsWith('_id')).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${h.prev && k in h.prev ? `${short(h.prev[k])} → ` : ''}${short(v)}`).join(' · ')}</div>}
           {h.details && <div className={`text-xs ${MUTED}`}>“{h.details}”</div>}
         </li>
       ))}

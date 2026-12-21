@@ -7,6 +7,7 @@ import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { BTN_G, BTN_P, BTN_S, BTN_XS, INK, INPUT, MUTED } from '../../lib/ui';
 import ActionForm from './ActionForm';
+import EscalationPanel from './EscalationPanel';
 import { HistoryList, Info, isManager, isMineAction, isRecorder, StageBadge, type Action } from './qmsBits';
 
 const WORK = ['correction', 'root_cause', 'corrective_action', 'rca_done_on', 'committed_date', 'completed_on', 'extension_reason'] as const;
@@ -79,6 +80,7 @@ export default function ActionDrawer({ id, onClose, onOpen }: { id: string; onCl
             {a.classification && <Badge tone={a.classification === 'Minor' ? 'gray' : 'rose'}>{a.classification}</Badge>}<StageBadge stage={a.stage} overdue={a.overdue} /></div>
           <h2 className={`mt-1 font-semibold ${INK}`}>{a.title}</h2>
           {a.flags.map(f => <p key={f} className="text-xs font-medium text-rose-700 dark:text-rose-400">{f}</p>)}
+          {a.last_escalation && <p className={`text-xs ${MUTED}`}>Escalated to {a.last_escalation}{a.escalations_awaiting ? ' · awaiting management response' : ''}</p>}
         </div>
         {isRecorder(me) && a.open && <button className={BTN_G} onClick={() => setEdit(true)} aria-label="Edit"><Pencil className="w-4 h-4" /></button>}
         <button className={BTN_G} onClick={onClose} aria-label="Close"><X className="w-4 h-4" /></button>
@@ -142,6 +144,8 @@ export default function ActionDrawer({ id, onClose, onOpen }: { id: string; onCl
             </>}
           </section>
         )}
+
+        <EscalationPanel key={(a.escalations ?? []).length} a={a} onChange={reload} />
 
         {a.flags.includes('Re-issue the SIR') && isRecorder(me) && <button className={BTN_S} onClick={() => setReissue(true)}><RotateCcw className="w-4 h-4" />Re-issue the SIR</button>}
 

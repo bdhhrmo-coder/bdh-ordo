@@ -1,8 +1,8 @@
 // QMS Monitoring: Dashboard, Monitoring schedule, SIR and actions, Requirements, My items.
-import { CalendarPlus, ClipboardList, Download, FilePlus2, Pencil, X } from 'lucide-react';
+import { BadgeCheck, CalendarPlus, CheckCheck, ClipboardList, Download, FilePlus2, ListChecks, Pencil, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Badge, Card, ControlNo, Empty, PageHeader, TD, TH, Table, Tabs } from '../../components/ui';
+import { Badge, Card, ControlNo, Empty, Modal, PageHeader, TD, TH, Table, Tabs } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -42,7 +42,20 @@ function Schedule({ openLine }: { openLine: (id: string) => void }) {
   const year = Number(params.get('year') ?? today.slice(0, 4)) || new Date().getFullYear();
   const status = (params.get('status') ?? 'Open') as (typeof STATUS_FILTERS)[number];
   const [q, setQ] = useState('');
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [review, setReview] = useState(false);
+  const [batchErr, setBatchErr] = useState('');
   const { data, error, reload } = useApi<{ year: number; exists: boolean; lines: Line[] }>(`/qms/schedule?year=${year}`);
+  const eligible = (l: Line) => l.status === 'Submitted' && l.recorded_by !== me?.id;
+  const togglePick = (id: string) => setPicked(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const verifyPicked = async () => {
+    setBatchErr('');
+    try {
+      const r = await api<{ verified: number }>('POST', '/qms/schedule/verify-batch', { ids: [...picked] });
+      toast(`${r.verified} record${r.verified > 1 ? 's' : ''} verified`); setPicked(new Set()); setReview(false); setPicking(false); reload(); notifyChanged();
+    } catch (e) { setBatchErr((e as Error).message); }
+  };
   const lines = data?.lines ?? [];
   const manuals = useMemo(() => [...new Set(lines.map(l => l.manual))].sort(), [lines]);
   const set = (k: string, v: string) => { const p = new URLSearchParams(params); if (v) p.set(k, v); else p.delete(k); setParams(p, { replace: true }); };
@@ -62,16 +75,28 @@ function Schedule({ openLine }: { openLine: (id: string) => void }) {
         <select aria-label="Manual" className={`${INPUT} !w-auto !py-1.5`} value={f.manual} onChange={e => set('manual', e.target.value)}><option value="">All manuals</option>{manuals.map(m => <option key={m}>{m}</option>)}</select>
         <input aria-label="Search" placeholder="Search activity, code, section…" className={`${INPUT} !py-1.5 flex-1 min-w-[180px]`} value={q} onChange={e => setQ(e.target.value)} />
         {isManager(me) && <button className={BTN_S} onClick={create} title="Adds any missing lines; existing lines are kept"><CalendarPlus className="w-4 h-4" />{data?.exists ? 'Add missing lines' : `Create ${year} schedule`}</button>}
+        {isManager(me) && data?.exists && <button className={picking ? BTN_P : BTN_S} onClick={() => { setPicking(p => !p); setPicked(new Set()); if (!picking) set('status', 'Submitted'); }}>
+          <ListChecks className="w-4 h-4" />{picking ? 'Stop selecting' : 'Verify selected'}</button>}
         <a className={BTN_S} href={`/api/qms/schedule?year=${year}&format=csv`}><Download className="w-4 h-4" />CSV</a>
       </div>
       <div className="flex flex-wrap gap-1.5 px-3 py-2">{STATUS_FILTERS.map(s => <button key={s} className={pill(status === s)} onClick={() => set('status', s)}>{s}</button>)}</div>
+      {picking && (
+        <div className="mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-md border border-moss/50 bg-pebble/20 dark:bg-moss/10 px-3 py-2 text-sm">
+          <span className="flex-1">Tick the records you have checked. Only “Submitted” records entered by someone else can be ticked. To return a record, open it and give the reason.</span>
+          <button className={BTN_XS} onClick={() => setPicked(new Set(shown.filter(eligible).map(l => l.id)))}>Tick all shown ({shown.filter(eligible).length})</button>
+          <button className={BTN_P} disabled={!picked.size} onClick={() => { setBatchErr(''); setReview(true); }}><CheckCheck className="w-4 h-4" />Review {picked.size} selected</button>
+        </div>)}
       <FilterChips params={params} setParams={p => setParams(p, { replace: true })} labels={DRILL} />
       {error ? <Empty>{error}</Empty> : !data ? <Empty>Loading…</Empty> : !data.exists ? <Empty>No schedule for {year} yet.{isManager(me) ? ' Use “Create schedule” above.' : ' The QMS Coordinator creates it.'}</Empty> : !shown.length ? <Empty>No lines match.</Empty> : (
-        <Table head={<><TH>Code</TH><TH>Activity</TH><TH>Period</TH><TH className="hidden md:table-cell">Responsible</TH><TH>Due</TH><TH>Status</TH><TH className="hidden lg:table-cell">Done</TH></>}>
+        <Table head={<>{picking && <TH><span className="sr-only">Select</span></TH>}<TH>Code</TH><TH>Activity</TH><TH>Period</TH><TH className="hidden md:table-cell">Responsible</TH><TH>Due</TH><TH>Status</TH><TH className="hidden lg:table-cell">Done</TH></>}>
           {shown.map(l => (
-            <tr key={l.id} className={`${ROW} cursor-pointer`} onClick={() => openLine(l.id)}>
+            <tr key={l.id} className={`${ROW} cursor-pointer ${picked.has(l.id) ? 'bg-pebble/30 dark:bg-moss/10' : ''}`} onClick={() => picking ? (eligible(l) && togglePick(l.id)) : openLine(l.id)}>
+              {picking && <TD><input type="checkbox" aria-label={`Select ${l.code} ${l.period_label}`} disabled={!eligible(l)} checked={picked.has(l.id)}
+                title={eligible(l) ? '' : l.recorded_by === me?.id ? 'You recorded this; another person must verify it' : 'Only submitted records can be verified'}
+                onClick={e => e.stopPropagation()} onChange={() => togglePick(l.id)} /></TD>}
               <TD><ControlNo>{l.code}</ControlNo><div className={`text-[11px] ${MUTED}`}>{l.manual}</div></TD>
-              <TD><button className={`text-left text-sm ${INK} hover:underline`} onClick={e => { e.stopPropagation(); openLine(l.id); }}>{l.title}</button><div className={`text-xs ${MUTED}`}>{l.record_form}</div></TD>
+              <TD><button className={`text-left text-sm ${INK} hover:underline`} onClick={e => { e.stopPropagation(); openLine(l.id); }}>{l.title}</button><div className={`text-xs ${MUTED}`}>{l.record_form}</div>
+                {picking && l.done_on && <div className={`text-xs ${MUTED}`}>Done {fmtDate(l.done_on)} · {l.record_ref}</div>}</TD>
               <TD className="text-sm whitespace-nowrap">{l.period_label}</TD>
               <TD className={`hidden md:table-cell text-xs ${MUTED}`}>{l.keys.role}<div>{l.keys.person}</div></TD>
               <TD className="text-sm whitespace-nowrap">{fmtDate(l.due_date)}</TD>
@@ -80,6 +105,18 @@ function Schedule({ openLine }: { openLine: (id: string) => void }) {
             </tr>))}
         </Table>)}
       {data?.exists && <div className={`px-4 py-2.5 text-xs ${MUTED} border-t border-slate-200 dark:border-slate-800`}>{shown.length} of {lines.length} lines</div>}
+      {review && (
+        <Modal size="lg" title={`Verify ${picked.size} record${picked.size > 1 ? 's' : ''}`} onClose={() => setReview(false)}
+          footer={<><button className={BTN_S} onClick={() => setReview(false)}>Back</button><button className={BTN_P} onClick={verifyPicked}><CheckCheck className="w-4 h-4" />I have checked these {picked.size}: verify</button></>}>
+          <p className={`text-sm ${MUTED}`}>Each record below is verified separately and gets its own audit entry. Nothing is verified until you confirm.</p>
+          <Table head={<><TH>Code</TH><TH>Activity</TH><TH>Period</TH><TH>Responsible</TH><TH>Done</TH><TH>Record reference</TH><TH>Recorded by</TH></>}>
+            {lines.filter(l => picked.has(l.id)).map(l => (
+              <tr key={l.id}><TD><ControlNo>{l.code}</ControlNo></TD><TD className="text-sm">{l.title}</TD><TD className="text-sm whitespace-nowrap">{l.period_label}</TD>
+                <TD className="text-xs">{l.accountable}</TD><TD className="text-sm whitespace-nowrap">{fmtDate(l.done_on)}{l.late && <div><Badge tone="amber">Late</Badge></div>}</TD>
+                <TD className="text-xs">{l.record_ref}</TD><TD className="text-xs">{l.recorded_by_name}</TD></tr>))}
+          </Table>
+          {batchErr && <p role="alert" className="text-sm text-rose-700 dark:text-rose-400">{batchErr}</p>}
+        </Modal>)}
     </Card>
   );
 }
@@ -131,18 +168,30 @@ function Actions({ openAction }: { openAction: (id: string) => void }) {
 
 /* ---------------- Requirements ---------------- */
 function Requirements() {
-  const { is } = useSession();
-  const { data, error } = useApi<Requirement[]>('/qms/requirements');
+  const { is, toast } = useSession();
+  const [params, setParams] = useSearchParams();
+  const { data, error, reload } = useApi<Requirement[]>('/qms/requirements');
   const [edit, setEdit] = useState<Requirement | 'new' | null>(null);
   const [manual, setManual] = useState('');
+  const onlyUnconfirmed = params.get('confirm') === 'no';
   const manuals = [...new Set((data ?? []).map(r => r.manual))].sort();
-  const rows = (data ?? []).filter(r => !manual || r.manual === manual);
+  const rows = (data ?? []).filter(r => (!manual || r.manual === manual) && (!onlyUnconfirmed || (r.active && !r.due_confirmed)));
+  const unconfirmed = (data ?? []).filter(r => r.active && !r.due_confirmed).length;
+  const confirm = async (r: Requirement) => {
+    try { await api('POST', `/qms/requirements/${r.id}/confirm-due`); toast(`${r.code} due date confirmed`); reload(); notifyChanged(); }
+    catch (e) { toast((e as Error).message, 'error'); }
+  };
+  const toggle = () => { const p = new URLSearchParams(params); if (onlyUnconfirmed) p.delete('confirm'); else p.set('confirm', 'no'); setParams(p, { replace: true }); };
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-2 p-3 border-b border-slate-200 dark:border-slate-800">
         <select aria-label="Manual" className={`${INPUT} !w-auto !py-1.5`} value={manual} onChange={e => setManual(e.target.value)}><option value="">All manuals</option>{manuals.map(m => <option key={m}>{m}</option>)}</select>
         <span className={`text-sm ${MUTED} flex-1`}>What the QMS manuals require to be done regularly. The yearly schedule is built from this list.</span>
         {is('admin') && <button className={BTN_P} onClick={() => setEdit('new')}><ClipboardList className="w-4 h-4" />Add requirement</button>}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2">
+        <button className={pill(onlyUnconfirmed)} onClick={toggle}>Due date not yet confirmed ({unconfirmed})</button>
+        <span className={`text-xs ${MUTED}`}>The Document Controller confirms each due date against the approved manual. Changing a due rule makes it unconfirmed again.</span>
       </div>
       {error ? <Empty>{error}</Empty> : !data ? <Empty>Loading…</Empty> : (
         <Table head={<><TH>Code</TH><TH>What must be done</TH><TH>How often</TH><TH className="hidden lg:table-cell">Due</TH><TH className="hidden md:table-cell">Responsible</TH><TH /></>}>
@@ -151,9 +200,14 @@ function Requirements() {
               <TD><ControlNo>{r.code}</ControlNo><div className={`text-[11px] ${MUTED}`}>{r.manual}{r.clause ? ` · ${r.clause}` : ''}</div></TD>
               <TD><div className={`text-sm ${INK}`}>{r.title}</div><div className={`text-xs ${MUTED}`}>{r.record_form}</div>{r.notes && <div className={`text-[11px] ${MUTED} italic`}>{r.notes}</div>}</TD>
               <TD className="text-sm">{r.frequency}{r.per_section && <div className={`text-[11px] ${MUTED}`}>each section</div>}</TD>
-              <TD className={`hidden lg:table-cell text-xs ${MUTED}`}>{dueRuleText(r)}</TD>
+              <TD className={`hidden lg:table-cell text-xs ${MUTED}`}>{dueRuleText(r)}
+                <div className="mt-1">{r.due_confirmed
+                  ? <span title={`Confirmed by ${r.due_confirmed_by_name ?? ''} on ${fmtDate(r.due_confirmed_at)}`}><Badge tone="green">Confirmed</Badge></span>
+                  : <Badge tone="amber">Not yet confirmed</Badge>}</div></TD>
               <TD className={`hidden md:table-cell text-xs ${MUTED}`}>{r.owner_name ?? r.responsible}</TD>
-              <TD>{is('admin') && <button className={BTN_XS} onClick={() => setEdit(r)}><Pencil className="w-3 h-3" />Edit</button>}{!r.active && <Badge>Inactive</Badge>}</TD>
+              <TD className="whitespace-nowrap space-x-1">{is('admin') && <button className={BTN_XS} onClick={() => setEdit(r)}><Pencil className="w-3 h-3" />Edit</button>}
+                {is('admin') && r.active && !r.due_confirmed && <button className={BTN_XS} onClick={() => confirm(r)}><BadgeCheck className="w-3 h-3" />Confirm due date</button>}
+                {!r.active && <Badge>Inactive</Badge>}</TD>
             </tr>))}
         </Table>)}
       {edit && <RequirementForm edit={edit === 'new' ? undefined : edit} onClose={() => setEdit(null)} />}

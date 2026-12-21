@@ -89,5 +89,10 @@ await hr('POST', '/qms/actions', { kind: 'SIR', sir_no: `${year}-002`, source: '
 await hr('POST', '/qms/actions', { kind: 'MR action', source: 'Management review', source_ref: 'MR minutes (demo)', title: 'Update the quality objectives targets for next year', section_code: 'CQI', committed_date: day(20) });
 await hr('POST', '/qms/actions', { kind: 'Change review', source: 'Other', source_ref: 'MOC (demo)', title: 'Review the new OPD queue process after 3 months', section_code: 'NUR', detected_on: day(-30) });
 
+// Phase 1.1 demo: an escalation on the overdue SIR, and two confirmed due dates.
+await qms('POST', `/qms/actions/${sir1.id}/escalations`, { escalated_to: 'Department head', escalated_on: day(-3), escalated_time: '10:00', remarks: 'Corrective action past the committed date (demo)' });
+const adm = await session('demo.admin');
+for (const r of reqs.slice(0, 2)) await adm('POST', `/qms/requirements/${r.id}/confirm-due`);
+
 console.log(`Demo data loaded. Users (password ${pw}): ${users.map(u => u[0]).join(', ')}`);
 await pool.end();

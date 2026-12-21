@@ -14,12 +14,12 @@ import { BTN_G, BTN_P, FAINT, INK, INPUT, MUTED } from '../../lib/ui';
 export const YEAR = new Date().getFullYear();
 export const COPYRIGHT = `Copyright © ${YEAR}. All rights reserved.`;
 
-type CountKey = 'docs' | 'projects';
+type CountKey = 'docs' | 'projects' | 'qms';
 const NAV: { to: string; label: string; icon: typeof FileText; roles: Role[]; end?: boolean; count?: CountKey }[] = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'hrmo', 'pacd', 'viewer', 'lead', 'qms', 'owner'], end: true },
   { to: '/register', label: 'Document Register', icon: FileText, roles: ['admin', 'hrmo', 'pacd', 'viewer'], count: 'docs' },
   { to: '/projects', label: 'Projects', icon: FolderKanban, roles: ['admin', 'hrmo', 'viewer', 'lead', 'qms', 'owner'], count: 'projects' },
-  { to: '/qms', label: 'QMS Monitoring', icon: ClipboardCheck, roles: ['admin', 'hrmo', 'qms', 'viewer', 'owner'] },
+  { to: '/qms', label: 'QMS Monitoring', icon: ClipboardCheck, roles: ['admin', 'hrmo', 'qms', 'viewer', 'owner'], count: 'qms' },
   { to: '/audit', label: 'Audit Trail', icon: History, roles: ['admin', 'hrmo', 'viewer', 'qms'] },
   { to: '/admin', label: 'Administration', icon: Settings, roles: ['admin'] }
 ];
@@ -36,9 +36,12 @@ export function Brand({ light, size = 'md' }: { light?: boolean; size?: 'md' | '
 }
 
 /** Open documents and active projects for the sidebar pills (reuses the dashboard figures). */
-function useCounts(): Partial<Record<CountKey, number>> {
+function useCounts(): { counts: Partial<Record<CountKey, number>>; qmsLabel: string } {
+  const { is } = useSession();
   const { data } = useApi<{ documents?: { open: number }; projects?: { active: number } }>('/dashboard');
-  return { docs: data?.documents?.open, projects: data?.projects?.active };
+  // QMS badge: section heads see their overdue/due-soon/returned items; Coordinator and DC, records waiting for verification.
+  const { data: b } = useApi<{ count: number; label: string }>(is('owner', 'qms', 'admin') ? '/qms/badge' : null);
+  return { counts: { docs: data?.documents?.open, projects: data?.projects?.active, qms: b?.count || undefined }, qmsLabel: b?.label ?? '' };
 }
 
 async function signOut(setMe: (m: null) => void, toast: (t: string) => void) {
@@ -47,7 +50,7 @@ async function signOut(setMe: (m: null) => void, toast: (t: string) => void) {
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { me, setMe, toast } = useSession();
-  const counts = useCounts();
+  const { counts, qmsLabel } = useCounts();
   return (
     <div className="flex flex-col h-full">
       <div className="h-16 flex items-center px-4 border-b border-slate-200 dark:border-slate-800"><Brand /></div>
@@ -60,8 +63,10 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 ? 'bg-pebble/45 text-brand font-semibold dark:bg-moss/20 dark:text-pebble before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r before:bg-moss'
                 : `${MUTED} hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink dark:hover:text-slate-50`}`}>
               <n.icon className="w-4 h-4 shrink-0" /><span className="flex-1">{n.label}</span>
-              {c != null && <span className="min-w-[22px] text-center rounded-full bg-mist dark:bg-slate-800 px-1.5 text-[11px] font-medium tabular-nums text-slate-700 dark:text-slate-300"
-                title={n.count === 'docs' ? 'Open items' : 'Active projects'}>{c}</span>}
+              {c != null && (n.count === 'qms'
+                ? <span className="min-w-[22px] text-center rounded-full bg-rose-600 px-1.5 text-[11px] font-semibold tabular-nums text-white" title={qmsLabel} aria-label={qmsLabel}>{c}</span>
+                : <span className="min-w-[22px] text-center rounded-full bg-mist dark:bg-slate-800 px-1.5 text-[11px] font-medium tabular-nums text-slate-700 dark:text-slate-300"
+                  title={n.count === 'docs' ? 'Open items' : 'Active projects'}>{c}</span>)}
             </NavLink>
           );
         })}
