@@ -1,7 +1,7 @@
 // QMS dashboard (Phase 1.1): four areas on one page, each with its own time frame. Every number opens the
 // Monitoring schedule or SIRs and actions tab already filtered to the items behind it.
 // Definitions: docs/QMS.md (version shown at the bottom of the page).
-import { AlertTriangle, CheckCheck, Clock, Hourglass, Megaphone, Printer, ShieldCheck, Undo2, Wrench } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, CheckCheck, Clock, Hourglass, Megaphone, Printer, Scale, ShieldAlert, ShieldCheck, Undo2, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -12,7 +12,7 @@ import { useSession } from '../../lib/session';
 import { BTN_S, INK, INPUT, MUTED, ROW, SURF, pill } from '../../lib/ui';
 import { isManager, KEY_LABEL, manualFull, manualName, monthLabel, pctTone, StageBadge, type Counted, type KeyName, type Requirement, type Summary } from './qmsBits';
 
-export type Go = (tab: 'schedule' | 'actions' | 'requirements', filters?: Record<string, string>) => void;
+export type Go = (tab: 'schedule' | 'actions' | 'requirements' | 'roa' | 'compliance' | 'licenses', filters?: Record<string, string>) => void;
 
 const thisQuarter = (today: string) => Math.ceil(Number(today.slice(5, 7)) / 3);
 const lastDay = (ym: string) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
@@ -132,6 +132,11 @@ export default function DashboardTab({ go, openLine, openAction }: { go: Go; ope
         <Stat label="Returned records" value={c.returned} hint="Sent back for correction" icon={Undo2} alert={c.returned > 0 && 'amber'} onClick={() => go('schedule', { status: 'Returned' })} />
         <Stat label="Actions overdue" value={c.actionsOverdue} hint={`${c.actionsOpen} SIRs and actions open`} icon={Wrench} alert={c.actionsOverdue > 0 && 'rose'} onClick={() => go('actions', { flag: 'overdue' })} />
         <Stat label="Escalations awaiting response" value={c.escalationsAwaitingResponse} hint="No management response recorded" icon={Megaphone} alert={c.escalationsAwaitingResponse > 0 && 'amber'} onClick={() => go('actions', { flag: 'escalated' })} />
+        {c.roaFlagged != null && <>
+          <Stat label="Risk register flags" value={c.roaFlagged} hint="ROA entries with a flag" icon={ShieldAlert} alert={!!c.roaFlagged && 'amber'} onClick={() => go('roa', {})} />
+          <Stat label={`Noncompliance (${d.registers?.compliance.quarter ?? 'this quarter'})`} value={c.obligationsNC ?? 0} hint={`Not yet evaluated: ${d.registers?.compliance.notEvaluated ?? 0}`} icon={Scale} alert={!!c.obligationsNC && 'rose'} onClick={() => go('compliance', {})} />
+          <Stat label="Licenses needing action" value={c.licensesAttention ?? 0} hint="Renewal due, overdue or expired" icon={BadgeCheck} alert={!!c.licensesAttention && 'rose'} onClick={() => go('licenses', {})} />
+        </>}
       </div>
       <div className="grid xl:grid-cols-2 gap-4">
         <Card title="Overdue activities">

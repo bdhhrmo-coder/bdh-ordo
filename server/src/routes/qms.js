@@ -18,6 +18,7 @@ import {
   monthlyTrend, onTime, PERIOD_LABEL, periodsOf, rateGroups
 } from '../qms.js';
 import { config, todayISO } from '../workdays.js';
+import { registersAttention } from './qmsRegisters.js';
 
 const r = Router();
 const QMS_ROLES = ['admin', 'hrmo', 'qms', 'viewer', 'owner'];
@@ -680,8 +681,11 @@ export async function qmsSummary(user, year, quarter) {
   const openIds = open.map(a => a.id);
   const escAwaiting = openIds.length ? (await query(
     'SELECT count(*)::int AS n FROM qms_action_escalations WHERE response IS NULL AND action_id = ANY($1::uuid[])', [openIds])).rows[0].n : 0;
+  const reg = await registersAttention(user);
   const attentionNow = {
     escalationsAwaitingResponse: escAwaiting,
+    // Phase 2 registers (definitions 1.2): ROA entries with a flag, obligations rated NC this quarter, licenses due/overdue/expired
+    roaFlagged: reg.roaFlagged, obligationsNC: reg.obligationsNC, licensesAttention: reg.licensesAttention,
     overdue: attention.filter(l => l.status === 'Overdue').length,
     dueSoon: attention.filter(l => l.status === 'Due soon').length,
     awaitingVerification: attention.filter(l => l.status === 'Submitted').length,
@@ -701,6 +705,7 @@ export async function qmsSummary(user, year, quarter) {
         role: rateGroups(lines, 'role', from, to, today), person: rateGroups(lines, 'person', from, to, today) } },
     current: attentionNow,
     trend: monthlyTrend(trendLines, today),
+    registers: reg.summary,
     actionAnalytics: actionAnalytics(actions, today, from, to),
     scheduleExists: lines.length > 0,
     schedule: {
@@ -737,17 +742,23 @@ r.get('/dashboard', ah(async (req, res) => {
  *  Document Controller, lines waiting for their verification (not recorded by them). Others: none. */
 r.get('/badge', ah(async (req, res) => {
   const u = req.user;
+  const parts = [];
+  let n = 0;
   if (u.role === 'owner') {
     const lines = await loadLines(u, ['NOT l.not_applicable', "(l.done_on IS NULL OR l.verify_result = 'Returned')", 'l.due_date <= $1'], [addCalendarDays(todayISO(), 31)]);
-    const n = lines.filter(l => ['Overdue', 'Due soon', 'Returned'].includes(l.status)).length;
-    return res.json({ count: n, label: n ? `${n} of your QMS items are overdue, due soon or returned` : '' });
+    const k = lines.filter(l => ['Overdue', 'Due soon', 'Returned'].includes(l.status)).length;
+    if (k) { n += k; parts.push(`${k} of your QMS items are overdue, due soon or returned`); }
   }
   if (MANAGERS.includes(u.role)) {
     const { rows } = await query('SELECT count(*)::int AS n FROM qms_schedule WHERE done_on IS NOT NULL AND verify_result IS NULL AND recorded_by IS DISTINCT FROM $1', [u.id]);
-    const n = rows[0].n;
-    return res.json({ count: n, label: n ? `${n} records waiting for your verification` : '' });
+    const k = rows[0].n;
+    if (k) { n += k; parts.push(`${k} records waiting for your verification`); }
   }
-  res.json({ count: 0, label: '' });
+  // Phase 2: register items this person is expected to act on (risk owner overdue actions; ROA editor: report to COH / RTAP overdue;
+  // Document Controller and Compliance Focal Person: licenses needing attention, catch-up plan or SIR needed).
+  const reg = await registersAttention(u);
+  if (reg.mine) { n += reg.mine; parts.push(`${reg.mine} register items need action`); }
+  res.json({ count: n, label: parts.join('; ') });
 }));
 
 /* ---------- Finalized quarterly reports (Phase 1.1): immutable, versioned snapshots ---------- */

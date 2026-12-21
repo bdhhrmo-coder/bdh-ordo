@@ -65,6 +65,13 @@ function ReportBody({ d, period, stamp }: { d: Summary; period: string; stamp: R
             <td>{x.section_name ?? x.responsible_name}</td><td>{x.stage}</td><td className="whitespace-nowrap">{x.next_due ? fmtDate(x.next_due) : '—'}</td></tr>)
             : <tr><td colSpan={5}>None.</td></tr>}</tbody></table>
       </section>
+      {d.registers && <section className="break-inside-avoid">{n(8, `Risks, compliance obligations and licenses (as of ${fmtDate(d.registers.asOf)})`)}
+        <table className={T}><tbody>
+          <tr><th>Risks and opportunities (AO-03F03)</th><td>{d.registers.roa.entries} entries ({d.registers.roa.forValidation} for validation) · initial rating High {d.registers.roa.high}, Moderate {d.registers.roa.moderate}, Low {d.registers.roa.low} · {d.registers.roa.flagged} with a flag · {d.registers.roa.overdueActions} with an overdue action · {d.registers.roa.opportunitiesPursued} opportunities pursued</td></tr>
+          <tr><th>Compliance obligations (AO-04F01), {d.registers.compliance.quarter}</th><td>{d.registers.compliance.active} active · F {d.registers.compliance.F}, P {d.registers.compliance.P}, NC {d.registers.compliance.NC}, N/A {d.registers.compliance.NA} · not yet evaluated {d.registers.compliance.notEvaluated} · catch-up plan overdue {d.registers.compliance.catchupOverdue} · SIR needed {d.registers.compliance.sirNeeded}</td></tr>
+          <tr><th>Licenses and permits (AO-04F02)</th><td>{d.registers.licenses.current} current · renewal due {d.registers.licenses.due} · renewal overdue {d.registers.licenses.overdue} · filed, awaiting new license {d.registers.licenses.filed} · expired {d.registers.licenses.expired}</td></tr>
+        </tbody></table>
+      </section>}
       <p className="text-[11px]">Indicator definitions version {d.definitionsVersion} (BDH Ordo, docs/QMS.md).</p>
 
       <section className="grid grid-cols-2 gap-10 pt-8 text-[13px] break-inside-avoid">

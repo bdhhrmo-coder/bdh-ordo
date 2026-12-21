@@ -47,9 +47,11 @@ before(async () => {
   assert.equal((await api('coord', 'POST', '/qms/schedule/generate', { year })).status, 200);
   assert.equal((await api('enc', 'POST', '/qms/actions', { kind: 'SIR', sir_no: 'T-1', classification: 'Minor', title: 'Test SIR', section_code: 'LAB', detected_on: today })).status, 201);
   before006 = await tableState();
-  await migrate({ quiet: true, until: '006_qms_phase11.sql' }); // later migrations are tested in their own files
+  await migrate({ quiet: true, until: '006_qms_phase11.sql' });
+  after006 = await tableState();
+  await migrate({ quiet: true }); // later migrations (007 registers) are tested in their own files; the QMS screens read them
 });
-let before006;
+let before006, after006;
 const TABLES = ['users', 'qms_requirements', 'qms_schedule', 'qms_actions', 'audit_log', 'settings', 'sections'];
 async function tableState() {
   const out = {};
@@ -60,7 +62,7 @@ async function tableState() {
 
 describe('Migration 006', () => {
   test('M1 applies on a Phase 1 database with records; existing rows unchanged', async () => {
-    const now = await tableState();
+    const now = after006;
     for (const t of ['users', 'qms_schedule', 'qms_actions', 'audit_log', 'sections']) assert.deepEqual(now[t], before006[t], t);
     assert.equal(now.settings.n, before006.settings.n + 1, 'one new setting');
     const { rows } = await pool.query("SELECT file FROM schema_migrations WHERE file = '006_qms_phase11.sql'");

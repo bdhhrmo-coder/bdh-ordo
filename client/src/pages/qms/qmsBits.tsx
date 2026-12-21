@@ -73,6 +73,12 @@ export interface Escalation { id: string; level: number; escalated_to: string; e
   response: string | null; response_on: string | null; response_recorded_by_name: string | null; response_recorded_at: string | null; }
 export interface Counted { key: string; count: number; }
 export interface Rate { due: number; onTime: number; late: number; overdue: number; pct: number | null; }
+export interface RegistersSummary {
+  asOf: string;
+  roa: { entries: number; forValidation: number; high: number; moderate: number; low: number; flagged: number; overdueActions: number; opportunitiesPursued: number };
+  compliance: { quarter: string; active: number; F: number; P: number; NC: number; NA: number; notEvaluated: number; catchupOverdue: number; sirNeeded: number };
+  licenses: { current: number; due: number; overdue: number; filed: number; expired: number };
+}
 export interface Summary {
   today: string; year: number; quarter: number | null; from: string; to: string; scheduleExists: boolean;
   schedule: Rate & { dueSoon: number; overdueAll: number; awaitingVerification: number;
@@ -83,8 +89,10 @@ export interface Summary {
   definitionsVersion: string;
   period: Rate & { breakdowns: Record<KeyName, (Rate & { key: string; open: number })[]> };
   current: { overdue: number; dueSoon: number; awaitingVerification: number; returned: number; actionsOpen: number; actionsOverdue: number; escalationsAwaitingResponse: number;
+    roaFlagged?: number; obligationsNC?: number; licensesAttention?: number; // definitions 1.2 (absent in 1.1 reports)
     overdueList: { id: string; code: string; manual: string; title: string; period_label: string; due_date: string; accountable: string | null; status: string; keys: Keys }[];
     overdueActions: { id: string; ref_no: string; kind: Kind; sir_no: string | null; title: string; section_name: string | null; responsible_name: string | null; stage: string; next_due: string | null; flags: string[] }[] };
+  registers?: RegistersSummary; // definitions 1.2
   trend: { month: string; due: number; onTime: number; notDoneByMonthEnd: number; pct: number | null }[];
   actionAnalytics: { open: number; byStage: Counted[]; bySource: Counted[]; byClassification: Counted[]; byKind: Counted[]; aging: Counted[];
     closedInRange: number; closedOnTime: number; closedWithDue: number; closedOnTimePct: number | null };

@@ -424,6 +424,23 @@ export async function registersAttention(user) {
   out.obligationsFlagged = obl.filter(o => o.flags.length).length;
   const lic = (await query(`SELECT * FROM qms_licenses ${seeAll ? '' : 'WHERE section_code = $1'}`, seeAll ? [] : [user.section_code ?? '__none__'])).rows;
   out.licensesAttention = lic.filter(l => LICENSE_ATTENTION.has(licenseStatus(l, today, dueDaysOf(cfg)))).length;
+  // Short summary for the QMS dashboard and the quarterly report (current state, as of today)
+  const live = roa.filter(x => x.validation !== 'Dropped');
+  const rated = k => live.filter(x => x.calc.rating === k).length;
+  const cur = lic.map(l => licenseStatus(l, today, dueDaysOf(cfg))).filter(st => st !== 'Superseded');
+  const q = quarterOf(today);
+  const inQ = obl.filter(o => o.latest?.year === q.year && o.latest?.quarter === q.quarter);
+  out.summary = {
+    asOf: today,
+    roa: { entries: live.length, forValidation: live.filter(x => x.validation === 'For validation').length, high: rated('High'), moderate: rated('Moderate'), low: rated('Low'),
+      flagged: out.roaFlagged, overdueActions: out.roaOverdueActions,
+      opportunitiesPursued: live.filter(x => x.opp_decision === 'Pursue').length },
+    compliance: { quarter: `Q${q.quarter} ${q.year}`, active: obl.length, F: inQ.filter(o => o.latest.status === 'F').length, P: inQ.filter(o => o.latest.status === 'P').length,
+      NC: inQ.filter(o => o.latest.status === 'NC').length, NA: inQ.filter(o => o.latest.status === 'N/A').length, notEvaluated: obl.length - inQ.length,
+      catchupOverdue: obl.filter(o => o.flags.includes('Catch-up plan overdue')).length, sirNeeded: obl.filter(o => o.flags.includes('SIR needed')).length },
+    licenses: { current: cur.length, due: cur.filter(st => st === 'Renewal due').length, overdue: cur.filter(st => st === 'Renewal overdue').length,
+      filed: cur.filter(st => st === 'Filed, awaiting new license').length, expired: cur.filter(st => st === 'Expired').length },
+  };
   // What this person is expected to act on (menu badge)
   if (user.role === 'owner') out.mine += out.roaOverdueActions;
   if (ROA_EDITORS.includes(user.role)) out.mine += roa.filter(x => x.calc.flags.some(f => f === 'Report to COH' || f === 'RTAP overdue')).length;

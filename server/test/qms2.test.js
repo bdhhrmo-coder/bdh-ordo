@@ -268,6 +268,25 @@ describe('Attention counts and audit', () => {
     const lab = await registersAttention({ id: ids.labhead, username: 'labhead', role: 'owner', section_code: 'LAB' });
     assert.equal(lab.roaOverdueActions, 0);
   });
+  test('B2 QMS dashboard shows the register counts (definitions 1.2); existing fields kept', async () => {
+    const d = (await api('dc', 'GET', '/qms/dashboard')).body;
+    assert.equal(d.definitionsVersion, '1.2');
+    for (const k of ['overdue', 'dueSoon', 'awaitingVerification', 'actionsOpen', 'roaFlagged', 'obligationsNC', 'licensesAttention']) assert.equal(typeof d.current[k], 'number', k);
+    assert.ok(d.registers.roa.entries >= 3, 'dropped entries not counted');
+    assert.ok(d.registers.compliance.active >= 1);
+    assert.equal(typeof d.registers.licenses.current, 'number');
+    const lab = (await api('labhead', 'GET', '/qms/dashboard')).body;
+    assert.ok(lab.registers.roa.entries < d.registers.roa.entries, 'section head sees own section only');
+  });
+  test('B3 menu badge adds register items the person must act on', async () => {
+    const before = (await api('focal', 'GET', '/qms/badge')).body.count;
+    const exp = new Date(Date.now() + 10 * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
+    assert.equal((await api('focal', 'POST', '/qms/registers/licenses', { title: 'Sample badge permit', section_code: 'ENG', expiry_date: exp })).status, 201);
+    const after = (await api('focal', 'GET', '/qms/badge')).body;
+    assert.equal(after.count, before + 1);
+    assert.match(after.label, /register items need action/);
+    assert.equal((await api('coh', 'GET', '/qms/badge')).body.count, 0, 'AO/COH view only: no badge');
+  });
   test('AU1 audit chain still valid after every change', async () => {
     const v = await verifyChain(pool);
     assert.equal(v.ok, true, JSON.stringify(v));
