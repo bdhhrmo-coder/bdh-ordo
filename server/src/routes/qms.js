@@ -14,7 +14,8 @@ import { ah, bad, clean, forbidden, notFound, toCSV } from '../common.js';
 import { query, tx } from '../db.js';
 import { nextNumber } from '../numbering.js';
 import {
-  ACTION_CLOSED, actionState, dueDateOf, lineDone, lineLate, lineStatus, LINE_OPEN, onTime, PERIOD_LABEL, periodsOf
+  accountKeys, ACTION_CLOSED, addCalendarDays, actionAnalytics, actionState, DEFINITIONS_VERSION, dueDateOf, lastMonths, lineDone, lineLate, lineStatus, LINE_OPEN,
+  monthlyTrend, onTime, PERIOD_LABEL, periodsOf, rateGroups
 } from '../qms.js';
 import { config, todayISO } from '../workdays.js';
 
@@ -186,7 +187,9 @@ r.post('/schedule/generate', requireRole(...MANAGERS), ah(async (req, res) => {
 const LINE_SQL = `
   SELECT l.*, q.code, q.manual, q.clause, q.title, q.record_form, q.responsible, q.frequency, q.per_section, q.owner_user_id,
          ou.full_name AS owner_name, ou.section_code AS owner_section,
-         ru.full_name AS recorded_by_name, vu.full_name AS verified_by_name, s.name AS section_name
+         ru.full_name AS recorded_by_name, vu.full_name AS verified_by_name, s.name AS section_name,
+         CASE WHEN q.per_section THEN (SELECT string_agg(h.full_name, ', ' ORDER BY h.full_name) FROM users h
+                                        WHERE h.role = 'owner' AND h.active AND h.section_code = l.section_code) END AS section_head_names
     FROM qms_schedule l
     JOIN qms_requirements q ON q.id = l.requirement_id
     LEFT JOIN users ou ON ou.id = q.owner_user_id
@@ -207,7 +210,7 @@ function decorateLine(l, today, cfg) {
   const status = lineStatus(l, today, soonDays(cfg));
   return { ...l, status, open: LINE_OPEN.has(status), late: lineLate(l), period_label: PERIOD_LABEL(l.period),
     accountable: l.per_section ? (l.section_name ?? l.section_code) : (l.owner_name ?? l.responsible),
-    accountable_section: l.per_section ? l.section_code : l.owner_section };
+    accountable_section: l.per_section ? l.section_code : l.owner_section, keys: accountKeys(l) };
 }
 
 async function loadLines(user, where = [], params = []) {
@@ -332,6 +335,9 @@ const ACTION_SQL = `
 
 const isMine = (user, a) => (a.section_code && a.section_code === user.section_code) || a.responsible_user_id === user.id;
 const canSeeAction = (user, a) => user.role !== 'owner' || isMine(user, a) || a.verifier_user_id === user.id;
+
+/** Open-item condition in SQL (mirrors actionState: not cancelled, not closed). */
+const ACTION_OPEN_SQL = `(NOT a.cancelled AND a.eff_result IS NULL AND NOT (a.kind <> 'SIR' AND a.impl_result = 'Implemented'))`;
 
 async function loadActions(user, where = [], params = []) {
   const ps = [...params]; const w = [...where];
@@ -538,7 +544,14 @@ export async function qmsSummary(user, year, quarter) {
   const today = todayISO();
   const [from, to] = quarter ? quarterRange(year, quarter) : [`${year}-01-01`, `${year}-12-31`];
   const lines = await loadLines(user, ['l.year = $1'], [year]);
-  const actions = await loadActions(user);
+  // G7: only actions still open, or created or changed in or after the reporting year.
+  const actions = await loadActions(user, [`(${ACTION_OPEN_SQL} OR a.created_at >= $1::date OR a.updated_at >= $1::date)`], [`${year}-01-01`]);
+  // Area 2 (as of today) looks at every year; Area 3 needs the last 12 months.
+  const months = lastMonths(today);
+  const attention = await loadLines(user,
+    ["NOT l.not_applicable AND (l.done_on IS NULL OR l.verify_result IS NULL OR l.verify_result = 'Returned')", 'l.due_date <= $1'],
+    [addCalendarDays(today, 366)]);
+  const trendLines = await loadLines(user, ['l.due_date >= $1', 'l.due_date <= $2'], [`${months[0]}-01`, today]);
   const inRange = lines.filter(l => l.due_date >= from && l.due_date <= to);
   const group = key => {
     const m = new Map();
@@ -547,8 +560,27 @@ export async function qmsSummary(user, year, quarter) {
       .sort((a, b) => a.key.localeCompare(b.key));
   };
   const open = actions.filter(a => a.open);
+  const attentionNow = {
+    overdue: attention.filter(l => l.status === 'Overdue').length,
+    dueSoon: attention.filter(l => l.status === 'Due soon').length,
+    awaitingVerification: attention.filter(l => l.status === 'Submitted').length,
+    returned: attention.filter(l => l.status === 'Returned').length,
+    actionsOpen: open.length,
+    actionsOverdue: open.filter(a => a.overdue).length,
+    overdueList: attention.filter(l => l.status === 'Overdue' || (l.status === 'Returned' && l.due_date < today))
+      .map(l => ({ id: l.id, code: l.code, manual: l.manual, title: l.title, period_label: l.period_label, due_date: l.due_date, accountable: l.accountable, status: l.status, keys: l.keys })),
+    overdueActions: open.filter(a => a.overdue).map(a => ({ id: a.id, ref_no: a.ref_no, kind: a.kind, sir_no: a.sir_no, title: a.title, section_name: a.section_name,
+      responsible_name: a.responsible_name, stage: a.stage, next_due: a.next_due, flags: a.flags }))
+  };
   return {
-    today, year, quarter: quarter ?? null, from, to,
+    today, year, quarter: quarter ?? null, from, to, definitionsVersion: DEFINITIONS_VERSION,
+    // Phase 1.1 areas. Area 1: chosen period. Area 2: as of today, all years. Area 3: last 12 months. Area 4: open as of today, closures in the period.
+    period: { ...onTime(inRange, from, to, today),
+      breakdowns: { manual: rateGroups(lines, 'manual', from, to, today), section: rateGroups(lines, 'section', from, to, today),
+        role: rateGroups(lines, 'role', from, to, today), person: rateGroups(lines, 'person', from, to, today) } },
+    current: attentionNow,
+    trend: monthlyTrend(trendLines, today),
+    actionAnalytics: actionAnalytics(actions, today, from, to),
     scheduleExists: lines.length > 0,
     schedule: {
       ...onTime(inRange, from, to, today),

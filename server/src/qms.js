@@ -132,3 +132,99 @@ export function actionState(a, today, holidays) {
   const open = !ACTION_CLOSED.has(stage);
   return { ...d, stage, open, next_due: next, flags, overdue: flags.some(f => /overdue/i.test(f)) };
 }
+
+/* ---------------- Dashboard (Phase 1.1): definitions version 1.1, see docs/QMS.md ---------------- */
+export const DEFINITIONS_VERSION = '1.1';
+export const NO_SECTION = 'No section (hospital-wide role)';
+export const NO_ACCOUNT = 'No account assigned';
+
+/**
+ * Accountability keys of a line. Every line has exactly one value for each breakdown.
+ * Per-section lines: the section, role "Section head", person = the section's head account(s).
+ * Other lines: the assigned person's section (or NO_SECTION), the role as written in the requirement,
+ * and the assigned person (or NO_ACCOUNT).
+ */
+export function accountKeys(l) {
+  if (l.per_section) {
+    return { manual: l.manual, section: l.section_code ?? NO_SECTION, role: 'Section head', person: l.section_head_names || NO_ACCOUNT };
+  }
+  return { manual: l.manual, section: l.owner_section ?? NO_SECTION, role: (l.responsible || '').trim() || 'Not stated', person: l.owner_name ?? NO_ACCOUNT };
+}
+
+/** On-time figures grouped by one accountability key; `open` = still to come in the range. */
+export function rateGroups(lines, key, from, to, today) {
+  const m = new Map();
+  for (const l of lines) {
+    if (l.due_date < from || l.due_date > to) continue;
+    const k = accountKeys(l)[key];
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(l);
+  }
+  return [...m.entries()].map(([k, ls]) => ({
+    key: k, ...onTime(ls, from, to, today),
+    open: ls.filter(l => !l.not_applicable && !l.done_on && l.due_date >= today).length
+  })).sort((a, b) => a.key.localeCompare(b.key));
+}
+
+const monthEnd = ym => `${ym}-${pad(lastDay(Number(ym.slice(0, 4)), Number(ym.slice(5, 7))))}`;
+/** The `n` months ending with the month of `today`, oldest first: ['2026-01', …]. */
+export function lastMonths(today, n = 12) {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) out.push(addMonths(`${today.slice(0, 7)}-01`, -i).slice(0, 7));
+  return out;
+}
+
+/**
+ * 12-month trend by month of the due date. For each month: lines already due (not applicable left out),
+ * done on time, and not done by the month's end (never done, or done after the month ended).
+ * The current month counts only lines due before today.
+ */
+export function monthlyTrend(lines, today, n = 12) {
+  return lastMonths(today, n).map(ym => {
+    const end = monthEnd(ym);
+    const cut = end < today ? end : addCalendarDays(today, -1);
+    const due = lines.filter(l => !l.not_applicable && l.due_date.slice(0, 7) === ym && l.due_date <= cut);
+    const done = due.filter(lineDone);
+    const ontime = done.filter(l => l.done_on <= l.due_date).length;
+    const notDone = due.filter(l => !lineDone(l) || l.done_on > end).length;
+    return { month: ym, due: due.length, onTime: ontime, notDoneByMonthEnd: notDone, pct: due.length ? Math.round(100 * ontime / due.length) : null };
+  });
+}
+
+/** Age in calendar days between two dates. */
+export const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
+export const AGE_BUCKETS = ['0–30 days', '31–60 days', '61–90 days', 'Over 90 days'];
+const ageBucket = d => d <= 30 ? AGE_BUCKETS[0] : d <= 60 ? AGE_BUCKETS[1] : d <= 90 ? AGE_BUCKETS[2] : AGE_BUCKETS[3];
+/** Date an action is counted as closed (implementation or effectiveness verified), or null. */
+export const closedOn = a => a.cancelled ? null : a.kind === 'SIR' ? a.eff_verified_on ?? null : (a.impl_result === 'Implemented' ? a.impl_verified_on : null);
+
+/**
+ * SIR and action analytics. Open items are counted as of today; closures within [from, to].
+ * Closed on time = completed on or before its action due date (committed date, or the default for change reviews).
+ * `a` must already carry actionState() fields (stage, open, action_due).
+ */
+export function actionAnalytics(actions, today, from, to) {
+  const open = actions.filter(a => a.open);
+  const count = (list, f) => {
+    const m = new Map();
+    for (const a of list) { const k = f(a) || 'Not stated'; m.set(k, (m.get(k) ?? 0) + 1); }
+    return [...m.entries()].map(([key, count]) => ({ key, count })).sort((x, y) => y.count - x.count || x.key.localeCompare(y.key));
+  };
+  const aging = AGE_BUCKETS.map(key => ({ key, count: 0 }));
+  for (const a of open) aging[AGE_BUCKETS.indexOf(ageBucket(daysBetween(a.detected_on ?? ymd(new Date(a.created_at)), today)))].count++;
+  const closed = actions.filter(a => { const c = closedOn(a); return c && c >= from && c <= to; });
+  const timed = closed.filter(a => a.action_due && a.completed_on);
+  const onTimeN = timed.filter(a => a.completed_on <= a.action_due).length;
+  return {
+    open: open.length,
+    byStage: count(open, a => a.stage),
+    bySource: count(open, a => a.source),
+    byClassification: count(open.filter(a => a.kind === 'SIR'), a => a.classification),
+    byKind: count(open, a => a.kind),
+    aging,
+    closedInRange: closed.length,
+    closedOnTime: onTimeN,
+    closedWithDue: timed.length,
+    closedOnTimePct: timed.length ? Math.round(100 * onTimeN / timed.length) : null
+  };
+}
