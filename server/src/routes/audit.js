@@ -5,7 +5,7 @@ import { ah } from '../common.js';
 import { pool, query } from '../db.js';
 
 const r = Router();
-r.use(requireRole('admin', 'hrmo', 'viewer'));
+r.use(requireRole('admin', 'hrmo', 'viewer', 'qms'));
 
 r.get('/', ah(async (req, res) => {
   const { q = '', entity = '', action = '', user = '', page = '1' } = req.query;

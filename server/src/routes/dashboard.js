@@ -5,15 +5,17 @@ import { ah } from '../common.js';
 import { query } from '../db.js';
 import { config, todayISO, workdaysBetween, ymd } from '../workdays.js';
 import { healthOf, progressOf } from './projects.js';
+import { qmsSummary } from './qms.js';
 
 const r = Router();
 const CLOSED = new Set(['Released', 'Closed', 'Void']);
 
-r.get('/', requireRole('admin', 'hrmo', 'pacd', 'viewer', 'lead'), ah(async (req, res) => {
+r.get('/', requireRole('admin', 'hrmo', 'pacd', 'viewer', 'lead', 'qms', 'owner'), ah(async (req, res) => {
   const cfg = await config(); const today = todayISO(); const year = Number(today.slice(0, 4));
   const out = { today, year, role: req.user.role };
 
-  if (req.user.role !== 'lead') {
+  const leadlike = ['lead', 'owner'].includes(req.user.role);
+  if (['admin', 'hrmo', 'pacd', 'viewer'].includes(req.user.role)) {
     const { rows } = await query(
       `SELECT id, control_no, subject, status, transaction_type, deadline, ack_due, acknowledged_on, released_on, confidential,
               to_char(date_received,'YYYY-MM-DD') AS received_on, to_char(updated_at,'YYYY-MM-DD') AS updated_on
@@ -50,10 +52,10 @@ r.get('/', requireRole('admin', 'hrmo', 'pacd', 'viewer', 'lead'), ah(async (req
   }
 
   if (req.user.role !== 'pacd') {
-    const where = req.user.role === 'lead' ? 'WHERE p.lead_user_id = $1' : '';
+    const where = leadlike ? 'WHERE p.lead_user_id = $1' : '';
     const { rows: projects } = await query(
       `SELECT p.*, u.full_name AS lead_name, (SELECT rag FROM project_updates pu WHERE pu.project_id = p.id ORDER BY created_at DESC LIMIT 1) AS latest_rag
-         FROM projects p LEFT JOIN users u ON u.id = p.lead_user_id ${where} ORDER BY p.code`, req.user.role === 'lead' ? [req.user.id] : []);
+         FROM projects p LEFT JOIN users u ON u.id = p.lead_user_id ${where} ORDER BY p.code`, leadlike ? [req.user.id] : []);
     const ids = projects.map(p => p.id);
     const [ms, ts] = ids.length ? await Promise.all([
       query('SELECT * FROM milestones WHERE project_id = ANY($1)', [ids]), query('SELECT * FROM tasks WHERE project_id = ANY($1)', [ids])
@@ -76,6 +78,11 @@ r.get('/', requireRole('admin', 'hrmo', 'pacd', 'viewer', 'lead'), ah(async (req
       upcomingMilestones: ms.rows.filter(m => m.status === 'Pending' && m.target_date >= today && m.target_date <= h).length,
       list, staleDays: stale
     };
+  }
+  if (['admin', 'hrmo', 'qms', 'viewer', 'owner'].includes(req.user.role)) {
+    const q = await qmsSummary(req.user, year, Math.ceil(Number(today.slice(5, 7)) / 3));
+    out.qms = { quarter: q.quarter, scheduleExists: q.scheduleExists, onTimePct: q.schedule.pct, due: q.schedule.due, overdue: q.schedule.overdueAll,
+      dueSoon: q.schedule.dueSoon, awaitingVerification: q.schedule.awaitingVerification, actionsOpen: q.actions.open, actionsOverdue: q.actions.overdue };
   }
   res.json(out);
 }));

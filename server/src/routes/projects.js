@@ -17,7 +17,9 @@ const TRANSITIONS = {
 const ACTIVE = new Set(['Approved', 'Ongoing', 'On Hold']);
 const TASK_STATUSES = ['Not Started', 'In Progress', 'Blocked', 'Completed', 'Cancelled'];
 
-r.use(requireRole('admin', 'hrmo', 'viewer', 'lead'));
+// 'owner' (section head) accounts can lead projects and, like Project Leads, see only their own.
+const LEADLIKE = new Set(['lead', 'owner']);
+r.use(requireRole('admin', 'hrmo', 'viewer', 'lead', 'qms', 'owner'));
 
 /* ---------- Progress & health (computed) ---------- */
 export function progressOf(milestones, tasks) {
@@ -67,15 +69,15 @@ async function getProjectFor(user, id, { forUpdate = false, client = null } = {}
   const q = client ?? { query };
   const p = (await q.query(`SELECT * FROM projects WHERE id = $1 ${forUpdate ? 'FOR UPDATE' : ''}`, [id])).rows[0];
   if (!p) throw notFound('Project not found.');
-  if (user.role === 'lead' && p.lead_user_id !== user.id) throw forbidden('This project is assigned to another lead.');
+  if (LEADLIKE.has(user.role) && p.lead_user_id !== user.id) throw forbidden('This project is assigned to another lead.');
   return p;
 }
-const canEditWork = user => ['admin', 'hrmo', 'lead'].includes(user.role);
+const canEditWork = user => ['admin', 'hrmo', 'lead', 'owner'].includes(user.role);
 const closedGuard = p => { if (['Closed', 'Cancelled'].includes(p.status)) throw bad(`Project is ${p.status.toLowerCase()}; it can no longer be changed.`); };
 
 /* ---------- Read ---------- */
 r.get('/', ah(async (req, res) => {
-  res.json(req.user.role === 'lead' ? await loadAll('WHERE p.lead_user_id = $1', [req.user.id]) : await loadAll());
+  res.json(LEADLIKE.has(req.user.role) ? await loadAll('WHERE p.lead_user_id = $1', [req.user.id]) : await loadAll());
 }));
 
 r.get('/:id', ah(async (req, res) => {
@@ -103,7 +105,7 @@ const projectSpec = {
 };
 async function checkLead(id) {
   const u = (await query("SELECT role FROM users WHERE id = $1 AND active", [id])).rows[0];
-  if (!u || !['lead', 'hrmo', 'admin'].includes(u.role)) throw bad('Project lead must be an active user with the Project Lead, HRMU or Admin role.');
+  if (!u || !['lead', 'owner', 'hrmo', 'admin'].includes(u.role)) throw bad('Project lead must be an active user with the Project Lead, Section head, HRMU or Admin role.');
 }
 
 r.post('/', requireRole('admin', 'hrmo'), ah(async (req, res) => {

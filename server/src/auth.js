@@ -42,7 +42,7 @@ export async function loadUser(req, _res, next) {
     const t = req.cookies?.[COOKIE];
     if (t) {
       const { rows } = await query(
-        `SELECT u.id, u.username, u.full_name, u.position, u.role, u.must_change_password
+        `SELECT u.id, u.username, u.full_name, u.position, u.role, u.section_code, u.must_change_password
            FROM sessions s JOIN users u ON u.id = s.user_id
           WHERE s.token = $1 AND s.expires_at > now() AND u.active`, [t]);
       if (rows[0]) req.user = rows[0];

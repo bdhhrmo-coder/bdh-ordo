@@ -19,6 +19,8 @@ REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 
 -- Records: read and write, no delete (records are voided, never deleted)
 GRANT SELECT, INSERT, UPDATE ON users, documents, projects, milestones, tasks, project_updates, settings, sections, sequences TO ordo_app;
+-- QMS registers (v1.6.0, migration 004): same rule, no delete
+GRANT SELECT, INSERT, UPDATE ON qms_requirements, qms_schedule, qms_actions TO ordo_app;
 -- Configuration tables that may lose rows
 GRANT SELECT, INSERT, UPDATE, DELETE ON sessions, holidays TO ordo_app;
 -- Audit: append and read only
