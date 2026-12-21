@@ -1,7 +1,7 @@
 // QMS dashboard (Phase 1.1): four areas on one page, each with its own time frame. Every number opens the
 // Monitoring schedule or SIRs and actions tab already filtered to the items behind it.
 // Definitions: docs/QMS.md (version shown at the bottom of the page).
-import { AlertTriangle, BadgeCheck, CheckCheck, Clock, Hourglass, Megaphone, Printer, Scale, ShieldAlert, ShieldCheck, Undo2, Wrench } from 'lucide-react';
+import { Activity, AlertTriangle, BadgeCheck, ClipboardX, CheckCheck, Clock, Hourglass, Megaphone, Printer, Scale, ShieldAlert, ShieldCheck, Undo2, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -10,9 +10,10 @@ import { useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { BTN_S, INK, INPUT, MUTED, ROW, SURF, pill } from '../../lib/ui';
+import { incidentAccess } from './IncidentTab';
 import { isManager, KEY_LABEL, manualFull, manualName, monthLabel, pctTone, StageBadge, type Counted, type KeyName, type Requirement, type Summary } from './qmsBits';
 
-export type Go = (tab: 'schedule' | 'actions' | 'requirements' | 'roa' | 'compliance' | 'licenses', filters?: Record<string, string>) => void;
+export type Go = (tab: 'schedule' | 'actions' | 'requirements' | 'roa' | 'compliance' | 'licenses' | 'kpis' | 'incidents', filters?: Record<string, string>) => void;
 
 const thisQuarter = (today: string) => Math.ceil(Number(today.slice(5, 7)) / 3);
 const lastDay = (ym: string) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
@@ -65,6 +66,7 @@ function CountTable({ title, rows, onPick, empty }: { title: string; rows: Count
 
 export default function DashboardTab({ go, openLine, openAction }: { go: Go; openLine: (id: string) => void; openAction: (id: string) => void }) {
   const { me, ref, dark, is } = useSession();
+  const canIncidents = incidentAccess(me?.username, ref?.settings).read;
   const today = ref?.today ?? new Date().toISOString().slice(0, 10);
   const [year, setYear] = useState(Number(today.slice(0, 4)));
   const [quarter, setQuarter] = useState<number>(thisQuarter(today));
@@ -136,6 +138,11 @@ export default function DashboardTab({ go, openLine, openAction }: { go: Go; ope
           <Stat label="Risk register flags" value={c.roaFlagged} hint="ROA entries with a flag" icon={ShieldAlert} alert={!!c.roaFlagged && 'amber'} onClick={() => go('roa', {})} />
           <Stat label={`Noncompliance (${d.registers?.compliance.quarter ?? 'this quarter'})`} value={c.obligationsNC ?? 0} hint={`Not yet evaluated: ${d.registers?.compliance.notEvaluated ?? 0}`} icon={Scale} alert={!!c.obligationsNC && 'rose'} onClick={() => go('compliance', {})} />
           <Stat label="Licenses needing action" value={c.licensesAttention ?? 0} hint="Renewal due, overdue or expired" icon={BadgeCheck} alert={!!c.licensesAttention && 'rose'} onClick={() => go('licenses', {})} />
+        </>}
+        {c.kpiBelow != null && <>
+          <Stat label={`KPIs below target (${d.registers?.kpi?.total ?? 0} active)`} value={c.kpiBelow} hint={`Review needed (AO-12): ${c.kpiReview ?? 0}`} icon={Activity} alert={!!c.kpiBelow && 'rose'} onClick={() => go('kpis', {})} />
+          <Stat label="Incident reviews overdue" value={c.incidentReviewsOverdue ?? 0} hint={`Open incident reports: ${c.incidentsOpen ?? 0} (counts only)`} icon={ClipboardX}
+            alert={!!c.incidentReviewsOverdue && 'rose'} onClick={canIncidents ? () => go('incidents', {}) : undefined} />
         </>}
       </div>
       <div className="grid xl:grid-cols-2 gap-4">

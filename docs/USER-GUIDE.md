@@ -39,13 +39,15 @@ A project with no update for 14 days shows **Not updated** on the AO/COH dashboa
 2. When an activity is done, open it and click **Record as done**: date done and where the signed record is filed. The QMS Coordinator verifies it or returns it with a reason.
 3. For a SIR, fill in the correction, root cause (with the date) and corrective action, then the completion date. Only the QMS Coordinator can extend a committed date.
 4. The red number on the QMS Monitoring menu is how many of your activities are overdue, due soon or returned, plus your overdue risk actions.
-5. **Risk owners**: each quarter (within 10 working days after it ends), open **Risks and opportunities**, open each of your entries and use **Update the status of your actions** (status and date completed). Other changes go through the Document Controller.
+5. **KPI owners**: within 10 working days after each quarter, open **KPIs**, open each of your KPIs and enter the result. If it is below target, write the explanation and action; tick "cause in the system" if an SIR is needed.
+6. **Risk owners**: each quarter (within 10 working days after it ends), open **Risks and opportunities**, open each of your entries and use **Update the status of your actions** (status and date completed). Other changes go through the Document Controller.
 
 ## QMS Coordinator
 - Create the year's schedule once in January (**Monitoring schedule > Create schedule**).
 - Each week: **My items > Records waiting for my verification**, then the Dashboard for overdue items.
 - Each week: **Monitoring schedule > Verify selected** to verify several submitted records at once (review the list before confirming; return records one at a time with a reason).
 - When you escalate an overdue item, open the action and **Record escalation**; record management's reply with **Record management response**.
+- Each January: **KPIs**, choose the new year, **Copy from last year**, adjust, then **Record COH approval** after the COH signs.
 - Each quarter: **Dashboard > Report for Qn**, click **Finalize** (a fixed copy is saved), print, sign, and have it noted by the COH. If a correction is needed later, finalize again with the reason; it becomes version 2.
 
 ## Document Controller
@@ -57,6 +59,12 @@ A project with no update for 14 days shows **Not updated** on the AO/COH dashboa
 - Each quarter: **Compliance**, open each obligation, **Record evaluation** (F, P, NC or N/A, details, date). For P or NC, fill in the catch-up plan (**Edit**). For NC, ask the QMS Coordinator to open the SIR, or link it.
 - Print **F01** and the **catch-up plan** for signature.
 - **Licenses and permits**: watch "Renewal due" and "Renewal overdue". When the renewal is filed, **Record renewal filed**; when the new license arrives, **Record new license**.
+
+## Patient Safety Officer
+- Log each incident report in **QMS Monitoring > Incident Log > Log incident**. No names. Keep the signed form.
+- Set the severity (the system suggests one from the harm level) and the status. Watch **Review overdue**.
+- For an RCA-level incident, ask the QMS Coordinator to open an SIR titled "Follow-up of IR-...", then **Link SIR** with its ACT number.
+- Each month: **Monthly summary**, **Print summary** (counts only) for the PSC.
 
 ## If the system is down
 

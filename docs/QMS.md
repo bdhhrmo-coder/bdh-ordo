@@ -1,4 +1,4 @@
-# QMS Monitoring (v1.7.0, Phase 2)
+# QMS Monitoring (v1.8.0, Phase 3)
 
 One place to see whether the monitoring activities required by the QMS manuals (AO-00 to AO-14) are done on time,
 and to follow every SIR, management review action and change review until it is closed.
@@ -15,6 +15,8 @@ where the record is filed. No attachments in this version. Never type patient or
 | Section head / focal person (`owner`, must have a section) | Sees and records only their section's lines and lines assigned to them; updates their SIRs/actions (correction, root cause, action, dates) |
 | AO / COH (`viewer`) | Read only |
 | Compliance Focal Person (any role, named in setting `QMS_COMPLIANCE_FOCAL`) | With the Document Controller, maintains compliance obligations, quarterly evaluations, catch-up plans and licenses; sees all registers |
+| Patient Safety Officer (any role, named in setting `QMS_INCIDENT_PSO`) | Only person who logs and updates incident reports (AO-10F02) and links their SIRs |
+| PSC members and COH (named in setting `QMS_INCIDENT_READERS`) | Read the Incident Log; everyone else sees counts only |
 
 Registers (Phase 2): the Document Controller (admin) and the HRMU encoder keep the ROA Register; risk owners
 (section heads) update only the status and completion dates of their own actions. Compliance obligations and licenses
@@ -72,7 +74,7 @@ In an action, **Escalations > Record escalation**: level (defaults to the next l
 Entries cannot be edited or deleted (database guard); every entry and response is audited. An action can have many
 escalations. The list shows "Last escalation" and the dashboard counts escalations still awaiting a response.
 
-## Dashboard (indicator definitions version 1.2)
+## Dashboard (indicator definitions version 1.3)
 
 | Area | Time frame | Indicators |
 |---|---|---|
@@ -86,6 +88,9 @@ escalations. The list shows "Last escalation" and the dashboard counts escalatio
 - Breakdowns: per-section lines count under the section, role "Section head", person = the section head account(s).
   Hospital-wide lines count under the responsible role and the assigned account. **"No section (hospital-wide role)"**
   means the activity belongs to a QMS role, not a section. **"No account assigned"** means nobody holds the account yet.
+- Version 1.3 only adds two numbers to "Current management attention": KPIs below target this year (hint: review
+  needed per AO-12) and incident reviews overdue (hint: open incident reports; counts only), and section 9 of the
+  quarterly report. All 1.2 definitions are unchanged; reports finalized under 1.2 show no section 9.
 - Version 1.2 only adds the three register numbers and a short register section in the quarterly report; all 1.1
   definitions are unchanged. Reports finalized under 1.1 show no register section.
 - Every number is clickable and opens the matching filtered list. The chart has a "Show as table" switch.
@@ -145,6 +150,42 @@ QMS Monitoring > **Licenses and permits**. Status is calculated, never typed:
 - When the new license arrives, **Record new license**: a new row is added and the old one is kept, marked
   **Superseded** and locked. This tracks plan activity No. 16 (license and permit renewal).
 
+## Quality objectives and KPI monitoring (AO-12F01 Rev 0)
+
+- One list per year (decision K2). In January, **Copy from last year** copies definitions and targets, not results.
+  The COH approves the list on paper or e-signature; the Coordinator records the date (**Record COH approval**).
+  After approval, a change to a KPI, its definition, direction (better when), target or frequency needs a reason and
+  the date the COH approved the change; both go into the audit trail. A KPI is never deleted: untick **Active**.
+- Who enters results (K1): the head of the indicator owner's section enters Q1-Q4, the explanation and "cause in the
+  system"; the QMS Coordinator or Document Controller may enter on their behalf (e.g. KPIs with no section).
+- Calculations (same as the F01 Excel, checked against it): latest result = last quarter with a value; status = Met /
+  Below target / No data / No target, comparing the latest result with the target in the KPI's direction; quarters
+  below target = count of Q1-Q4 below target (shown for comparison with the Excel).
+- **Review needed** follows AO-12 Section 5 (decision K3), not the Excel's flag: the last two periods both below
+  target, OR the last three results getting worse. The reason is shown.
+- Flags: **Result not entered (Qn)** when a quarter's result is still blank 10 working days after the quarter ends
+  (Semestral: Q2 and Q4; Annual: Q4); **Explanation needed** when below target with no explanation (saving a result
+  below target already requires one, so this appears mainly after a target is changed); **Review needed**; **SIR needed** when below target with a system cause and
+  no SIR linked. The Coordinator opens the SIR from the KPI (source "KPI below target"); it links itself.
+- Print: **Print F01** (landscape, for signature); CSV for the Coordinator, Document Controller, HRMU and AO/COH.
+
+## Incident Log (AO-10F02 Rev 0) — confidential
+
+- Access (decisions I1, I2): only the PSO logs and updates; PSC members and the COH read; nobody else sees the tab,
+  the list or any detail. The QMS dashboard, the menu badge and the quarterly report show counts only. No CSV export.
+  The audit trail records the IR No. and the names of the fields changed, never their content.
+- Never type names of patients, staff or reporters. The signed incident report form stays with the PSO.
+- IR No. = IR-YYYY-NNN by the year received, restarting each year. The date received cannot move to another year.
+- Calculated as in the F02 Excel (checked against it): suggested A01 severity from the harm level (the PSO confirms);
+  review level = **RCA (PSC)** if sentinel or severity 4-5, **Unit review** if 3, else trend/ unit action; review due =
+  received + 30 calendar days (RCA) or + 7 working days (unit review). The system skips Ordo holidays; the Excel did not.
+- Flags: **Review overdue** (not Closed and past the review due date, as in the Excel; it stays until Closed),
+  **SIR needed** (RCA level with no SIR), **Enter date closed**. Status Closed requires the date closed (I3).
+- SIRs: the QMS Coordinator opens the SIR with a neutral title (e.g. "Follow-up of IR-2027-004"); the PSO links it by
+  its ACT number.
+- Monthly summary (by category, harm level and person affected, by date of incident) and the last-12-months count by
+  category for the ROA likelihood review. **Print summary** prints counts only, for the PSC and management review.
+
 ## One-time import of the Excel registers
 
 1. On a PC with Python and openpyxl: `python3 scripts/registers_from_excel.py <F03 Rev 1.xlsx> <F01 Rev 1.xlsx> registers.json`
@@ -167,3 +208,9 @@ from 004); setting `QMS_ESCALATION_TO`. Grants: `SELECT, INSERT, UPDATE ON qms_a
 `qms_licenses`, `qms_register_snapshots` (insert only); delete blocked on all of them; settings `QMS_ROA_UNITS`,
 `QMS_COMPLIANCE_FOCAL`, `QMS_LICENSE_DUE_DAYS`. Grants to `ordo_app` (done by the migration when the role exists):
 `SELECT, INSERT, UPDATE ON qms_roa, qms_obligations, qms_licenses` and `SELECT, INSERT ON qms_obligation_evaluations, qms_register_snapshots`.
+`008_qms_kpi_incidents.sql` (additive only): tables `qms_kpi_years`, `qms_kpis` (one row per KPI per year) and
+`qms_incidents` (IR No. format, Closed requires the date closed, dates in order); delete blocked; settings
+`QMS_INCIDENT_PSO` and `QMS_INCIDENT_READERS` (usernames separated by `|`). Grant to `ordo_app` (done by the migration
+when the role exists): `SELECT, INSERT, UPDATE ON qms_kpi_years, qms_kpis, qms_incidents`.
+Known limit: an administrator can change the two incident settings and so give themselves access; every setting change
+is in the audit trail.

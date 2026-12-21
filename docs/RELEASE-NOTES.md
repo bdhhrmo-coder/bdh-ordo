@@ -1,5 +1,18 @@
 # BDH Ordo release notes
 
+## v1.8.0 (not released; branch qms-3, on top of v1.7.0)
+- QMS Monitoring gets two more registers (rules: `docs/QMS.md`):
+  **KPIs** (AO-12F01: one list per year, copied each January; COH approval date recorded; section heads enter their
+  own quarterly results and explanations; Review needed follows AO-12; Open SIR when the cause is in the system;
+  Print F01) and the **Incident Log** (AO-10F02: confidential; only the PSO logs and updates, PSC members and the COH
+  read, everyone else sees counts only; review level and due date as in the Excel; monthly summary; counts-only printout).
+- QMS dashboard and quarterly report show KPIs below target and incident reviews overdue (definitions version 1.3).
+- Migration `008_qms_kpi_incidents.sql` (additive; rows cannot be deleted). **New tables**: hardened installs must run, as `ordo_owner`:
+  `GRANT SELECT, INSERT, UPDATE ON qms_kpi_years, qms_kpis, qms_incidents TO ordo_app;` (the migration does it if `ordo_app` exists).
+- After migrating: Administration > Deadlines & lists: set `QMS_INCIDENT_PSO` (the PSO's username) and
+  `QMS_INCIDENT_READERS` (PSC members and the COH, separated by `|`). Then the Coordinator enters the year's KPI list.
+- No new packages. No email or SMS. No import (the F01 and F02 Excel files had no real rows).
+
 ## v1.7.0 (not released; branch qms-2, on top of v1.6.1)
 - QMS Monitoring gets three registers, replacing the Excel files (rules: `docs/QMS.md`):
   **Risks and opportunities** (AO-03F03 Rev 1: same formulas, flags and dashboard as the Excel; approved versions kept

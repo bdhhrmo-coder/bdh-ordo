@@ -78,6 +78,9 @@ export interface RegistersSummary {
   roa: { entries: number; forValidation: number; high: number; moderate: number; low: number; flagged: number; overdueActions: number; opportunitiesPursued: number };
   compliance: { quarter: string; active: number; F: number; P: number; NC: number; NA: number; notEvaluated: number; catchupOverdue: number; sirNeeded: number };
   licenses: { current: number; due: number; overdue: number; filed: number; expired: number };
+  // definitions 1.3 (absent in older reports). Incidents: counts only (decision I2).
+  kpi?: { total: number; met: number; below: number; noData: number; reviewNeeded: number; missing: number };
+  incidents?: { open: number; reviewOverdue: number; sentinelThisYear: number; rcaThisYear: number; thisYear: number };
 }
 export interface Summary {
   today: string; year: number; quarter: number | null; from: string; to: string; scheduleExists: boolean;
@@ -90,6 +93,7 @@ export interface Summary {
   period: Rate & { breakdowns: Record<KeyName, (Rate & { key: string; open: number })[]> };
   current: { overdue: number; dueSoon: number; awaitingVerification: number; returned: number; actionsOpen: number; actionsOverdue: number; escalationsAwaitingResponse: number;
     roaFlagged?: number; obligationsNC?: number; licensesAttention?: number; // definitions 1.2 (absent in 1.1 reports)
+    kpiBelow?: number; kpiReview?: number; incidentsOpen?: number; incidentReviewsOverdue?: number; // definitions 1.3
     overdueList: { id: string; code: string; manual: string; title: string; period_label: string; due_date: string; accountable: string | null; status: string; keys: Keys }[];
     overdueActions: { id: string; ref_no: string; kind: Kind; sir_no: string | null; title: string; section_name: string | null; responsible_name: string | null; stage: string; next_due: string | null; flags: string[] }[] };
   registers?: RegistersSummary; // definitions 1.2
