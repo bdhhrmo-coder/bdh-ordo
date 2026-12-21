@@ -27,6 +27,8 @@ GRANT SELECT, INSERT ON qms_report_snapshots TO ordo_app;
 -- QMS Phase 2 (migration 007): registers are never deleted (trigger); evaluations and approved versions are insert-only
 GRANT SELECT, INSERT, UPDATE ON qms_roa, qms_obligations, qms_licenses TO ordo_app;
 GRANT SELECT, INSERT ON qms_obligation_evaluations, qms_register_snapshots TO ordo_app;
+-- QMS Phase 3 (migration 008): KPI lists and the confidential Incident Log, never deleted (trigger)
+GRANT SELECT, INSERT, UPDATE ON qms_kpi_years, qms_kpis, qms_incidents TO ordo_app;
 -- Configuration tables that may lose rows
 GRANT SELECT, INSERT, UPDATE, DELETE ON sessions, holidays TO ordo_app;
 -- Audit: append and read only
