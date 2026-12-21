@@ -1,4 +1,14 @@
-# BDH Ordo release notes
+# Subay release notes (internal code name: BDH Ordo)
+
+## Rebrand to Subay (not released; branch claude/project-thread-rq1i50, on top of v1.6.1)
+- New system name on screen: **Subay: BDH Document and Quality Monitoring System** (replaces "BDH Ordo").
+  Changed: browser tab title, login page (wordmark, welcome line, footer), sidebar name, server-down banner,
+  paper register printout, Email panel notes, QMS report footer and dashboard note, user guide, README, install guide prose.
+- Not changed (internal code name "ordo"): database and role names, `.env` keys, package and file names,
+  the `X-Requested-With: ordo` header, Windows service `BDH-Ordo`, folder `C:\BDH\Ordo`, firewall rule name.
+  No migration, no data change, no new settings. An update is the usual client rebuild + service restart.
+- Email Response Matrix text (`client/src/data/emailMatrix.json`) still says "BDH Ordo" because it is copied word for word
+  from the controlled document BDH-ADM-ARTA-01; it changes when that document is revised and re-imported.
 
 ## v1.6.1 (not released; branch feature/qms-phase-1.1-dashboard-enhancement, on top of v1.6.0)
 - QMS dashboard rebuilt on the same page in four areas: selected-period performance (by manual, section, role or

@@ -24,13 +24,13 @@ const NAV: { to: string; label: string; icon: typeof FileText; roles: Role[]; en
   { to: '/admin', label: 'Administration', icon: Settings, roles: ['admin'] }
 ];
 
-/** Hospital seal + system name (BDH Ordo). `light` = for use on the dark olive login panel. */
+/** Hospital seal + system name (Subay; internal code name ordo). `light` = for use on the dark olive login panel. */
 export function Brand({ light, size = 'md' }: { light?: boolean; size?: 'md' | 'lg' }) {
   const big = size === 'lg';
   return (
     <div className="flex items-center gap-3 min-w-0">
       <img src={seal} alt="Bataraza District Hospital seal" className={`${big ? 'w-16 h-16' : 'w-10 h-10'} shrink-0 rounded-full ${light ? 'ring-2 ring-pebble/40' : ''}`} />
-      <div className={`font-bold tracking-tight ${big ? 'text-2xl' : 'text-lg'} ${light ? 'text-white' : 'text-brand dark:text-pebble'}`}>BDH Ordo</div>
+      <div className={`font-bold tracking-tight ${big ? 'text-2xl' : 'text-lg'} ${light ? 'text-white' : 'text-brand dark:text-pebble'}`}>Subay</div>
     </div>
   );
 }

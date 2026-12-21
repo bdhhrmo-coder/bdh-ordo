@@ -9,7 +9,7 @@ import { api } from '../lib/api';
 import { useSession } from '../lib/session';
 import type { Me } from '../lib/types';
 
-const NAME = 'Document, Records & Project Management System';
+const NAME = 'BDH Document and Quality Monitoring System';
 const FEATURES = [
   { icon: Files, t: 'Document & Records Management', d: 'Register, track, retrieve and keep official hospital records.' },
   { icon: CalendarClock, t: 'ARTA Deadline Tracking', d: 'Monitor acknowledgment periods, prescribed timelines and compliance deadlines.' },
@@ -51,7 +51,7 @@ function Wordmark({ compact }: { compact?: boolean }) {
     <div className="flex items-center gap-4">
       <img src={seal} alt="Bataraza District Hospital seal" className={`${compact ? 'w-14 h-14' : 'w-20 h-20 xl:w-24 xl:h-24'} shrink-0 rounded-full bg-white/95 p-0.5 shadow-lg shadow-black/20`} />
       <div className={`border-l border-white/25 ${compact ? 'pl-3' : 'pl-4'} min-w-0`}>
-        <div className={`font-extrabold tracking-tight text-white leading-none ${compact ? 'text-2xl' : 'text-4xl xl:text-[44px]'}`}>BDH ORDO</div>
+        <div className={`font-extrabold tracking-tight text-white leading-none ${compact ? 'text-2xl' : 'text-4xl xl:text-[44px]'}`}>SUBAY</div>
         <div className={`mt-1.5 text-[#BFD3F2] font-medium ${compact ? 'text-xs' : 'text-base xl:text-lg'} leading-snug`}>{NAME}</div>
       </div>
     </div>
@@ -64,7 +64,7 @@ function Footer({ onDark }: { onDark: boolean }) {
       <div className={`flex items-center gap-2 text-xs font-bold tracking-wide ${onDark ? 'text-white/90' : 'text-[#142B49]'}`}>
         <span className="w-1 h-4 rounded-full bg-[#22A06B]" aria-hidden="true" />BATARAZA DISTRICT HOSPITAL</div>
       <p className="mt-1">© {YEAR} Bataraza District Hospital. All Rights Reserved.</p>
-      <p>BDH ORDO – {NAME}</p>
+      <p>SUBAY – {NAME}</p>
     </div>
   );
 }
@@ -147,7 +147,7 @@ export default function LoginPage() {
           <form onSubmit={submit} noValidate className="anim-rise w-full max-w-[430px] -mt-10 lg:mt-0 rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-12px_rgba(15,23,42,0.18)]">
             <div className="lg:hidden mb-4"><StatusPill h={health} /></div>
             <span className="block w-10 h-1 rounded-full bg-[#22A06B] mb-4" aria-hidden="true" />
-            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#0F172A]">Welcome to BDH ORDO</h1>
+            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#0F172A]">Welcome to Subay</h1>
             <p className="mt-1 text-sm text-[#64748B]">Sign in using your hospital-issued account.</p>
 
             <div className="mt-6">

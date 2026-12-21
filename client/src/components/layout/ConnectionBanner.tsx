@@ -32,7 +32,7 @@ export default function ConnectionBanner() {
       <div className="max-w-[1500px] mx-auto px-4 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <WifiOff className="w-5 h-5 shrink-0" />
         <div className="flex-1 min-w-[260px]">
-          <b>BDH Ordo cannot reach the server.</b> Nothing new is being saved. Keep any open form as it is.
+          <b>Subay cannot reach the server.</b> Nothing new is being saved. Keep any open form as it is.
           Record new documents on the paper register and encode them when the system is back. Checking again every 15 seconds.
         </div>
         <a href="/paper-register.html" target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-md bg-white/15 hover:bg-white/25 px-3 py-1.5 font-medium"><Printer className="w-4 h-4" />Paper register</a>

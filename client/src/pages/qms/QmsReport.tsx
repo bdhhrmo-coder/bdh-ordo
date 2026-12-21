@@ -65,7 +65,7 @@ function ReportBody({ d, period, stamp }: { d: Summary; period: string; stamp: R
             <td>{x.section_name ?? x.responsible_name}</td><td>{x.stage}</td><td className="whitespace-nowrap">{x.next_due ? fmtDate(x.next_due) : '—'}</td></tr>)
             : <tr><td colSpan={5}>None.</td></tr>}</tbody></table>
       </section>
-      <p className="text-[11px]">Indicator definitions version {d.definitionsVersion} (BDH Ordo, docs/QMS.md).</p>
+      <p className="text-[11px]">Indicator definitions version {d.definitionsVersion} (Subay, docs/QMS.md).</p>
 
       <section className="grid grid-cols-2 gap-10 pt-8 text-[13px] break-inside-avoid">
         {[['Prepared by:', 'QMS Coordinator'], ['Noted by:', 'Chief of Hospital']].map(([l, r]) => (

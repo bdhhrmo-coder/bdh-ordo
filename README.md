@@ -1,4 +1,8 @@
-# BDH Ordo — Document Register & Project Monitoring
+# Subay: BDH Document and Quality Monitoring System
+
+*Subay* (Bisaya: to follow, to track). Formerly named **BDH Ordo**; "ordo" stays as the internal code name
+(repository, package names, database `ordo`, roles `ordo_app`/`ordo_owner`, Windows service `BDH-Ordo`,
+folder `C:\BDH\Ordo`). Only the names people see were changed.
 
 Replaces the HRMU document-tracking workbook from **4 January 2027** and adds monitoring of
 CQI / Management Committee–approved projects. Register, tracker and monitoring only — **no routing**.

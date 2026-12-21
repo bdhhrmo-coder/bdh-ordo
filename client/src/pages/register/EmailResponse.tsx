@@ -1,5 +1,5 @@
 // Recommended email response, from the hospital's Email Response Matrix (BDH-ADM-ARTA-01, imported
-// into data/emailMatrix.json by scripts/import_email_matrix.py). BDH Ordo does not send email:
+// into data/emailMatrix.json by scripts/import_email_matrix.py). Subay does not send email:
 // staff check the text, fill what is still in [BRACKETS], copy it and send it from the official account.
 import { Check, ChevronDown, Copy, Mail } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -12,7 +12,7 @@ import { FAINT, INK, INPUT, MUTED } from '../../lib/ui';
 type Template = { code: string; type: string; stage: string; title: string; whenToUse?: string; subject: string; body: string };
 type Variant = { code: string; type: string; title: string; status?: string; useWhen?: string; text: string };
 const TEMPLATES = matrix.templates as Template[];
-/** Part II-B of the Matrix (Rev. 1 onwards): what to record in BDH Ordo for each email status phrase. */
+/** Part II-B of the Matrix (Rev. 1 onwards): what to record in Subay for each email status phrase. */
 const RECORDING = ((matrix as { recording?: Record<string, string> }).recording ?? {});
 const VARIANTS = matrix.variants as Variant[];
 const TYPES = ['Communication', 'Request', 'Complaint', 'General'];
@@ -41,7 +41,7 @@ const DEFAULT_PHRASE: Record<string, Record<string, string>> = {
   General: { Acknowledgement: 'Received – For Evaluation', Update: 'Under Processing', Status: 'Under Processing', 'Follow-Up': 'Awaiting Additional Information', 'Final Closure': 'Closed' }
 };
 
-/** What to record in BDH Ordo after sending: the chosen situation paragraph's status wins, then a referral, then the template default. */
+/** What to record in Subay after sending: the chosen situation paragraph's status wins, then a referral, then the template default. */
 export function afterSending(d: Doc, type: string, stage: string, variantStatus?: string) {
   const phrase = variantStatus
     ?? (stage === 'Final Closure' && d.referred ? 'Referred to Proper Office' : DEFAULT_PHRASE[type]?.[stage]);
@@ -77,7 +77,7 @@ export default function EmailResponse({ doc }: { doc: Doc }) {
   const office = ref?.sections.find(s => s.code === doc.office_code)?.name ?? null;
   const sla = doc.transaction_type && doc.classification ? setting(`SLA_${doc.transaction_type}_${doc.classification}`) : undefined;
 
-  /** Replace the placeholders BDH Ordo already knows; leave the rest for staff. */
+  /** Replace the placeholders Subay already knows; leave the rest for staff. */
   const fill = useMemo(() => {
     const received = longDate(doc.transaction_type === 'Request' ? (doc.clock_start ?? doc.date_received) : doc.date_received);
     const pairs: [RegExp, string | null | undefined][] = [
@@ -174,14 +174,14 @@ export default function EmailResponse({ doc }: { doc: Doc }) {
           )}
           {after && (
             <div role="note" className="rounded-md bg-pebble/30 dark:bg-moss/10 border border-pebble dark:border-moss/40 px-3 py-2 text-xs space-y-1">
-              <p className={INK}><b>After sending, record it in BDH Ordo.</b> Status in this email: <b>{after.phrase}</b>{v ? ' (from the situation paragraph)' : ''}.</p>
+              <p className={INK}><b>After sending, record it in Subay.</b> Status in this email: <b>{after.phrase}</b>{v ? ' (from the situation paragraph)' : ''}.</p>
               <ul className={`list-disc pl-4 ${MUTED} space-y-0.5`}>
                 {after.ack && <li>Click <b className={INK}>Acknowledged today</b>.</li>}
                 {after.lines.map(l => <li key={l.phrase}>{after.lines.length > 1 && <>{l.phrase}: </>}{l.todo}</li>)}
               </ul>
             </div>
           )}
-          <p className={`text-[11px] ${FAINT}`}>From {matrix.source} (Part II-B for recording the status). BDH Ordo does not send email: send it from the office's official account, then record what you did.</p>
+          <p className={`text-[11px] ${FAINT}`}>From {matrix.source} (Part II-B for recording the status). Subay does not send email: send it from the office's official account, then record what you did.</p>
         </div>
       )}
     </section>

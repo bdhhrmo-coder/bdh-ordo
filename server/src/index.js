@@ -1,4 +1,4 @@
-// BDH Ordo — Document Register & Project Monitoring server.
+// Subay: BDH Document and Quality Monitoring System (internal code name: BDH Ordo) — server.
 // Serves the JSON API under /api and the built web client for everything else.
 import cookieParser from 'cookie-parser';
 import express from 'express';
@@ -68,6 +68,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 8090);
   const start = process.env.MIGRATE_ON_START === 'false' ? Promise.resolve() : migrate({ quiet: true });
   start
-    .then(() => createApp().listen(port, () => console.log(`BDH Ordo running on http://localhost:${port}`)))
+    .then(() => createApp().listen(port, () => console.log(`Subay (BDH Ordo) running on http://localhost:${port}`)))
     .catch(e => { console.error('Startup failed:', e.message); process.exit(1); });
 }

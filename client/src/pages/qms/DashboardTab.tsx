@@ -119,7 +119,7 @@ export default function DashboardTab({ go, openLine, openAction }: { go: Go; ope
                 <TD className={`text-right tabular-nums font-semibold ${pctTone(r.pct)}`}>{r.pct == null ? '—' : `${r.pct}%`}</TD>
               </tr>))}
           </Table>)}
-        {by === 'person' && <p className={`px-4 py-2 text-xs ${MUTED}`}>“No account assigned” = the requirement has no Ordo account named as responsible. The Document Controller assigns one under Requirements.</p>}
+        {by === 'person' && <p className={`px-4 py-2 text-xs ${MUTED}`}>“No account assigned” = the requirement has no Subay account named as responsible. The Document Controller assigns one under Requirements.</p>}
         {by === 'section' && <p className={`px-4 py-2 text-xs ${MUTED}`}>“No section (hospital-wide role)” = activities of a QMS role (e.g. Document Controller) whose account has no section. See “Responsible role” for who they are.</p>}
       </Card>
 

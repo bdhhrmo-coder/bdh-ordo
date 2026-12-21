@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "BDH Ordo — Document Register & Project Monitoring (API + web server)",
+  "description": "Subay: BDH Document and Quality Monitoring System (internal code name BDH Ordo; API + web server)",
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node src/index.js",
