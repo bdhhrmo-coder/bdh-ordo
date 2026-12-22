@@ -103,3 +103,40 @@ export interface IncidentList {
   lists: { person: string[]; category: string[]; harm: string[]; external: string[]; disclosed: string[]; status: string[] };
 }
 export const INC_STATUS_TONE: Record<string, Tone> = { Open: 'amber', 'Under review': 'blue', 'Actions ongoing': 'blue', Closed: 'green' };
+
+/* ---------------- Phase 4: Calibration (AO-14F01) and Providers (AO-13F01) ---------------- */
+export type CalStatus = 'Calibrated' | 'Due in 30 days' | 'Overdue' | 'Do not use' | 'No record' | 'Retired';
+export interface CalRecord {
+  id: string; equipment_id: string; done_on: string; result: string; provider: string; certificate_no: string; remarks: string; action: string;
+  patients_may_be_affected: boolean; sir_action_id: string | null; sir_ref: string | null; recorded_by_name: string | null; created_at: string;
+}
+export interface Equipment {
+  id: string; equipment_no: string; equipment: string; brand_model: string; serial_no: string; location: string; section_code: string | null; section_name: string | null;
+  clinical_use: 'Y' | 'N' | null; check_type: string | null; interval_months: number | null; remarks: string; retired_on: string | null; retired_reason: string;
+  calc: { last: CalRecord | null; lastOn: string | null; lastResult: string | null; nextDue: string | null; status: CalStatus; daysToDue: number | null; flags: string[] };
+  records?: CalRecord[]; canEdit?: boolean; canRecord?: boolean; history?: History[];
+}
+export interface CalSummary { items: number; calibrated: number; dueSoon: number; overdue: number; doNotUse: number; noRecord: number; dueOverdueDoNotUse: number; pctCalibrated: number | null; flagged: number; sirNeeded: number; }
+export interface EquipmentList { today: string; rows: Equipment[]; summary: CalSummary; lists: { check: string[]; result: string[]; status: string[] }; canManage: boolean; canLinkSir: boolean; }
+export const CAL_TONE: Record<CalStatus, Tone> = { Calibrated: 'green', 'Due in 30 days': 'amber', Overdue: 'rose', 'Do not use': 'rose', 'No record': 'gray', Retired: 'gray' };
+
+export interface ProviderEval {
+  id: string; provider_id: string; period: string; evaluated_on: string; quality: number; timeliness: number; documents: number; responsiveness: number; safety: number;
+  problems: string; sir_action_id: string | null; sir_ref: string | null; evaluated_by_name: string | null; total: number | null; rating: string | null;
+}
+export interface Provider {
+  id: string; name: string; product_service: string; section_code: string | null; section_name: string | null; end_user_unit: string; critical: boolean;
+  contract_no: string; contract_end: string | null; reg_docs_valid: 'Y' | 'N' | null; remarks: string; registered_on: string; active: boolean;
+  calc: { last: ProviderEval | null; rating: string | null; total: number | null; lastOn: string | null; evalDue: string | null; nextText: string | null; notYetEvaluated: boolean; flags: string[] };
+  evaluations?: ProviderEval[]; canEdit?: boolean; canEvaluate?: boolean; history?: History[];
+}
+export interface ProviderSummary { providers: number; critical: number; acceptable: number; improve: number; notAcceptable: number; notYetEvaluated: number; evaluationDue: number; docsNotValid: number; contractSoon: number; sirNeeded: number; }
+export interface ProviderList { today: string; rows: Provider[]; summary: ProviderSummary; criteria: [string, string, string[]][]; canManage: boolean; canLinkSir: boolean; }
+export const PROV_RATING_TONE: Record<string, Tone> = { Acceptable: 'green', 'Improvement required': 'amber', 'Not acceptable': 'rose' };
+/** Same rule as the server and the F01 Excel (AO-13 Attachment 1), for the live preview on the evaluation form. */
+export function previewRating(s: (number | null)[]): { total: number | null; rating: string | null } {
+  if (s.some(x => x == null)) return { total: null, rating: null };
+  const v = s as number[]; const t = v.reduce((a, b) => a + b, 0);
+  if (Math.min(...v) === 1) return { total: t, rating: t >= 9 ? 'Improvement required' : 'Not acceptable' };
+  return { total: t, rating: t >= 13 ? 'Acceptable' : t >= 9 ? 'Improvement required' : 'Not acceptable' };
+}

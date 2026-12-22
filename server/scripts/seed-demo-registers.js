@@ -143,3 +143,66 @@ export async function seedPhase3(session, day) {
   const a = await qms('GET', `/qms/actions/${sir.id}`);
   await pso('POST', `/qms/registers/incidents/${iid[4]}/link-sir`, { ref_no: a.ref_no });
 }
+
+// Demo data for Phase 4 (all made up): calibration master list with history, and the provider register with evaluations.
+// demo.eng is the Engineering focal person; demo.comp (already) the Compliance Focal Person.
+export async function seedPhase4(session, day) {
+  const adm = await session('demo.admin');
+  await adm('PUT', '/settings/settings/QMS_CALIBRATION_FOCAL', { value: 'demo.eng' });
+  const eng = await session('demo.eng'), lab = await session('demo.lab'), nur = await session('demo.nur'), comp = await session('demo.comp');
+  const qms = await session('demo.qms');
+  const m = n => { const d = new Date(day(0)); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); };
+
+  // ---- Calibration (AO-14F01) ----
+  const E = (equipment_no, equipment, location, section_code, interval_months, extra = {}) =>
+    ({ equipment_no, equipment, location, section_code, interval_months, clinical_use: 'Y', check_type: 'Calibration', ...extra });
+  const items = [
+    E('ER-BP-01', 'Sphygmomanometer, aneroid (demo)', 'Emergency Room', 'NUR', 12, { brand_model: 'Demo BP-200', serial_no: 'D-1001' }),
+    E('ER-THM-01', 'Digital thermometer (demo)', 'Emergency Room', 'NUR', 12, { check_type: 'Verification' }),
+    E('WARD-SC-01', 'Adult weighing scale (demo)', 'Medical Ward', 'NUR', 12, { check_type: 'Verification' }),
+    E('LAB-CHEM-01', 'Chemistry analyzer (demo)', 'Laboratory', 'LAB', 6, { brand_model: 'Demo CA-5', serial_no: 'D-2001' }),
+    E('LAB-PIP-01', 'Micropipette 100-1000 uL (demo)', 'Laboratory', 'LAB', 12),
+    E('LAB-REF-01', 'Reagent refrigerator thermometer (demo)', 'Laboratory', 'LAB', 12, { check_type: 'Verification' }),
+    E('PHA-REF-01', 'Vaccine refrigerator data logger (demo)', 'Pharmacy', 'ENG', 12),
+    E('OR-DEF-01', 'Defibrillator (demo)', 'Operating Room', 'ENG', 12, { brand_model: 'Demo DF-3' }),
+  ];
+  const id = {};
+  for (const it of items) id[it.equipment_no] = (await eng('POST', '/qms/registers/equipment', it)).id;
+  const rec = (who, no, b) => who('POST', `/qms/registers/equipment/${id[no]}/calibrations`, b);
+  await rec(nur, 'ER-BP-01', { done_on: day(-345), result: 'Within limits', provider: 'Demo calibration lab', certificate_no: 'DCL-0412' });   // due within 30 days
+  await rec(nur, 'ER-THM-01', { done_on: m(-3), result: 'Within limits', provider: 'Reference thermometer check' });
+  await rec(nur, 'WARD-SC-01', { done_on: m(-14), result: 'Within limits', provider: 'Standard weights check' });                  // overdue
+  await rec(lab, 'LAB-CHEM-01', { done_on: m(-8), result: 'Within limits', provider: 'Demo service agent', certificate_no: 'DSA-77' });
+  await rec(lab, 'LAB-CHEM-01', { done_on: m(-2), result: 'Adjusted, within limits', provider: 'Demo service agent', certificate_no: 'DSA-91' });
+  await rec(lab, 'LAB-PIP-01', { done_on: day(-6), result: 'Out of calibration', provider: 'Demo calibration lab', certificate_no: 'DCL-0533',
+    action: 'Tagged Do Not Use and removed. Volumes of the last 2 weeks checked against the backup pipette; 3 results repeated (demo).', patients_may_be_affected: true });
+  await rec(eng, 'PHA-REF-01', { done_on: m(-5), result: 'Within limits', provider: 'Demo calibration lab', certificate_no: 'DCL-0300' });
+  await rec(eng, 'OR-DEF-01', { done_on: day(-2), result: 'Out of calibration', provider: 'Demo biomedical service' });   // action not yet written
+  // LAB-REF-01 has no record yet
+
+  // ---- Providers (AO-13F01) ----
+  const P = (name, product_service, section_code, end_user_unit, critical, extra = {}) =>
+    ({ name, product_service, section_code, end_user_unit, critical, reg_docs_valid: 'Y', ...extra });
+  const provs = [
+    P('Demo Medical Supply Co.', 'Medical supplies (syringes, IV sets)', 'NUR', 'Nursing Service', true, { contract_no: 'PO 2026-118', contract_end: day(20) }),
+    P('Demo Pharma Distributor', 'Medicines (essential list)', 'NUR', 'Pharmacy', true, { contract_no: 'PO 2026-102' }),
+    P('Demo Reference Laboratory', 'Send-out laboratory tests', 'LAB', 'Laboratory', true, { contract_no: 'MOA 2026-04', contract_end: m(8) }),
+    P('Demo Calibration Laboratory', 'Calibration of measuring equipment (ISO/IEC 17025)', 'ENG', 'Engineering', true, { contract_no: 'PO 2026-077' }),
+    P('Demo Waste Hauler', 'Health care waste transport and treatment', 'ENG', 'Engineering', true, { reg_docs_valid: 'N', remarks: 'DENR permit renewal pending (demo)' }),
+    P('Demo Office Supplies', 'Office supplies', null, 'Administrative Office', false, { registered_on: m(-13) }),
+  ];
+  const pid = [];
+  for (const p of provs) pid.push((await comp('POST', '/qms/registers/providers', p)).id);
+  const ev = (who, i, period, evaluated_on, s, problems = '') => who('POST', `/qms/registers/providers/${pid[i]}/evaluations`,
+    { period, evaluated_on, quality: s[0], timeliness: s[1], documents: s[2], responsiveness: s[3], safety: s[4], problems });
+  await ev(nur, 0, 'Delivery of PO 2026-118 (part 1)', m(-2), [3, 3, 3, 3, 3]);
+  await ev(nur, 0, 'Delivery of PO 2026-118 (part 2)', day(-10), [1, 2, 3, 2, 3], '2 boxes of IV sets rejected: damaged packaging (demo)');
+  await ev(nur, 1, '3rd Quarter 2026', day(-80), [3, 2, 3, 3, 3]);
+  await ev(lab, 2, '3rd Quarter 2026', day(-75), [3, 3, 2, 3, 3]);
+  await ev(eng, 3, 'Annual 2026', day(-30), [3, 3, 3, 3, 3]);
+  await ev(eng, 4, '3rd Quarter 2026', day(-60), [2, 1, 1, 2, 2], 'Manifests late; permit copy expired (demo)');
+  const sir = await qms('POST', '/qms/actions', { kind: 'SIR', source: 'Provider performance', source_ref: 'AO-13F01 Demo Waste Hauler', classification: 'Minor',
+    title: 'Provider rated Not acceptable: Demo Waste Hauler', section_code: 'ENG', detected_on: day(-60) });
+  const p4 = await comp('GET', `/qms/registers/providers/${pid[4]}`);
+  await qms('POST', `/qms/registers/evaluations/${p4.evaluations[0].id}/link-sir`, { action_id: sir.id });
+}

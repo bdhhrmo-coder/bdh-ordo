@@ -4,7 +4,7 @@
 import { hashPassword } from '../src/auth.js';
 import { pool } from '../src/db.js';
 import { migrate } from '../src/migrate.js';
-import { seedPhase3, seedRegisters } from './seed-demo-registers.js';
+import { seedPhase3, seedPhase4, seedRegisters } from './seed-demo-registers.js';
 
 await migrate({ quiet: true });
 const has = await pool.query('SELECT (SELECT count(*) FROM documents) + (SELECT count(*) FROM projects) AS n');
@@ -101,6 +101,8 @@ for (const r of reqs.slice(0, 2)) await adm('POST', `/qms/requirements/${r.id}/c
 await seedRegisters(session, day);
 // Phase 3 demo: KPIs and incidents
 await seedPhase3(session, day);
+// Phase 4 demo: calibration list and provider register
+await seedPhase4(session, day);
 
 console.log(`Demo data loaded. Users (password ${pw}): ${users.map(u => u[0]).join(', ')}`);
 await pool.end();

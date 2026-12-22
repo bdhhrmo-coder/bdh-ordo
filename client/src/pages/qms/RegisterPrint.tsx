@@ -5,6 +5,8 @@
 //   /qms/registers/licenses/print             Master List of Licenses and Permits (AO-04F02 Rev 1), current licenses
 //   /qms/registers/kpis/print?year=YYYY       Quality Objectives and KPI Monitoring (AO-12F01 Rev 0)
 //   /qms/registers/incidents/print?year=YYYY  Incident Log monthly summary (AO-10F02), counts only (PSO, PSC, COH)
+//   /qms/registers/equipment/print            Calibration Master List and Schedule (AO-14F01 Rev 0), items in service
+//   /qms/registers/providers/print            Provider Register and Performance Evaluation (AO-13F01 Rev 0), active providers
 import { ArrowLeft, Lock, Printer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -12,7 +14,7 @@ import seal from '../../assets/bdh-seal.png';
 import { useApi } from '../../lib/api';
 import { fmtDate, fmtTs } from '../../lib/format';
 import { BTN_P, BTN_S, MUTED } from '../../lib/ui';
-import { fmtNum, type IncidentList, type KpiList, type MonthRow, type LicenseList, type ObligationList, type Roa, type RoaList } from './registerBits';
+import { fmtNum, type EquipmentList, type IncidentList, type ProviderList, type KpiList, type MonthRow, type LicenseList, type ObligationList, type Roa, type RoaList } from './registerBits';
 
 const T = 'w-full text-[10px] leading-tight border-collapse [&_th]:border [&_td]:border [&_th]:border-slate-500 [&_td]:border-slate-500 [&_th]:px-1 [&_td]:px-1 [&_th]:py-0.5 [&_td]:py-0.5 [&_th]:text-left [&_th]:align-bottom [&_td]:align-top [&_th]:bg-slate-100';
 
@@ -183,3 +185,51 @@ export function IncidentPrint() {
   );
 }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export function EquipmentPrint() {
+  const { data } = useApi<EquipmentList>('/qms/registers/equipment');
+  if (!data) return <p className={`p-8 ${MUTED}`}>Loading…</p>;
+  const rows = data.rows.filter(e => e.calc.status !== 'Retired');
+  const s = data.summary;
+  return (
+    <Sheet code="BDH-ADM-AO-14F01 · Revision 0" title="Calibration Master List and Schedule" back="/qms?tab=calibration"
+      sub={<>As of {fmtDate(data.today)} · Calibrated {s.calibrated} · Due/ overdue/ do not use {s.dueOverdueDoNotUse} · % on time {s.pctCalibrated ?? '—'}%</>}
+      signatures={[['Prepared by:', 'Engineering focal person'], ['Reviewed by:', 'QMS Coordinator'], ['Noted by:', 'Chief of Hospital']]}>
+      <table className={T}>
+        <thead><tr><th>Equipment no.</th><th>Equipment</th><th>Brand/ model</th><th>Serial no.</th><th>Unit/ location</th><th>Clinical use?</th><th>Type of check</th><th>Interval (months)</th>
+          <th>Last calibrated/ verified</th><th>Next due</th><th>Status</th><th>Result</th><th>Calibrated by (provider)</th><th>Certificate no.</th><th>Action if out of calibration (incl. effect on earlier results, SIR/ IR no.)</th><th>Remarks</th></tr></thead>
+        <tbody>{rows.length ? rows.map(e => { const l = e.calc.last; return (
+          <tr key={e.id} className="break-inside-avoid"><td>{e.equipment_no}</td><td>{e.equipment}</td><td>{e.brand_model}</td><td>{e.serial_no}</td><td>{e.location}</td><td>{e.clinical_use}</td>
+            <td>{e.check_type}</td><td>{e.interval_months}</td><td>{fmtDate(e.calc.lastOn)}</td><td>{fmtDate(e.calc.nextDue)}</td><td>{e.calc.status}</td><td>{l?.result}</td><td>{l?.provider}</td>
+            <td>{l?.certificate_no}</td><td>{l?.action}{l?.sir_ref ? ` SIR ${l.sir_ref}.` : ''}</td><td>{e.remarks}</td></tr>); })
+          : <tr><td colSpan={16}>No equipment listed.</td></tr>}</tbody>
+      </table>
+      <p className="text-[9px]">Next due = last calibrated + interval. Status: Do not use (last result out of calibration), Overdue, Due in 30 days, Calibrated, No record. % on time = calibrated ÷ items listed (AO-14F01).</p>
+    </Sheet>
+  );
+}
+
+export function ProvidersPrint() {
+  const { data } = useApi<ProviderList>('/qms/registers/providers');
+  if (!data) return <p className={`p-8 ${MUTED}`}>Loading…</p>;
+  const rows = data.rows.filter(p => p.active);
+  const s = data.summary;
+  return (
+    <Sheet code="BDH-ADM-AO-13F01 · Revision 0" title="Provider Register and Performance Evaluation" back="/qms?tab=providers"
+      sub={<>As of {fmtDate(data.today)} · Acceptable {s.acceptable} · Improve {s.improve} · Not acceptable {s.notAcceptable} · not yet evaluated {s.notYetEvaluated}</>}
+      signatures={[['Prepared by:', 'Compliance Focal Person'], ['Reviewed by:', 'QMS Coordinator'], ['Noted by:', 'Chief of Hospital']]}>
+      <table className={T}>
+        <thead><tr><th>No.</th><th>Provider name</th><th>Product or service provided</th><th>End-user unit</th><th>Critical? (Y/N)</th><th>Contract/ PO no.</th><th>Contract end</th>
+          <th>Regulatory documents valid? (Y/N)</th><th>Evaluation period</th><th>Quality/ conformity (1–3)</th><th>Timeliness (1–3)</th><th>Documents (1–3)</th><th>Responsiveness (1–3)</th>
+          <th>Safety and regulatory (1–3)</th><th>Total (5–15)</th><th>Rating</th><th>Next evaluation due</th><th>Problems noted/ SIR no./ action</th><th>Evaluated by/ date</th></tr></thead>
+        <tbody>{rows.length ? rows.map((p, i) => { const v = p.calc.last; return (
+          <tr key={p.id} className="break-inside-avoid"><td>{i + 1}</td><td>{p.name}</td><td>{p.product_service}</td><td>{p.end_user_unit || p.section_name}</td><td>{p.critical ? 'Y' : 'N'}</td>
+            <td>{p.contract_no}</td><td>{fmtDate(p.contract_end)}</td><td>{p.reg_docs_valid}</td><td>{v?.period}</td><td>{v?.quality}</td><td>{v?.timeliness}</td><td>{v?.documents}</td>
+            <td>{v?.responsiveness}</td><td>{v?.safety}</td><td>{v?.total}</td><td>{v?.rating}</td><td>{p.calc.nextText}</td>
+            <td>{[v?.problems, v?.sir_ref && `SIR ${v.sir_ref}`].filter(Boolean).join(' · ')}</td><td>{v ? `${v.evaluated_by_name ?? ''} ${fmtDate(v.evaluated_on)}` : ''}</td></tr>); })
+          : <tr><td colSpan={19}>No providers registered.</td></tr>}</tbody>
+      </table>
+      <p className="text-[9px]">Latest evaluation of each provider. Rating (AO-13 Attachment 1): 13–15 Acceptable, 9–12 Improvement required, 5–8 Not acceptable; any criterion scored 1 cannot be Acceptable.</p>
+    </Sheet>
+  );
+}
