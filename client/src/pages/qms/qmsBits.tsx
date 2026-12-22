@@ -84,6 +84,10 @@ export interface RegistersSummary {
   // definitions 1.4 (absent in older reports)
   calibration?: { items: number; calibrated: number; dueSoon: number; overdue: number; doNotUse: number; noRecord: number; pctCalibrated: number | null; flagged: number; sirNeeded: number };
   providers?: { providers: number; critical: number; acceptable: number; improve: number; notAcceptable: number; notYetEvaluated: number; evaluationDue: number; docsNotValid: number; sirNeeded: number };
+  findings?: { findings: number; major: number; minor: number; observations: number; ofi: number; positive: number; open: number; completed: number; escalated: number; overdue: number; sirNeeded: number;
+    areaScores: { area: string; findings: number; score: number; frequency: string }[] };
+  competence?: { personnel: number; licenseExpired: number; licenseExpiring: number; gapsOpen: number; gapsClosed: number; supervision: number; refresherOverdue: number; awarenessNotRecorded: number; actionsLate: number;
+    bySection: { section: string; personnel: number; licenseExpired: number; licenseExpiring: number; gapsOpen: number; refresherOverdue: number }[] };
 }
 export interface Summary {
   today: string; year: number; quarter: number | null; from: string; to: string; scheduleExists: boolean;
@@ -98,6 +102,7 @@ export interface Summary {
     roaFlagged?: number; obligationsNC?: number; licensesAttention?: number; // definitions 1.2 (absent in 1.1 reports)
     kpiBelow?: number; kpiReview?: number; incidentsOpen?: number; incidentReviewsOverdue?: number; // definitions 1.3
     calAttention?: number; providersBelow?: number; // definitions 1.4
+    findingsOpen?: number; findingsOverdue?: number; competenceAttention?: number; // definitions 1.5
     overdueList: { id: string; code: string; manual: string; title: string; period_label: string; due_date: string; accountable: string | null; status: string; keys: Keys }[];
     overdueActions: { id: string; ref_no: string; kind: Kind; sir_no: string | null; title: string; section_name: string | null; responsible_name: string | null; stage: string; next_due: string | null; flags: string[] }[] };
   registers?: RegistersSummary; // definitions 1.2

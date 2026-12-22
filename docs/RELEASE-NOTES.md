@@ -1,5 +1,22 @@
 # BDH Ordo release notes
 
+## v1.10.0 (not released; branch qms-5, on top of v1.9.0)
+- QMS Monitoring gets the last two registers (rules: `docs/QMS.md`):
+  **Audit findings** (AO-08F06: auditors record and verify, section heads enter the action and target date; Overdue,
+  escalate and SIR needed flags; F06 Summary by clause and area and the area score/ audit frequency of AO-08
+  Attachments 1-2; Print F06) and **Competence** (AO-15F01: HRMU keeps the matrix and pastes the monthly Kaagapay staff
+  list with a preview; section heads assess their own staff; everyone else sees counts by section; same license,
+  refresher and gap formulas as the Excel; position requirements with Review due).
+- After migrating: Administration > Deadlines & lists: set `QMS_AUDITORS` (usernames of the Lead, Internal Audit and
+  the internal auditors, separated by `|`); check `QMS_AUDIT_AREAS` against the org chart.
+- QMS dashboard and quarterly report section 11 show audit finding and competence counts (definitions version 1.5).
+- Migration `010_qms_audit_competence.sql` (additive; rows cannot be deleted). **New tables**: hardened installs must run, as `ordo_owner`:
+  `GRANT SELECT, INSERT, UPDATE ON qms_audit_findings, qms_competence_requirements, qms_personnel TO ordo_app;`
+  `GRANT SELECT, INSERT ON qms_personnel_history TO ordo_app; GRANT USAGE, SELECT ON SEQUENCE qms_personnel_history_id_seq TO ordo_app;`
+  (the migration does it if `ordo_app` exists).
+- No new packages. No email or SMS. No file upload (the staff list is pasted). No import (the F06 and F01 Excel files
+  had only example rows).
+
 ## v1.9.0 (not released; branch qms-4, on top of v1.8.0)
 - QMS Monitoring gets two more registers (rules: `docs/QMS.md`):
   **Calibration** (AO-14F01: master list with the full history of results; same next-due and status formulas as the

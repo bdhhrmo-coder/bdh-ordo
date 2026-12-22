@@ -77,6 +77,21 @@ A project with no update for 14 days shows **Not updated** on the AO/COH dashboa
 - For an RCA-level incident, ask the QMS Coordinator to open an SIR titled "Follow-up of IR-...", then **Link SIR** with its ACT number.
 - Each month: **Monthly summary**, **Print summary** (counts only) for the PSC.
 
+## Lead, Internal Audit and internal auditors
+- After each closing meeting: **Audit findings > Record finding** for every finding (no names of persons). The action and target date agreed at the closing meeting can be entered at once.
+- For each MaNC or MiNC: **Open SIR** from the finding (source "Internal audit").
+- Watch **Overdue, escalate**. When it has been raised to the next level, mark **Escalated**. When the action is checked, mark **Completed (verified)**. Another auditor verifies findings of your own section.
+- Before the management review: **Summary and area scores**, and **Print F06** for signature. Use the area scores for next year's audit program.
+
+## Section heads: audit findings and competence
+- **Audit findings**: open your section's finding, **Enter action**, and give the target date. Keep it current until the auditor verifies it.
+- **Competence**: open each of your staff, **Assess**: meets education, training, experience and critical competencies (Y/N). For a gap, write the action and target date. Within 3 months after the action, record the effectiveness (Competent or Not yet) and the date checked. A person with a critical gap works only under supervision.
+- **Position requirements**: add or update what each position in your section needs; review them every year.
+
+## HRMU: competence matrix
+- Every month: export the staff list from Kaagapay to Excel, copy Employee No., Name, Position, Section and License expiry (with the header row), then **Competence > Paste staff list > Preview**. Check the lists, then **Apply**.
+- Record orientation and awareness refresher dates (**Edit** on the person). Watch **License expired** and **License expiring**: remind the employee at least 3 months before expiry and report an expired license to the Department Head and the AO at once.
+
 ## If the system is down
 
 A red banner appears at the top if BDH Ordo cannot reach the server. Do not close any open form: it is kept and you can save it once the banner goes away. Meanwhile, write new documents on the printed **paper register** (Register → Paper register; keep copies at the desk). Encode it as soon as the system is back and write “late-encoded, received <date>” in Remarks. For ARTA items, HRMU then opens **Edit** and sets **Clock start** to the actual date received, so the deadline is counted correctly. Tell HRMU, who will report the outage to ICTU.

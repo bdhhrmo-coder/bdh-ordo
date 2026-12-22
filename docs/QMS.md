@@ -1,4 +1,4 @@
-# QMS Monitoring (v1.9.0, Phase 4)
+# QMS Monitoring (v1.10.0, Phase 5)
 
 One place to see whether the monitoring activities required by the QMS manuals (AO-00 to AO-14) are done on time,
 and to follow every SIR, management review action and change review until it is closed.
@@ -18,6 +18,8 @@ where the record is filed. No attachments in this version. Never type patient or
 | Patient Safety Officer (any role, named in setting `QMS_INCIDENT_PSO`) | Only person who logs and updates incident reports (AO-10F02) and links their SIRs |
 | PSC members and COH (named in setting `QMS_INCIDENT_READERS`) | Read the Incident Log; everyone else sees counts only |
 | Engineering focal person (any role, named in setting `QMS_CALIBRATION_FOCAL`) | With the Document Controller, keeps the calibration master list; records results for any item |
+| Lead, Internal Audit and internal auditors (any role, named in setting `QMS_AUDITORS`) | With the Document Controller, record audit findings and verify them (never for their own section); open and link SIRs for nonconformities |
+| HRMU encoder (`hrmo`) for competence | Keeps the Competence Matrix and pastes the monthly staff list; the only role that sees all names |
 
 Registers (Phase 2): the Document Controller (admin) and the HRMU encoder keep the ROA Register; risk owners
 (section heads) update only the status and completion dates of their own actions. Compliance obligations and licenses
@@ -75,7 +77,7 @@ In an action, **Escalations > Record escalation**: level (defaults to the next l
 Entries cannot be edited or deleted (database guard); every entry and response is audited. An action can have many
 escalations. The list shows "Last escalation" and the dashboard counts escalations still awaiting a response.
 
-## Dashboard (indicator definitions version 1.4)
+## Dashboard (indicator definitions version 1.5)
 
 | Area | Time frame | Indicators |
 |---|---|---|
@@ -89,6 +91,9 @@ escalations. The list shows "Last escalation" and the dashboard counts escalatio
 - Breakdowns: per-section lines count under the section, role "Section head", person = the section head account(s).
   Hospital-wide lines count under the responsible role and the assigned account. **"No section (hospital-wide role)"**
   means the activity belongs to a QMS role, not a section. **"No account assigned"** means nobody holds the account yet.
+- Version 1.5 only adds two numbers to "Current management attention": audit findings open (hint: overdue and SIR
+  needed) and competence attention = expired licenses + open competence gaps (counts only), and section 11 of the
+  quarterly report. All 1.4 definitions are unchanged.
 - Version 1.4 only adds two numbers to "Current management attention": equipment needing calibration (due in 30
   days, overdue or do not use; hint: % currently calibrated) and providers whose latest rating is below Acceptable
   (hint: evaluations due), and section 10 of the quarterly report. All 1.3 definitions are unchanged.
@@ -105,7 +110,9 @@ QMS Monitoring shows a red count: for section heads, their own overdue, due-soon
 Coordinator and Administrator, submitted lines waiting for verification that they did not record. Phase 2 adds
 register items the person must act on: risk owners, their overdue RTAP or opportunity actions; ROA editors, entries to
 report to the COH or with an overdue RTAP; Document Controller and Compliance Focal Person, licenses needing renewal
-action and obligations needing a catch-up plan or an SIR.
+action and obligations needing a catch-up plan or an SIR. Phase 5 adds: auditors, findings overdue or needing an SIR;
+section heads, their findings overdue or with no action and their staff's gap actions that are late; HRMU, licenses
+expired or expiring.
 
 ## Quarterly report: draft and finalized versions
 
@@ -224,6 +231,47 @@ QMS Monitoring > **Licenses and permits**. Status is calculated, never typed:
   rating is below Acceptable and no SIR is linked to it (Step 9; source "Provider performance").
 - Print F01 (latest evaluation of each active provider) for the BAC, the COH and the management review; CSV.
 
+## Monitoring of Audit Findings (AO-08F06 Rev 1)
+
+- Who (decision A1): the Lead, Internal Audit and the internal auditors named in `QMS_AUDITORS`, and the Document
+  Controller, record findings (AF-YYYY-NNN by year of the audit date) and correct them. The head of the responsible
+  section enters the action taken and the target date. Only an auditor marks a finding **Completed** (verified) or
+  **Escalated**, never for their own section; Completed needs an action (except OFI). A completed finding can be put
+  back to on-going. Positive findings (PO) need no action. Findings are never deleted; every change is in the audit trail.
+- Areas (decision A3): the 20 areas of the F06 Summary, kept in `QMS_AUDIT_AREAS` (edit to match the org chart).
+  Clauses: the 27 of the F06 Summary (8.3 not applicable). The responsible function is an Ordo section.
+- Flags: **Overdue, escalate** = on-going and the target date has passed (AO-08 Policy); the auditor sets Escalated
+  when it has been raised (decision A2). **SIR needed** = MaNC or MiNC, not completed, no SIR linked (AO-08 Step 13);
+  the SIR opens with source "Internal audit" and Major/Minor classification. **No action entered**.
+- **Summary** = count per clause and area, excluding PO, with totals: the same as the F06 Summary (checked against the
+  Excel). **Area score** (Attachment 1: PO 0, OFI 1, OB 3, MiNC 5, MaNC 7) per area for the year, with the suggested
+  frequency of Attachment 2 (0-4 at least once, 5-29 once, 30-49 twice, 50+ three times a year). The Chair, CQIC
+  decides the program and the risk/change adjustment.
+- Print F06 (findings of the year and the Summary) for Prepared by / Noted by; CSV. Section heads see their own findings.
+- The other AO-08 forms (program, matrix, itinerary, checklist, report, list of auditors, auditor evaluation) stay in
+  Word/Excel.
+
+## Competence Matrix (AO-15F01 Rev 0, to be recoded AO-05F01) — personal data
+
+- Who (decision C1): HRMU (`hrmo`) keeps the matrix: personal details, license expiry, orientation and awareness dates.
+  The head of a section sees and assesses only their own staff (meets education/ training/ experience/ critical
+  competencies, gap, action, target date, effectiveness and date checked). Everyone else, including the Document
+  Controller, QMS Coordinator and AO/COH, sees **counts by section only** (RA 10173). Only HRMU exports the CSV.
+- Monthly staff list (decision C2): **Paste staff list** takes the Kaagapay export copied from Excel (header row with
+  Employee No., Name, Position, Section (Ordo section code), and License expiry if available). **Preview** shows new,
+  changed, back on the list and no longer on the list; **Apply** does it. People not on the list become inactive, never
+  deleted; assessments are kept. Errors (unknown section, duplicate number, bad date) block the apply. If the list has no
+  license column, license dates are left as they are.
+- One current row per person (decision C3). The audit trail records which fields changed, never names or values; the
+  values of each change are kept in a history table seen by the same people.
+- Calculated as in the F01 Excel (checked against it): license **Expired** (before today), **Expiring** (within 90 days,
+  matching the 3-month reminder), **Valid**, **N/A** (no expiry); refresher due = latest of orientation and last refresher
+  + 365 days; competence gap = any N or an expired license: **Closed** when the effectiveness is Competent, else **Yes**.
+- Flags added: **Refresher overdue**, **Work under supervision** (critical competencies N with an open gap),
+  **Gap, no action yet**, **Past target date**, **Effectiveness check overdue** (3 months after the target date, AO-15).
+- Position requirements (F01 Requirements tab): HRMU and the head of the section; **Review due** when not reviewed in
+  12 months. The person's screen shows the requirements of their position.
+
 ## One-time import of the Excel registers
 
 1. On a PC with Python and openpyxl: `python3 scripts/registers_from_excel.py <F03 Rev 1.xlsx> <F01 Rev 1.xlsx> registers.json`
@@ -233,6 +281,9 @@ QMS Monitoring > **Licenses and permits**. Status is calculated, never typed:
    evaluation. The import refuses to run if a register already has rows.
 
 ## Database
+
+`010_qms_audit_competence.sql` (additive only): tables `qms_audit_findings`, `qms_competence_requirements`,
+`qms_personnel`, `qms_personnel_history` (append-only), settings `QMS_AUDITORS` and `QMS_AUDIT_AREAS`; no deletes.
 
 Migrations `004_qms.sql` (roles, `users.section_code`, sections CQI/ENG/ICT/PSU, tables `qms_requirements`,
 `qms_schedule`, `qms_actions`, two settings) and `005_qms_requirements.sql` (the 37 requirements).

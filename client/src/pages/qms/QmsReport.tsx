@@ -86,6 +86,15 @@ function ReportBody({ d, period, stamp }: { d: Summary; period: string; stamp: R
         </tbody></table>
         <p className="text-[11px] mt-1">Calibration status report required each quarter by AO-14 Step 7; provider performance for the management review (AO-13 Step 10).</p>
       </section>}
+      {d.registers?.findings && d.registers.competence && <section className="break-inside-avoid">{n(11, `Internal audit findings and competence (as of ${fmtDate(d.registers.asOf)})`)}
+        <table className={T}><tbody>
+          <tr><th>Audit findings (AO-08F06)</th><td>{d.registers.findings.findings} recorded · major NC {d.registers.findings.major} · minor NC {d.registers.findings.minor} · observations {d.registers.findings.observations} · OFI {d.registers.findings.ofi} · positive {d.registers.findings.positive} · open {d.registers.findings.open} · overdue {d.registers.findings.overdue} · escalated {d.registers.findings.escalated} · completed {d.registers.findings.completed} · SIR needed {d.registers.findings.sirNeeded}</td></tr>
+          {d.registers.findings.areaScores.length > 0 && <tr><th>Area score this year (AO-08 Att. 1–2)</th><td>{[...d.registers.findings.areaScores].sort((a, b) => b.score - a.score).map(a => `${a.area} ${a.score} (${a.frequency.toLowerCase()})`).join(' · ')}</td></tr>}
+          <tr><th>Competence (AO-15F01)</th><td>{d.registers.competence.personnel} personnel · license expired {d.registers.competence.licenseExpired} · expiring in 90 days {d.registers.competence.licenseExpiring} · open gaps {d.registers.competence.gapsOpen} (under supervision {d.registers.competence.supervision}) · gaps closed {d.registers.competence.gapsClosed} · refresher overdue {d.registers.competence.refresherOverdue} · awareness date not recorded {d.registers.competence.awarenessNotRecorded}</td></tr>
+          {d.registers.competence.bySection.length > 0 && <tr><th>By section</th><td>{d.registers.competence.bySection.map(s => `${s.section}: ${s.personnel} (expired ${s.licenseExpired}, gaps ${s.gapsOpen})`).join(' · ')}</td></tr>}
+        </tbody></table>
+        <p className="text-[11px] mt-1">Audit conclusions and trends by clause and area (AO-08 Step 15); competence gaps, actions and license status (AO-15 Step 8). Counts only: names stay with HRMU and the section heads (RA 10173).</p>
+      </section>}
       <p className="text-[11px]">Indicator definitions version {d.definitionsVersion} (BDH Ordo, docs/QMS.md).</p>
 
       <section className="grid grid-cols-2 gap-10 pt-8 text-[13px] break-inside-avoid">
