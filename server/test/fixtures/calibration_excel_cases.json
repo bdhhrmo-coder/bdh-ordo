@@ -1,0 +1,168 @@
+{
+ "asOf": "2026-12-22",
+ "cases": [
+  {
+   "input": {},
+   "excel": {
+    "nextDue": null,
+    "status": null
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale"
+   },
+   "excel": {
+    "nextDue": null,
+    "status": "No record"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "H": 12
+   },
+   "excel": {
+    "nextDue": null,
+    "status": "No record"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "I": "2026-11-22"
+   },
+   "excel": {
+    "nextDue": null,
+    "status": "No record"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "H": 12,
+    "I": "2026-11-22"
+   },
+   "excel": {
+    "nextDue": "2027-11-22",
+    "status": "Calibrated"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "H": 12,
+    "I": "2025-12-01"
+   },
+   "excel": {
+    "nextDue": "2026-12-01",
+    "status": "Overdue"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "H": 12,
+    "I": "2025-11-17"
+   },
+   "excel": {
+    "nextDue": "2026-11-17",
+    "status": "Overdue"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "H": 6,
+    "I": "2026-07-05"
+   },
+   "excel": {
+    "nextDue": "2027-01-05",
+    "status": "Due in 30 days"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "H": 6,
+    "I": "2026-07-25"
+   },
+   "excel": {
+    "nextDue": "2027-01-25",
+    "status": "Calibrated"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "H": 12,
+    "I": "2026-11-22",
+    "L": "Out of calibration"
+   },
+   "excel": {
+    "nextDue": "2027-11-22",
+    "status": "Do not use"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "H": 12,
+    "I": "2026-11-22",
+    "L": "Adjusted, within limits"
+   },
+   "excel": {
+    "nextDue": "2027-11-22",
+    "status": "Calibrated"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "L": "Out of calibration"
+   },
+   "excel": {
+    "nextDue": null,
+    "status": "Do not use"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "H": 1,
+    "I": "2026-01-31"
+   },
+   "excel": {
+    "nextDue": "2026-02-28",
+    "status": "Overdue"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "H": 3,
+    "I": "2026-10-21"
+   },
+   "excel": {
+    "nextDue": "2027-01-21",
+    "status": "Due in 30 days"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample scale",
+    "H": 12,
+    "I": "2026-01-21"
+   },
+   "excel": {
+    "nextDue": "2027-01-21",
+    "status": "Due in 30 days"
+   }
+  }
+ ],
+ "header": {
+  "calibrated": 3,
+  "dueOverdueDoNotUse": 8,
+  "pct": 0.214285714285714
+ }
+}

@@ -1,0 +1,206 @@
+{
+ "cases": [
+  {
+   "input": {
+    "B": null
+   },
+   "excel": {
+    "total": null,
+    "rating": null,
+    "next": null
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider"
+   },
+   "excel": {
+    "total": null,
+    "rating": null,
+    "next": "Annually"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider",
+    "E": "Y"
+   },
+   "excel": {
+    "total": null,
+    "rating": null,
+    "next": "After each delivery/ period"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider",
+    "E": "N",
+    "J": 3,
+    "K": 3,
+    "L": 3,
+    "M": 3,
+    "N": 3
+   },
+   "excel": {
+    "total": 15,
+    "rating": "Acceptable",
+    "next": "Annually"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider",
+    "J": 3,
+    "K": 3,
+    "L": 3,
+    "M": 2,
+    "N": 2
+   },
+   "excel": {
+    "total": 13,
+    "rating": "Acceptable",
+    "next": "Annually"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider",
+    "J": 3,
+    "K": 2,
+    "L": 2,
+    "M": 2,
+    "N": 3
+   },
+   "excel": {
+    "total": 12,
+    "rating": "Improvement required",
+    "next": "Annually"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider",
+    "J": 2,
+    "K": 2,
+    "L": 2,
+    "M": 2,
+    "N": 2
+   },
+   "excel": {
+    "total": 10,
+    "rating": "Improvement required",
+    "next": "Annually"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider",
+    "J": 2,
+    "K": 2,
+    "L": 1,
+    "M": 2,
+    "N": 1
+   },
+   "excel": {
+    "total": 8,
+    "rating": "Not acceptable",
+    "next": "Annually"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider",
+    "J": 1,
+    "K": 3,
+    "L": 3,
+    "M": 3,
+    "N": 3
+   },
+   "excel": {
+    "total": 13,
+    "rating": "Improvement required",
+    "next": "Annually"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider",
+    "J": 1,
+    "K": 2,
+    "L": 2,
+    "M": 2,
+    "N": 1
+   },
+   "excel": {
+    "total": 8,
+    "rating": "Not acceptable",
+    "next": "Annually"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider",
+    "J": 1,
+    "K": 1,
+    "L": 1,
+    "M": 1,
+    "N": 1
+   },
+   "excel": {
+    "total": 5,
+    "rating": "Not acceptable",
+    "next": "Annually"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider",
+    "J": 3,
+    "K": 3,
+    "L": 3,
+    "M": 3
+   },
+   "excel": {
+    "total": null,
+    "rating": null,
+    "next": "Annually"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider",
+    "E": "Y",
+    "J": 1,
+    "K": 1,
+    "L": 2,
+    "M": 2,
+    "N": 2
+   },
+   "excel": {
+    "total": 8,
+    "rating": "Not acceptable",
+    "next": "After each delivery/ period"
+   }
+  },
+  {
+   "input": {
+    "B": "Sample provider",
+    "J": 2,
+    "K": 3,
+    "L": 3,
+    "M": 3,
+    "N": 2
+   },
+   "excel": {
+    "total": 13,
+    "rating": "Acceptable",
+    "next": "Annually"
+   }
+  }
+ ],
+ "header": {
+  "acceptable": 3,
+  "improve": 3,
+  "notAcceptable": 4
+ }
+}
