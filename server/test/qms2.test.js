@@ -272,7 +272,7 @@ describe('Attention counts and audit', () => {
   });
   test('B2 QMS dashboard shows the register counts (definitions 1.2); existing fields kept', async () => {
     const d = (await api('dc', 'GET', '/qms/dashboard')).body;
-    assert.equal(d.definitionsVersion, '1.3');
+    assert.equal(d.definitionsVersion, '1.4');
     for (const k of ['overdue', 'dueSoon', 'awaitingVerification', 'actionsOpen', 'roaFlagged', 'obligationsNC', 'licensesAttention']) assert.equal(typeof d.current[k], 'number', k);
     assert.ok(d.registers.roa.entries >= 3, 'dropped entries not counted');
     assert.ok(d.registers.compliance.active >= 1);

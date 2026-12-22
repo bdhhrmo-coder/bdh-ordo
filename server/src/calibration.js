@@ -76,7 +76,7 @@ const T = (label, max = 2000) => ({ type: 'text', label, max });
 export const EQUIPMENT_SPEC = {
   equipment_no: { ...T('Equipment no.', 40), required: true }, equipment: { ...T('Equipment', 200), required: true },
   brand_model: T('Brand/ model', 200), serial_no: T('Serial no.', 100), location: T('Unit/ location', 100),
-  section_code: T('Section', 10), clinical_use: { type: 'bool', label: 'Clinical use' },
+  section_code: T('Section', 10), clinical_use: { type: 'enum', label: 'Clinical use', values: ['Y', 'N'] },
   check_type: { type: 'enum', label: 'Type of check', values: CAL_LISTS.check },
   interval_months: { type: 'int', label: 'Interval (months)', min: 1, max: 120 }, remarks: T('Remarks'),
 };

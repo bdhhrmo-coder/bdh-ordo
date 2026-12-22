@@ -54,7 +54,7 @@ export function providerCalc(p, evals, today) {
   const flags = [];
   if (!inactive) {
     if (evalDue && evalDue < today) flags.push('Evaluation due');
-    if (p.reg_docs_valid === false) flags.push('Regulatory documents not valid');
+    if (p.reg_docs_valid === 'N') flags.push('Regulatory documents not valid');
     if (has(p.contract_end) && p.contract_end >= today && p.contract_end <= addCalendarDays(today, CONTRACT_SOON_DAYS)) flags.push('Contract ends in 30 days');
     if (last && BELOW.has(last.rating) && !last.sir_action_id) flags.push('SIR needed');
   }
@@ -80,7 +80,7 @@ export const PROVIDER_SPEC = {
   name: { ...T('Provider name', 200), required: true }, product_service: { ...T('Product or service provided', 300), required: true },
   section_code: T('End-user unit (section)', 10), end_user_unit: T('End-user unit', 100), critical: { type: 'bool', label: 'Critical' },
   contract_no: T('Contract/ PO no.', 100), contract_end: { type: 'date', label: 'Contract end' },
-  reg_docs_valid: { type: 'bool', label: 'Regulatory documents valid' }, remarks: T('Remarks'),
+  reg_docs_valid: { type: 'enum', label: 'Regulatory documents valid', values: ['Y', 'N'] }, remarks: T('Remarks'),
 };
 const S = label => ({ type: 'int', label, min: 1, max: 3, required: true });
 export const EVALUATION_SPEC = {

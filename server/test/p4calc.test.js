@@ -67,7 +67,7 @@ describe('Providers: same results as the F01 Excel (AO-13 Attachment 1)', () => 
 
 describe('Providers: flags (decision P2)', () => {
   const today = '2026-12-22';
-  const p = { name: 'X', active: true, critical: false, registered_on: '2026-01-05', reg_docs_valid: true, contract_end: null };
+  const p = { name: 'X', active: true, critical: false, registered_on: '2026-01-05', reg_docs_valid: 'Y', contract_end: null };
   test('evaluation due 12 months after the last evaluation, or after registration if never evaluated', () => {
     assert.deepEqual(providerCalc(p, [], today).flags, []);
     assert.deepEqual(providerCalc({ ...p, registered_on: '2025-12-01' }, [], today).flags, ['Evaluation due']);
@@ -75,13 +75,13 @@ describe('Providers: flags (decision P2)', () => {
     assert.deepEqual(providerCalc(p, [{ evaluated_on: '2025-12-21', rating: 'Acceptable' }], today).flags, ['Evaluation due']);
   });
   test('documents not valid, contract ending, SIR needed', () => {
-    const c = providerCalc({ ...p, reg_docs_valid: false, contract_end: '2027-01-15' }, [{ evaluated_on: '2026-12-01', rating: 'Improvement required' }], today);
+    const c = providerCalc({ ...p, reg_docs_valid: 'N', contract_end: '2027-01-15' }, [{ evaluated_on: '2026-12-01', rating: 'Improvement required' }], today);
     assert.deepEqual(c.flags, ['Regulatory documents not valid', 'Contract ends in 30 days', 'SIR needed']);
     assert.deepEqual(providerCalc(p, [{ evaluated_on: '2026-12-01', rating: 'Not acceptable', sir_action_id: 'x' }], today).flags, []);
     assert.deepEqual(providerCalc({ ...p, contract_end: '2026-12-01' }, [], today).flags, [], 'an ended contract is not flagged');
   });
   test('inactive providers are not flagged or counted', () => {
-    const c = providerCalc({ ...p, active: false, reg_docs_valid: false }, [], today);
+    const c = providerCalc({ ...p, active: false, reg_docs_valid: 'N' }, [], today);
     assert.deepEqual(c.flags, []);
     assert.equal(providerSummary([{ active: false, calc: c }]).providers, 0);
   });

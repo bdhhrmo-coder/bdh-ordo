@@ -53,8 +53,9 @@ before(async () => {
     ['labhead', 'owner', 'LAB'], ['radhead', 'owner', 'RAD'], ['pso', 'owner', 'CQI'], ['psc1', 'owner', 'NUR']]) await makeUser(u, role, sec);
   assert.equal((await api('enc', 'POST', '/qms/registers/roa', { issue: 'Sample issue', unit: 'Laboratory' })).status, 201);
   before008 = await tableState();
-  await migrate({ quiet: true });
+  await migrate({ quiet: true, until: '008_qms_kpi_incidents.sql' });
   after008 = await tableState();
+  await migrate({ quiet: true });
   await pool.query("UPDATE settings SET value = 'pso' WHERE key = 'QMS_INCIDENT_PSO'");
   await pool.query("UPDATE settings SET value = 'psc1|coh' WHERE key = 'QMS_INCIDENT_READERS'");
   invalidateConfig();

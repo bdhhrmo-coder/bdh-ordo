@@ -20,6 +20,7 @@ import {
 import { config, todayISO } from '../workdays.js';
 import { registersAttention } from './qmsRegisters.js';
 import { p3Attention } from './qmsP3.js';
+import { p4Attention } from './qmsP4.js';
 
 const r = Router();
 const QMS_ROLES = ['admin', 'hrmo', 'qms', 'viewer', 'owner'];
@@ -684,12 +685,15 @@ export async function qmsSummary(user, year, quarter) {
     'SELECT count(*)::int AS n FROM qms_action_escalations WHERE response IS NULL AND action_id = ANY($1::uuid[])', [openIds])).rows[0].n : 0;
   const reg = await registersAttention(user);
   const p3 = await p3Attention(user);
+  const p4 = await p4Attention(user);
   const attentionNow = {
     escalationsAwaitingResponse: escAwaiting,
     // Phase 2 registers (definitions 1.2): ROA entries with a flag, obligations rated NC this quarter, licenses due/overdue/expired
     roaFlagged: reg.roaFlagged, obligationsNC: reg.obligationsNC, licensesAttention: reg.licensesAttention,
     // Phase 3 (definitions 1.3): KPIs below target (current year) and incident counts only (decision I2: no details)
     kpiBelow: p3.kpiBelow, kpiReview: p3.kpiReview, incidentsOpen: p3.incidentsOpen, incidentReviewsOverdue: p3.incidentReviewsOverdue,
+    // Phase 4 (definitions 1.4): equipment due/overdue/do not use; providers rated below Acceptable (latest evaluation)
+    calAttention: p4.calAttention, providersBelow: p4.providersBelow,
     overdue: attention.filter(l => l.status === 'Overdue').length,
     dueSoon: attention.filter(l => l.status === 'Due soon').length,
     awaitingVerification: attention.filter(l => l.status === 'Submitted').length,
@@ -709,7 +713,7 @@ export async function qmsSummary(user, year, quarter) {
         role: rateGroups(lines, 'role', from, to, today), person: rateGroups(lines, 'person', from, to, today) } },
     current: attentionNow,
     trend: monthlyTrend(trendLines, today),
-    registers: { ...reg.summary, kpi: p3.summary.kpi, incidents: p3.summary.incidents },
+    registers: { ...reg.summary, kpi: p3.summary.kpi, incidents: p3.summary.incidents, calibration: p4.summary.calibration, providers: p4.summary.providers },
     actionAnalytics: actionAnalytics(actions, today, from, to),
     scheduleExists: lines.length > 0,
     schedule: {
@@ -762,7 +766,8 @@ r.get('/badge', ah(async (req, res) => {
   // Document Controller and Compliance Focal Person: licenses needing attention, catch-up plan or SIR needed).
   const reg = await registersAttention(u);
   const p3 = await p3Attention(u);
-  const regMine = reg.mine + p3.mine;
+  const p4 = await p4Attention(u);
+  const regMine = reg.mine + p3.mine + p4.mine;
   if (regMine) { n += regMine; parts.push(`${regMine} register items need action`); }
   res.json({ count: n, label: parts.join('; ') });
 }));
