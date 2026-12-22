@@ -31,6 +31,10 @@ GRANT SELECT, INSERT ON qms_obligation_evaluations, qms_register_snapshots TO or
 GRANT SELECT, INSERT, UPDATE ON qms_kpi_years, qms_kpis, qms_incidents TO ordo_app;
 -- QMS Phase 4 (migration 009): calibration list and provider register, never deleted (trigger)
 GRANT SELECT, INSERT, UPDATE ON qms_equipment, qms_calibrations, qms_providers, qms_provider_evaluations TO ordo_app;
+-- QMS Phase 5 (migration 010): audit findings and competence matrix, never deleted (trigger); history is append-only
+GRANT SELECT, INSERT, UPDATE ON qms_audit_findings, qms_competence_requirements, qms_personnel TO ordo_app;
+GRANT SELECT, INSERT ON qms_personnel_history TO ordo_app;
+GRANT USAGE, SELECT ON SEQUENCE qms_personnel_history_id_seq TO ordo_app;
 -- Configuration tables that may lose rows
 GRANT SELECT, INSERT, UPDATE, DELETE ON sessions, holidays TO ordo_app;
 -- Audit: append and read only

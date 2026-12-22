@@ -21,6 +21,7 @@ import { config, todayISO } from '../workdays.js';
 import { registersAttention } from './qmsRegisters.js';
 import { p3Attention } from './qmsP3.js';
 import { p4Attention } from './qmsP4.js';
+import { p5Attention } from './qmsP5.js';
 
 const r = Router();
 const QMS_ROLES = ['admin', 'hrmo', 'qms', 'viewer', 'owner'];
@@ -686,6 +687,7 @@ export async function qmsSummary(user, year, quarter) {
   const reg = await registersAttention(user);
   const p3 = await p3Attention(user);
   const p4 = await p4Attention(user);
+  const p5 = await p5Attention(user);
   const attentionNow = {
     escalationsAwaitingResponse: escAwaiting,
     // Phase 2 registers (definitions 1.2): ROA entries with a flag, obligations rated NC this quarter, licenses due/overdue/expired
@@ -694,6 +696,8 @@ export async function qmsSummary(user, year, quarter) {
     kpiBelow: p3.kpiBelow, kpiReview: p3.kpiReview, incidentsOpen: p3.incidentsOpen, incidentReviewsOverdue: p3.incidentReviewsOverdue,
     // Phase 4 (definitions 1.4): equipment due/overdue/do not use; providers rated below Acceptable (latest evaluation)
     calAttention: p4.calAttention, providersBelow: p4.providersBelow,
+    // Phase 5 (definitions 1.5): audit findings open/ overdue; competence: expired licenses + open gaps (counts only)
+    findingsOpen: p5.findingsOpen, findingsOverdue: p5.findingsOverdue, competenceAttention: p5.competenceAttention,
     overdue: attention.filter(l => l.status === 'Overdue').length,
     dueSoon: attention.filter(l => l.status === 'Due soon').length,
     awaitingVerification: attention.filter(l => l.status === 'Submitted').length,
@@ -713,7 +717,8 @@ export async function qmsSummary(user, year, quarter) {
         role: rateGroups(lines, 'role', from, to, today), person: rateGroups(lines, 'person', from, to, today) } },
     current: attentionNow,
     trend: monthlyTrend(trendLines, today),
-    registers: { ...reg.summary, kpi: p3.summary.kpi, incidents: p3.summary.incidents, calibration: p4.summary.calibration, providers: p4.summary.providers },
+    registers: { ...reg.summary, kpi: p3.summary.kpi, incidents: p3.summary.incidents, calibration: p4.summary.calibration, providers: p4.summary.providers,
+      findings: p5.summary.findings, competence: p5.summary.competence },
     actionAnalytics: actionAnalytics(actions, today, from, to),
     scheduleExists: lines.length > 0,
     schedule: {
@@ -767,7 +772,8 @@ r.get('/badge', ah(async (req, res) => {
   const reg = await registersAttention(u);
   const p3 = await p3Attention(u);
   const p4 = await p4Attention(u);
-  const regMine = reg.mine + p3.mine + p4.mine;
+  const p5 = await p5Attention(u);
+  const regMine = reg.mine + p3.mine + p4.mine + p5.mine;
   if (regMine) { n += regMine; parts.push(`${regMine} register items need action`); }
   res.json({ count: n, label: parts.join('; ') });
 }));

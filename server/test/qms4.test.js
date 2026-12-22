@@ -52,8 +52,9 @@ before(async () => {
     ['eng', 'owner', 'ENG'], ['labhead', 'owner', 'LAB'], ['radhead', 'owner', 'RAD'], ['comp', 'owner', 'CQI'], ['phahead', 'owner', 'PHA']]) await makeUser(u, role, sec);
   assert.equal((await api('enc', 'POST', '/qms/registers/roa', { issue: 'Sample issue', unit: 'Laboratory' })).status, 201);
   before009 = await tableState();
-  await migrate({ quiet: true });
+  await migrate({ quiet: true, until: '009_qms_calibration_providers.sql' });
   after009 = await tableState();
+  await migrate({ quiet: true });
   await pool.query("UPDATE settings SET value = 'eng' WHERE key = 'QMS_CALIBRATION_FOCAL'");
   await pool.query("UPDATE settings SET value = 'comp' WHERE key = 'QMS_COMPLIANCE_FOCAL'");
   invalidateConfig();
@@ -187,7 +188,7 @@ describe('Provider Register', () => {
 describe('Counts, badge, audit', () => {
   test('B1 dashboard and report summary (definitions 1.4)', async () => {
     const dsh = (await api('coord', 'GET', `/qms/dashboard?year=${today.slice(0, 4)}`)).body;
-    assert.equal(dsh.definitionsVersion, '1.4');
+    assert.equal(dsh.definitionsVersion, '1.5');
     assert.equal(typeof dsh.current.calAttention, 'number'); assert.equal(dsh.current.providersBelow, 0);
     assert.equal(dsh.registers.calibration.items, 2); assert.equal(dsh.registers.providers.providers, 1);
   });

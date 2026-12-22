@@ -37,6 +37,7 @@ describe('Audit findings: flags, area score and frequency (AO-08 Policy, Attachm
   test('nonconformities need an SIR; positive findings need nothing', () => {
     assert.deepEqual(findingCalc({ type: 'MiNC', status: 'OG', action_taken: 'x' }, today).flags, ['SIR needed']);
     assert.deepEqual(findingCalc({ type: 'MaNC', status: 'OG', action_taken: 'x', sir_action_id: 'u' }, today).flags, []);
+    assert.deepEqual(findingCalc({ type: 'MiNC', status: 'C', action_taken: 'x' }, today).flags, [], 'completed: no longer flagged');
     assert.deepEqual(findingCalc({ type: 'OFI', status: 'OG' }, today).flags, ['No action entered']);
     const po = findingCalc({ type: 'PO', status: 'OG' }, today);
     assert.deepEqual(po.flags, []); assert.equal(po.open, false); assert.equal(po.weight, 0);

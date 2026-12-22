@@ -30,7 +30,7 @@ export function findingCalc(f, today) {
   const flags = [];
   if (f.type !== 'PO') {
     if (f.status === 'OG' && has(f.target_date) && f.target_date < today) flags.push('Overdue, escalate');
-    if (NC.has(f.type) && !f.sir_action_id) flags.push('SIR needed');
+    if (NC.has(f.type) && !f.sir_action_id && f.status !== 'C') flags.push('SIR needed');
     if (f.status === 'OG' && !has(f.action_taken)) flags.push('No action entered');
   }
   const daysOverdue = flags.includes('Overdue, escalate') ? Math.round((Date.parse(today) - Date.parse(f.target_date)) / 864e5) : null;
