@@ -4,7 +4,7 @@
 import { hashPassword } from '../src/auth.js';
 import { pool } from '../src/db.js';
 import { migrate } from '../src/migrate.js';
-import { seedPhase3, seedPhase4, seedRegisters } from './seed-demo-registers.js';
+import { seedPhase3, seedPhase4, seedPhase5, seedRegisters } from './seed-demo-registers.js';
 
 await migrate({ quiet: true });
 const has = await pool.query('SELECT (SELECT count(*) FROM documents) + (SELECT count(*) FROM projects) AS n');
@@ -19,7 +19,8 @@ const users = [
   ['demo.qms', 'Quinn Coordinator', 'QMS Coordinator', 'qms'], ['demo.lab', 'Lina Labhead', 'Chief Med Tech', 'owner', 'LAB'],
   ['demo.nur', 'Nora Nurse', 'Chief Nurse', 'owner', 'NUR'], ['demo.eng', 'Ely Engineer', 'Engineering focal person', 'owner', 'ENG'],
   ['demo.comp', 'Cora Compliance', 'Compliance Focal Person', 'owner', 'CQI'],
-  ['demo.pso', 'Paz Safety', 'Patient Safety Officer', 'owner', 'CQI']
+  ['demo.pso', 'Paz Safety', 'Patient Safety Officer', 'owner', 'CQI'],
+  ['demo.audit', 'Ivy Auditor', 'Lead, Internal Audit', 'owner', 'CQI']
 ];
 for (const [u, n, p, r, sec] of users) {
   await pool.query('INSERT INTO users (username, full_name, position, role, section_code, password_hash, must_change_password) VALUES ($1,$2,$3,$4,$5,$6,false) ON CONFLICT DO NOTHING',
@@ -103,6 +104,8 @@ await seedRegisters(session, day);
 await seedPhase3(session, day);
 // Phase 4 demo: calibration list and provider register
 await seedPhase4(session, day);
+// Phase 5 demo: audit findings and competence matrix
+await seedPhase5(session, day);
 
 console.log(`Demo data loaded. Users (password ${pw}): ${users.map(u => u[0]).join(', ')}`);
 await pool.end();

@@ -17,11 +17,13 @@ import LicensesTab from './LicensesTab';
 import KpiTab from './KpiTab';
 import CalibrationTab from './CalibrationTab';
 import ProvidersTab from './ProvidersTab';
+import FindingsTab from './FindingsTab';
+import CompetenceTab from './CompetenceTab';
 import IncidentTab, { incidentAccess } from './IncidentTab';
 import RoaTab from './RoaTab';
 import { actionAge, ageBucket, dueRuleText, isManager, isRecorder, KINDS, LineBadge, manualFull, manualName, StageBadge, type Action, type Line, type LineStatus, type Requirement } from './qmsBits';
 
-type Tab = 'my' | 'dashboard' | 'schedule' | 'actions' | 'roa' | 'compliance' | 'licenses' | 'kpis' | 'incidents' | 'calibration' | 'providers' | 'requirements';
+type Tab = 'my' | 'dashboard' | 'schedule' | 'actions' | 'roa' | 'compliance' | 'licenses' | 'kpis' | 'incidents' | 'calibration' | 'providers' | 'findings' | 'competence' | 'requirements';
 
 /* ---------------- Monitoring schedule ---------------- */
 const STATUS_FILTERS: ('All' | 'Open' | LineStatus)[] = ['Open', 'Overdue', 'Due soon', 'Submitted', 'Returned', 'Verified', 'All'];
@@ -262,7 +264,7 @@ export default function QmsPage() {
       <PageHeader title="QMS Monitoring" sub={me?.role === 'owner' ? `Monitoring activities, SIRs and actions of ${me.section_code ?? 'your section'}` : 'Monitoring schedule from the QMS manuals, SIRs and actions, and on-time performance'} />
       <div className="mb-4"><Tabs<Tab> value={tab} onChange={t => go(t)} tabs={[
         { id: 'my', label: 'My items' }, { id: 'dashboard', label: 'Dashboard' }, { id: 'schedule', label: 'Monitoring schedule' },
-        { id: 'actions', label: 'SIRs and actions' }, { id: 'roa', label: 'Risks and opportunities' }, { id: 'compliance', label: 'Compliance' }, { id: 'licenses', label: 'Licenses and permits' }, { id: 'kpis', label: 'KPIs' }, ...(canIncidents ? [{ id: 'incidents' as Tab, label: 'Incident Log' }] : []), { id: 'calibration', label: 'Calibration' }, { id: 'providers', label: 'Providers' }, { id: 'requirements', label: 'Requirements' }]} /></div>
+        { id: 'actions', label: 'SIRs and actions' }, { id: 'roa', label: 'Risks and opportunities' }, { id: 'compliance', label: 'Compliance' }, { id: 'licenses', label: 'Licenses and permits' }, { id: 'kpis', label: 'KPIs' }, ...(canIncidents ? [{ id: 'incidents' as Tab, label: 'Incident Log' }] : []), { id: 'calibration', label: 'Calibration' }, { id: 'providers', label: 'Providers' }, { id: 'findings', label: 'Audit findings' }, { id: 'competence', label: 'Competence' }, { id: 'requirements', label: 'Requirements' }]} /></div>
       {tab === 'my' && <MyItems openLine={setLineId} openAction={setActionId} />}
       {tab === 'dashboard' && <DashboardTab go={go} openLine={setLineId} openAction={setActionId} />}
       {tab === 'schedule' && <Schedule openLine={setLineId} />}
@@ -274,6 +276,8 @@ export default function QmsPage() {
       {tab === 'incidents' && canIncidents && <IncidentTab />}
       {tab === 'calibration' && <CalibrationTab />}
       {tab === 'providers' && <ProvidersTab />}
+      {tab === 'findings' && <FindingsTab />}
+      {tab === 'competence' && <CompetenceTab />}
       {tab === 'requirements' && <Requirements />}
       {lineId && <LineDrawer id={lineId} onClose={() => setLineId(null)} />}
       {actionId && <ActionDrawer key={actionId} id={actionId} onClose={() => setActionId(null)} onOpen={setActionId} />}

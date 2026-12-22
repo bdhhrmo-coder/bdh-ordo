@@ -7,6 +7,7 @@
 //   /qms/registers/incidents/print?year=YYYY  Incident Log monthly summary (AO-10F02), counts only (PSO, PSC, COH)
 //   /qms/registers/equipment/print            Calibration Master List and Schedule (AO-14F01 Rev 0), items in service
 //   /qms/registers/providers/print            Provider Register and Performance Evaluation (AO-13F01 Rev 0), active providers
+//   /qms/registers/findings/print?year=YYYY   Monitoring of Audit Findings (AO-08F06 Rev 1) with the Summary by clause and area
 import { ArrowLeft, Lock, Printer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -14,7 +15,7 @@ import seal from '../../assets/bdh-seal.png';
 import { useApi } from '../../lib/api';
 import { fmtDate, fmtTs } from '../../lib/format';
 import { BTN_P, BTN_S, MUTED } from '../../lib/ui';
-import { fmtNum, type EquipmentList, type IncidentList, type ProviderList, type KpiList, type MonthRow, type LicenseList, type ObligationList, type Roa, type RoaList } from './registerBits';
+import { fmtNum, type EquipmentList, type FindingList, type IncidentList, type ProviderList, type KpiList, type MonthRow, type LicenseList, type ObligationList, type Roa, type RoaList } from './registerBits';
 
 const T = 'w-full text-[10px] leading-tight border-collapse [&_th]:border [&_td]:border [&_th]:border-slate-500 [&_td]:border-slate-500 [&_th]:px-1 [&_td]:px-1 [&_th]:py-0.5 [&_td]:py-0.5 [&_th]:text-left [&_th]:align-bottom [&_td]:align-top [&_th]:bg-slate-100';
 
@@ -230,6 +231,41 @@ export function ProvidersPrint() {
           : <tr><td colSpan={19}>No providers registered.</td></tr>}</tbody>
       </table>
       <p className="text-[9px]">Latest evaluation of each provider. Rating (AO-13 Attachment 1): 13–15 Acceptable, 9–12 Improvement required, 5–8 Not acceptable; any criterion scored 1 cannot be Acceptable.</p>
+    </Sheet>
+  );
+}
+
+export function FindingsPrint() {
+  const [params] = useSearchParams();
+  const { data } = useApi<FindingList>(`/qms/registers/findings${params.get('year') ? `?year=${params.get('year')}` : ''}`);
+  if (!data) return <p className={`p-8 ${MUTED}`}>Loading…</p>;
+  const rows = data.rows.filter(f => f.audit_date.startsWith(String(data.year))).sort((a, b) => a.finding_no.localeCompare(b.finding_no));
+  const m = data.matrix;
+  const audits = [...new Set(rows.map(f => f.audit_title))].join('; ');
+  return (
+    <Sheet code="BDH-ADM-AO-08F06 · Revision 1" title="Monitoring of Audit Findings" back="/qms?tab=findings"
+      sub={<>Type of Audit: Internal Quality Audit{audits ? ` (${audits})` : ''} · Year {data.year} · As of {fmtDate(data.today)}</>}
+      signatures={[['Prepared by:', 'Lead, Internal Audit'], ['Noted by:', 'Chief of Hospital']]}>
+      <table className={T}>
+        <thead><tr><th>No.</th><th>Audit finding statement</th><th>Type [PO/ MaNC/ MiNC/ OB/ OFI]</th><th>Clause (ISO 9001:2026)</th><th>Area/ process/ function</th>
+          <th>Responsible function</th><th>Audit date</th><th>Auditors</th><th>Action taken (auditee)</th><th>Target completion date (auditee)</th>
+          <th>Status/ auditor/ date [C/ OG/ E]</th><th>Remarks</th></tr></thead>
+        <tbody>{rows.length ? rows.map(f => (
+          <tr key={f.id} className="break-inside-avoid"><td>{f.finding_no}</td><td>{f.statement}</td><td>{f.type}</td><td>{f.clause}</td><td>{f.area}</td>
+            <td>{f.section_name ?? f.section_code}</td><td>{fmtDate(f.audit_date)}</td><td>{f.auditors}</td><td>{f.action_taken}</td><td>{fmtDate(f.target_date)}</td>
+            <td>{f.type === 'PO' ? '' : [f.status, f.verified_by_name, fmtDate(f.verified_on)].filter(Boolean).join(' / ')}</td>
+            <td>{[f.remarks, f.sir_ref && `SIR ${f.sir_ref}`].filter(Boolean).join(' · ')}</td></tr>))
+          : <tr><td colSpan={12}>No findings recorded for {data.year}.</td></tr>}</tbody>
+      </table>
+      <p className="text-[9px]">PO – Positive finding · MaNC – Major nonconformity · MiNC – Minor nonconformity · OB – Observation · OFI – Opportunity for improvement · C – Completed · OG – Action on-going · E – Escalated to the next level of audit finding/ management</p>
+      <div className="break-before-page" />
+      <h2 className="text-xs font-semibold">Summary of audit findings {data.year} (excluding positive findings)</h2>
+      <table className={`${T} !text-[8px]`}>
+        <thead><tr><th>Clause</th>{m.areas.map(a => <th key={a} className="!align-bottom">{a}</th>)}<th>TOTAL</th></tr></thead>
+        <tbody>{m.clauses.map((c, i) => <tr key={c}><td>{c}</td>{m.cells[i].map((n, j) => <td key={j} className="text-center">{n || ''}</td>)}<td className="text-center font-semibold">{m.rowTotals[i]}</td></tr>)}
+          <tr className="font-semibold"><td>TOTAL</td>{m.colTotals.map((n, j) => <td key={j} className="text-center">{n}</td>)}<td className="text-center">{m.total}</td></tr></tbody>
+      </table>
+      <p className="text-[9px]">Clause 8.3 (design and development) is not applicable per the Quality Manual.</p>
     </Sheet>
   );
 }

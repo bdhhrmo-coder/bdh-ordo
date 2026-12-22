@@ -60,7 +60,7 @@ export const COMP_LABEL: Record<string, string> = { F: 'Full compliance', P: 'Pa
 export const LICENSE_TONE: Record<LicenseStatus, Tone> = { Valid: 'green', 'Renewal due': 'amber', 'Renewal overdue': 'rose', 'Filed, awaiting new license': 'blue',
   Expired: 'rose', Superseded: 'gray', 'No expiry': 'gray' };
 export const Flags = ({ flags }: { flags: string[] }) => flags.length
-  ? <div className="flex flex-wrap gap-1">{flags.map(f => <Badge key={f} tone={/overdue|COH|SIR|NC/i.test(f) ? 'rose' : 'amber'}>{f}</Badge>)}</div> : null;
+  ? <div className="flex flex-wrap gap-1">{flags.map(f => <Badge key={f} tone={/overdue|COH|SIR|NC|expired|supervision|escalate/i.test(f) ? 'rose' : 'amber'}>{f}</Badge>)}</div> : null;
 export const clip = (s: string, n = 110) => (s.length > n ? s.slice(0, n) + '…' : s);
 export const OCC = ['1 Rare', '2 Unlikely', '3 Possible', '4 Likely', '5 Almost certain'];
 export const SEV = ['1 Slight', '2 Minor', '3 Serious', '4 Major', '5 Catastrophic'];
@@ -140,3 +140,46 @@ export function previewRating(s: (number | null)[]): { total: number | null; rat
   if (Math.min(...v) === 1) return { total: t, rating: t >= 9 ? 'Improvement required' : 'Not acceptable' };
   return { total: t, rating: t >= 13 ? 'Acceptable' : t >= 9 ? 'Improvement required' : 'Not acceptable' };
 }
+
+/* ---------------- Phase 5: Audit findings (AO-08F06) and Competence matrix (AO-15F01) ---------------- */
+export type FindingType = 'PO' | 'MaNC' | 'MiNC' | 'OB' | 'OFI';
+export interface Finding {
+  id: string; finding_no: string; audit_title: string; audit_date: string; auditors: string; statement: string; type: FindingType; clause: string; area: string;
+  section_code: string; section_name: string | null; action_taken: string; target_date: string | null; status: 'OG' | 'C' | 'E'; verified_by: string | null;
+  verified_by_name: string | null; verified_on: string | null; remarks: string; sir_action_id: string | null; sir_ref: string | null;
+  calc: { weight: number; open: boolean; daysOverdue: number | null; flags: string[] };
+  canEdit?: boolean; canAct?: boolean; canVerify?: boolean; canLinkSir?: boolean; history?: History[];
+}
+export interface FindingSummary { findings: number; major: number; minor: number; observations: number; ofi: number; positive: number; open: number; completed: number; escalated: number; overdue: number; sirNeeded: number; }
+export interface AreaScore { area: string; findings: number; score: number; frequency: string; }
+export interface FindingList {
+  today: string; year: number; years: number[]; rows: Finding[]; summary: FindingSummary; areaScores: AreaScore[];
+  matrix: { clauses: string[]; areas: string[]; cells: number[][]; rowTotals: number[]; colTotals: number[]; total: number };
+  lists: { types: FindingType[]; typeLabel: Record<string, string>; statusLabel: Record<string, string>; clauses: string[]; areas: string[] };
+  canRecord: boolean; canLinkSir: boolean;
+}
+export const TYPE_TONE: Record<FindingType, Tone> = { PO: 'green', MaNC: 'rose', MiNC: 'amber', OB: 'blue', OFI: 'gray' };
+export const FSTATUS_TONE: Record<string, Tone> = { OG: 'amber', C: 'green', E: 'rose' };
+
+export type YN = 'Y' | 'N' | null;
+export interface PersonCalc { license: string; refresherDue: string | null; gap: string; awarenessRecorded: boolean; flags: string[]; }
+export interface Person {
+  id: string; employee_no: string; name: string; position: string; section_code: string; section_name: string | null; license_expiry: string | null;
+  meets_education: YN; meets_training: YN; meets_experience: YN; critical_current: YN; oriented_on: string | null; refresher_on: string | null;
+  gap_description: string; action: string; target_date: string | null; effectiveness: 'Competent' | 'Not yet' | null; checked_on: string | null;
+  checked_by_name: string | null; active: boolean; calc: PersonCalc;
+  requirement?: CompRequirement | null; canEdit?: boolean; canAssess?: boolean;
+  history?: { changed_at: string; how: string; prev: Record<string, unknown> | null; next: Record<string, unknown> | null; changed_by_name: string }[];
+}
+export interface CompRequirement {
+  id: string; position: string; section_code: string; section_name: string | null; education: string; license: string; training: string; critical: string;
+  refresh_months: number | null; experience: string; last_reviewed: string | null; active: boolean; calc: { reviewDue: string | null; flags: string[] };
+}
+export interface CompSummary { personnel: number; licenseExpired: number; licenseExpiring: number; gapsOpen: number; gapsClosed: number; supervision: number; refresherOverdue: number; awarenessNotRecorded: number; actionsLate: number; }
+export interface CompBySection { section: string; personnel: number; licenseExpired: number; licenseExpiring: number; gapsOpen: number; refresherOverdue: number; }
+export interface CompetenceList {
+  today: string; summary: CompSummary; bySection: CompBySection[]; requirements: CompRequirement[]; requirementsReviewDue: number;
+  canManage: boolean; canEditRequirements: boolean; seesNames: boolean; rows?: Person[];
+}
+export const LIC_STATUS_TONE: Record<string, Tone> = { Valid: 'green', Expiring: 'amber', Expired: 'rose', 'N/A': 'gray' };
+export const GAP_TONE: Record<string, Tone> = { No: 'green', Yes: 'rose', Closed: 'blue' };

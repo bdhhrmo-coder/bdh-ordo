@@ -206,3 +206,83 @@ export async function seedPhase4(session, day) {
   const p4 = await comp('GET', `/qms/registers/providers/${pid[4]}`);
   await qms('POST', `/qms/registers/evaluations/${p4.evaluations[0].id}/link-sir`, { action_id: sir.id });
 }
+
+/** Phase 5 demo: audit findings (AO-08F06) and the competence matrix (AO-15F01). Made-up people only. */
+export async function seedPhase5(session, day) {
+  const adm = await session('demo.admin');
+  await adm('PUT', '/settings/settings/QMS_AUDITORS', { value: 'demo.audit|demo.eng' });
+  const aud = await session('demo.audit'), eng = await session('demo.eng'), lab = await session('demo.lab'), nur = await session('demo.nur');
+  const qms = await session('demo.qms'), hr = await session('demo.hr');
+  const year = day(0).slice(0, 4);
+
+  // ---- Audit findings (one audit cycle about 6 weeks ago) ----
+  const A = { audit_title: `IQA ${year} 2nd cycle (demo)`, audit_date: day(-42) };
+  const F = (who, b) => who('POST', '/qms/registers/findings', { ...A, ...b });
+  const f = [];
+  f.push(await F(aud, { auditors: 'Demo auditors A and B', type: 'MiNC', clause: '7.1', area: 'Laboratory', section_code: 'LAB',
+    statement: 'Two of five calibration records for pipettes were not signed by the reviewer (AO-14 Step 6) (demo).',
+    action_taken: 'Records signed; reviewer signature added to the checklist', target_date: day(-20) }));
+  f.push(await F(aud, { auditors: 'Demo auditors A and B', type: 'OB', clause: '7.5', area: 'Laboratory', section_code: 'LAB',
+    statement: 'Old revision of the specimen rejection form still kept at the reception desk (demo).' }));
+  f.push(await F(aud, { auditors: 'Demo auditors A and B', type: 'PO', clause: '9.1', area: 'Laboratory', section_code: 'LAB',
+    statement: 'Daily internal quality control charts are complete and reviewed every week (demo).' }));
+  f.push(await F(eng, { auditors: 'Demo auditors C and D', type: 'MaNC', clause: '8.5', area: 'Nursing Service', section_code: 'NUR',
+    statement: 'Patient identification (2 identifiers) not done before medication in 4 of 10 observed administrations (demo).',
+    action_taken: 'Re-orientation on patient identification; weekly spot checks by the head nurse', target_date: day(-7) }));
+  f.push(await F(eng, { auditors: 'Demo auditors C and D', type: 'MiNC', clause: '7.2', area: 'Emergency Room', section_code: 'NUR',
+    statement: 'BLS certificates of 2 ER nurses had expired with no refresher scheduled (demo).',
+    action_taken: 'BLS refresher booked with the provincial training team', target_date: day(21) }));
+  f.push(await F(aud, { auditors: 'Demo auditors A and B', type: 'OFI', clause: '6.1', area: 'Pharmacy', section_code: 'PHA',
+    statement: 'Stock-out risk of emergency drugs could be added to the ROA Register (demo).' }));
+  f.push(await F(eng, { auditors: 'Demo auditors C and D', type: 'OB', clause: '7.5', area: 'HRMU', section_code: 'HRM',
+    statement: 'Training attendance sheets not filed in the 201 files within the month (demo).', action_taken: 'Monthly filing schedule set', target_date: day(-15) }));
+  f.push(await F(aud, { auditors: 'Demo auditors A and B', type: 'MiNC', clause: '10.2', area: 'Housekeeping and Waste Management', section_code: 'GSU',
+    statement: 'Waste segregation SIR from the last audit closed without an effectiveness check (demo).', action_taken: 'Effectiveness check done', target_date: day(-25) }));
+  // Completed and verified; one escalated; the major NC gets its SIR
+  await eng('POST', `/qms/registers/findings/${f[0].id}/verify`, { status: 'C', remarks: 'Records checked (demo)' });
+  await eng('POST', `/qms/registers/findings/${f[7].id}/verify`, { status: 'C' });
+  await aud('POST', `/qms/registers/findings/${f[6].id}/verify`, { status: 'E', remarks: 'Raised to the AO (demo)' });
+  const sir = await qms('POST', '/qms/actions', { kind: 'SIR', source: 'Internal audit', source_ref: `${f[3].finding_no} (AO-08F06)`, classification: 'Major',
+    title: 'Patient identification not done before medication (demo)', section_code: 'NUR', detected_on: A.audit_date });
+  await aud('POST', `/qms/registers/findings/${f[3].id}/link-sir`, { action_id: sir.id });
+  // Last year's cycle, for the area scores
+  await F(aud, { audit_title: `IQA ${Number(year) - 1} (demo)`, audit_date: `${Number(year) - 1}-09-15`, auditors: 'Demo auditors A and B', type: 'MiNC', clause: '7.5',
+    area: 'Laboratory', section_code: 'LAB', statement: 'Uncontrolled copy of a work instruction at the bench (demo).', action_taken: 'Removed', target_date: `${Number(year) - 1}-10-15` })
+    .then(x => aud('POST', `/qms/registers/findings/${x.id}/verify`, { status: 'C' }).catch(() => eng('POST', `/qms/registers/findings/${x.id}/verify`, { status: 'C' })));
+
+  // ---- Competence matrix: position requirements, then the staff list pasted by HRMU, then assessments ----
+  const R = (who, b) => who('POST', '/qms/registers/competence/requirements', b);
+  await R(lab, { position: 'Medical Technologist I', section_code: 'LAB', education: 'BS Medical Technology', license: 'PRC Medical Technologist', training: 'Lab biosafety; QC orientation',
+    critical: 'Specimen identification; critical value reporting', refresh_months: 24, experience: 'None required', last_reviewed: day(-90) });
+  await R(nur, { position: 'Nurse I', section_code: 'NUR', education: 'BS Nursing', license: 'PRC Nurse', training: 'Ward orientation; IV therapy', critical: 'BLS; IPC practices; safe medication practices',
+    refresh_months: 24, experience: 'None required', last_reviewed: day(-400) });
+  await R(hr, { position: 'Nurse II', section_code: 'NUR', education: 'BS Nursing', license: 'PRC Nurse', training: 'Triage training', critical: 'BLS; ACLS', refresh_months: 24,
+    experience: '1 year relevant experience', last_reviewed: day(-60) });
+  const rows = [
+    ['D-1001', 'Demo Medtech Uno', 'Medical Technologist I', 'LAB', day(400)], ['D-1002', 'Demo Medtech Dos', 'Medical Technologist I', 'LAB', day(45)],
+    ['D-1003', 'Demo Medtech Tres', 'Medical Technologist I', 'LAB', day(700)], ['D-1004', 'Demo Lab Aide', 'Laboratory Aide', 'LAB', ''],
+    ['D-2001', 'Demo Nurse Alpha', 'Nurse I', 'NUR', day(-12)], ['D-2002', 'Demo Nurse Bravo', 'Nurse I', 'NUR', day(500)],
+    ['D-2003', 'Demo Nurse Charlie', 'Nurse II', 'NUR', day(80)], ['D-2004', 'Demo Nurse Delta', 'Nurse I', 'NUR', day(300)],
+    ['D-2005', 'Demo Nursing Attendant', 'Nursing Attendant I', 'NUR', ''], ['D-3001', 'Demo Radtech One', 'Radiologic Technologist I', 'RAD', day(250)],
+    ['D-4001', 'Demo Pharmacist One', 'Pharmacist I', 'PHA', day(20)], ['D-5001', 'Demo Clerk One', 'Administrative Aide IV', 'HRM', ''],
+  ];
+  const us = d => (d ? `${d.slice(5, 7)}/${d.slice(8, 10)}/${d.slice(0, 4)}` : '');
+  const text = ['Employee No.\tName\tPosition\tSection\tLicense expiry', ...rows.map(r => [...r.slice(0, 4), us(r[4])].join('\t'))].join('\n');
+  await hr('POST', '/qms/registers/competence/staff-list/apply', { text });
+  const list = await hr('GET', '/qms/registers/competence');
+  const pid = Object.fromEntries(list.rows.map(p => [p.employee_no, p.id]));
+  const P = (who, no, b) => who('PATCH', `/qms/registers/competence/personnel/${pid[no]}`, b);
+  // HRMU: orientation and awareness dates
+  const dates = { 'D-1001': [day(-700), day(-200)], 'D-1002': [day(-300), ''], 'D-1003': [day(-500), day(-380)], 'D-2001': [day(-900), day(-100)], 'D-2002': [day(-200), ''],
+    'D-2003': [day(-1000), day(-30)], 'D-2004': [day(-60), ''], 'D-3001': [day(-400), ''], 'D-4001': [day(-120), ''] };
+  for (const [no, [o, r]] of Object.entries(dates)) await P(hr, no, { oriented_on: o, ...(r ? { refresher_on: r } : {}) });
+  // Section heads assess their own staff
+  const ok = { meets_education: 'Y', meets_training: 'Y', meets_experience: 'Y', critical_current: 'Y' };
+  for (const no of ['D-1001', 'D-1003', 'D-1004']) await P(lab, no, ok);
+  await P(lab, 'D-1002', { ...ok, meets_training: 'N', gap_description: 'No QC orientation yet (demo)', action: 'QC orientation with the chief medtech', target_date: day(14) });
+  for (const no of ['D-2002', 'D-2003']) await P(nur, no, ok);
+  await P(nur, 'D-2001', { ...ok, gap_description: 'PRC license expired (demo)', action: 'Renewal filed; off clinical duty until renewed', target_date: day(10) });
+  await P(nur, 'D-2004', { ...ok, critical_current: 'N', gap_description: 'BLS certificate expired (demo)', action: 'BLS refresher', target_date: day(-110) });
+  await P(nur, 'D-2005', { ...ok, meets_training: 'N', gap_description: 'No IPC orientation (demo)', action: 'IPC orientation', target_date: day(-40),
+    effectiveness: 'Competent', checked_on: day(-5) });
+}
