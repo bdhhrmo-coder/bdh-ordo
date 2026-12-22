@@ -1,0 +1,233 @@
+{
+ "asOf": "2026-12-22",
+ "cases": [
+  {
+   "input": {},
+   "excel": {
+    "license": "",
+    "refresherDue": null,
+    "gap": ""
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person"
+   },
+   "excel": {
+    "license": "N/A",
+    "refresherDue": null,
+    "gap": "No"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "D": "2026-12-21"
+   },
+   "excel": {
+    "license": "Expired",
+    "refresherDue": null,
+    "gap": "Yes"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "D": "2026-12-22"
+   },
+   "excel": {
+    "license": "Expiring",
+    "refresherDue": null,
+    "gap": "No"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "D": "2027-03-22"
+   },
+   "excel": {
+    "license": "Expiring",
+    "refresherDue": null,
+    "gap": "No"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "D": "2027-03-23"
+   },
+   "excel": {
+    "license": "Valid",
+    "refresherDue": null,
+    "gap": "No"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "D": "2028-01-26"
+   },
+   "excel": {
+    "license": "Valid",
+    "refresherDue": null,
+    "gap": "No"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "F": "Y",
+    "G": "Y",
+    "H": "Y",
+    "I": "Y"
+   },
+   "excel": {
+    "license": "N/A",
+    "refresherDue": null,
+    "gap": "No"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "F": "N"
+   },
+   "excel": {
+    "license": "N/A",
+    "refresherDue": null,
+    "gap": "Yes"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "G": "N",
+    "Q": "Competent"
+   },
+   "excel": {
+    "license": "N/A",
+    "refresherDue": null,
+    "gap": "Closed"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "H": "N",
+    "Q": "Not yet"
+   },
+   "excel": {
+    "license": "N/A",
+    "refresherDue": null,
+    "gap": "Yes"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "I": "N"
+   },
+   "excel": {
+    "license": "N/A",
+    "refresherDue": null,
+    "gap": "Yes"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "D": "2026-12-12",
+    "F": "Y",
+    "G": "Y",
+    "H": "Y",
+    "I": "Y"
+   },
+   "excel": {
+    "license": "Expired",
+    "refresherDue": null,
+    "gap": "Yes"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "D": "2026-12-12",
+    "Q": "Competent"
+   },
+   "excel": {
+    "license": "Expired",
+    "refresherDue": null,
+    "gap": "Closed"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "J": "2026-01-15"
+   },
+   "excel": {
+    "license": "N/A",
+    "refresherDue": "2027-01-15",
+    "gap": "No"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "K": "2025-03-01"
+   },
+   "excel": {
+    "license": "N/A",
+    "refresherDue": "2026-03-01",
+    "gap": "No"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "J": "2025-06-01",
+    "K": "2026-02-28"
+   },
+   "excel": {
+    "license": "N/A",
+    "refresherDue": "2027-02-28",
+    "gap": "No"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "J": "2026-05-01",
+    "K": "2025-05-01"
+   },
+   "excel": {
+    "license": "N/A",
+    "refresherDue": "2027-05-01",
+    "gap": "No"
+   }
+  },
+  {
+   "input": {
+    "A": "Sample person",
+    "J": "2024-02-29"
+   },
+   "excel": {
+    "license": "N/A",
+    "refresherDue": "2025-02-28",
+    "gap": "No"
+   }
+  },
+  {
+   "input": {
+    "F": "N",
+    "J": "2026-01-01"
+   },
+   "excel": {
+    "license": "",
+    "refresherDue": null,
+    "gap": ""
+   }
+  }
+ ]
+}
