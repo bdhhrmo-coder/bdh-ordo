@@ -79,6 +79,13 @@ function ReportBody({ d, period, stamp }: { d: Summary; period: string; stamp: R
         </tbody></table>
         <p className="text-[11px] mt-1">Incident details stay with the Patient Safety Officer and the Patient Safety Committee (AO-10).</p>
       </section>}
+      {d.registers?.calibration && d.registers.providers && <section className="break-inside-avoid">{n(10, `Calibration and external providers (as of ${fmtDate(d.registers.asOf)})`)}
+        <table className={T}><tbody>
+          <tr><th>Calibration (AO-14F01)</th><td>{d.registers.calibration.items} items · calibrated {d.registers.calibration.calibrated} ({d.registers.calibration.pctCalibrated ?? '—'}%) · due in 30 days {d.registers.calibration.dueSoon} · overdue {d.registers.calibration.overdue} · do not use (out of calibration) {d.registers.calibration.doNotUse} · no record {d.registers.calibration.noRecord} · SIR needed {d.registers.calibration.sirNeeded}</td></tr>
+          <tr><th>External providers (AO-13F01)</th><td>{d.registers.providers.providers} active ({d.registers.providers.critical} critical) · Acceptable {d.registers.providers.acceptable} · Improvement required {d.registers.providers.improve} · Not acceptable {d.registers.providers.notAcceptable} · not yet evaluated {d.registers.providers.notYetEvaluated} · evaluation due {d.registers.providers.evaluationDue} · regulatory documents not valid {d.registers.providers.docsNotValid} · SIR needed {d.registers.providers.sirNeeded}</td></tr>
+        </tbody></table>
+        <p className="text-[11px] mt-1">Calibration status report required each quarter by AO-14 Step 7; provider performance for the management review (AO-13 Step 10).</p>
+      </section>}
       <p className="text-[11px]">Indicator definitions version {d.definitionsVersion} (BDH Ordo, docs/QMS.md).</p>
 
       <section className="grid grid-cols-2 gap-10 pt-8 text-[13px] break-inside-avoid">

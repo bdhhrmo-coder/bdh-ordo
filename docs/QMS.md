@@ -1,4 +1,4 @@
-# QMS Monitoring (v1.8.0, Phase 3)
+# QMS Monitoring (v1.9.0, Phase 4)
 
 One place to see whether the monitoring activities required by the QMS manuals (AO-00 to AO-14) are done on time,
 and to follow every SIR, management review action and change review until it is closed.
@@ -17,6 +17,7 @@ where the record is filed. No attachments in this version. Never type patient or
 | Compliance Focal Person (any role, named in setting `QMS_COMPLIANCE_FOCAL`) | With the Document Controller, maintains compliance obligations, quarterly evaluations, catch-up plans and licenses; sees all registers |
 | Patient Safety Officer (any role, named in setting `QMS_INCIDENT_PSO`) | Only person who logs and updates incident reports (AO-10F02) and links their SIRs |
 | PSC members and COH (named in setting `QMS_INCIDENT_READERS`) | Read the Incident Log; everyone else sees counts only |
+| Engineering focal person (any role, named in setting `QMS_CALIBRATION_FOCAL`) | With the Document Controller, keeps the calibration master list; records results for any item |
 
 Registers (Phase 2): the Document Controller (admin) and the HRMU encoder keep the ROA Register; risk owners
 (section heads) update only the status and completion dates of their own actions. Compliance obligations and licenses
@@ -74,7 +75,7 @@ In an action, **Escalations > Record escalation**: level (defaults to the next l
 Entries cannot be edited or deleted (database guard); every entry and response is audited. An action can have many
 escalations. The list shows "Last escalation" and the dashboard counts escalations still awaiting a response.
 
-## Dashboard (indicator definitions version 1.3)
+## Dashboard (indicator definitions version 1.4)
 
 | Area | Time frame | Indicators |
 |---|---|---|
@@ -88,6 +89,9 @@ escalations. The list shows "Last escalation" and the dashboard counts escalatio
 - Breakdowns: per-section lines count under the section, role "Section head", person = the section head account(s).
   Hospital-wide lines count under the responsible role and the assigned account. **"No section (hospital-wide role)"**
   means the activity belongs to a QMS role, not a section. **"No account assigned"** means nobody holds the account yet.
+- Version 1.4 only adds two numbers to "Current management attention": equipment needing calibration (due in 30
+  days, overdue or do not use; hint: % currently calibrated) and providers whose latest rating is below Acceptable
+  (hint: evaluations due), and section 10 of the quarterly report. All 1.3 definitions are unchanged.
 - Version 1.3 only adds two numbers to "Current management attention": KPIs below target this year (hint: review
   needed per AO-12) and incident reviews overdue (hint: open incident reports; counts only), and section 9 of the
   quarterly report. All 1.2 definitions are unchanged; reports finalized under 1.2 show no section 9.
@@ -186,6 +190,40 @@ QMS Monitoring > **Licenses and permits**. Status is calculated, never typed:
 - Monthly summary (by category, harm level and person affected, by date of incident) and the last-12-months count by
   category for the ROA likelihood review. **Print summary** prints counts only, for the PSC and management review.
 
+## Calibration Master List (AO-14F01 Rev 0)
+
+- Who (decision C1): the Engineering focal person and the Document Controller add, edit and retire equipment and may
+  correct a recorded result (with a reason, kept in the audit trail). The head of the equipment's section records
+  calibration or verification results and the follow-up of an out-of-calibration result. Others view; section heads see
+  their own section's equipment only.
+- Every result is kept (decision C2); the list shows the latest. Equipment is never deleted: **Retire** (date and reason)
+  keeps it on record and stops monitoring.
+- Calculated as in the F01 Excel (checked against it): next due = last calibrated + interval (months, same day of the
+  month, as EDATE); status = **Do not use** (latest result out of calibration), **No record** (no date or no interval),
+  **Overdue** (next due passed), **Due in 30 days**, **Calibrated**. "% on time" in F01 = calibrated ÷ items listed; the
+  screens call it "% currently calibrated" because that is what it measures.
+- Out of calibration (decision C3, AO-14 Section 5): the item stays **Do not use** until a later result is within limits.
+  Flags: **Check effect on earlier results** until the action is written; **SIR needed** when the action says earlier
+  results may have affected patients and no SIR is linked. The Coordinator opens the SIR from the record. An incident
+  report is written in the action only by its IR No. (the Incident Log stays confidential).
+- Print F01 (items in service) and CSV.
+
+## Provider Register (AO-13F01 Rev 0)
+
+- Who (decision P1): the Compliance Focal Person and the Document Controller register and edit providers (Step 4).
+  The head of the end-user section evaluates the providers of that section (Step 8); the focal person and the Document
+  Controller may evaluate any provider. HRMU encoder, Coordinator and AO/COH view. A provider is never deleted: untick
+  **Active**.
+- Each evaluation is kept (decision P3), with its period; the register shows the latest. Calculated as in the F01 Excel
+  (checked against it) and Attachment 1: total of the five scores (only when all five are given); 13-15 Acceptable,
+  9-12 Improvement required, 5-8 Not acceptable; any score of 1 cannot be Acceptable. Next evaluation: "After each
+  delivery/ period" (critical) or "Annually".
+- Flags (decision P2): **Evaluation due** when there is no evaluation in the last 12 months (from the date registered
+  if never evaluated), the AO-13 minimum for all providers. The system does not invent a date for "after each
+  delivery". **Regulatory documents not valid** (field N). **Contract ends in 30 days**. **SIR needed** when the latest
+  rating is below Acceptable and no SIR is linked to it (Step 9; source "Provider performance").
+- Print F01 (latest evaluation of each active provider) for the BAC, the COH and the management review; CSV.
+
 ## One-time import of the Excel registers
 
 1. On a PC with Python and openpyxl: `python3 scripts/registers_from_excel.py <F03 Rev 1.xlsx> <F01 Rev 1.xlsx> registers.json`
@@ -214,3 +252,6 @@ from 004); setting `QMS_ESCALATION_TO`. Grants: `SELECT, INSERT, UPDATE ON qms_a
 when the role exists): `SELECT, INSERT, UPDATE ON qms_kpi_years, qms_kpis, qms_incidents`.
 Known limit: an administrator can change the two incident settings and so give themselves access; every setting change
 is in the audit trail.
+`009_qms_calibration_providers.sql` (additive only): tables `qms_equipment`, `qms_calibrations`, `qms_providers`,
+`qms_provider_evaluations`; delete blocked; setting `QMS_CALIBRATION_FOCAL`. Grant to `ordo_app` (done by the migration
+when the role exists): `SELECT, INSERT, UPDATE ON qms_equipment, qms_calibrations, qms_providers, qms_provider_evaluations`.

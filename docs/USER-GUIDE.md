@@ -40,7 +40,9 @@ A project with no update for 14 days shows **Not updated** on the AO/COH dashboa
 3. For a SIR, fill in the correction, root cause (with the date) and corrective action, then the completion date. Only the QMS Coordinator can extend a committed date.
 4. The red number on the QMS Monitoring menu is how many of your activities are overdue, due soon or returned, plus your overdue risk actions.
 5. **KPI owners**: within 10 working days after each quarter, open **KPIs**, open each of your KPIs and enter the result. If it is below target, write the explanation and action; tick "cause in the system" if an SIR is needed.
-6. **Risk owners**: each quarter (within 10 working days after it ends), open **Risks and opportunities**, open each of your entries and use **Update the status of your actions** (status and date completed). Other changes go through the Document Controller.
+6. **Equipment**: open **Calibration**. When an item of your section is calibrated or verified, open it and **Record result** (date, result, provider, certificate no.). If it is out of calibration, tag it "Do Not Use", then write what you did and whether earlier results may have affected patients.
+7. **Providers**: after each delivery or service period of a critical provider, and at least once a year for the others, open **Providers**, open the provider and **Evaluate** (five scores). The rating is calculated.
+8. **Risk owners**: each quarter (within 10 working days after it ends), open **Risks and opportunities**, open each of your entries and use **Update the status of your actions** (status and date completed). Other changes go through the Document Controller.
 
 ## QMS Coordinator
 - Create the year's schedule once in January (**Monitoring schedule > Create schedule**).
@@ -59,6 +61,15 @@ A project with no update for 14 days shows **Not updated** on the AO/COH dashboa
 - Each quarter: **Compliance**, open each obligation, **Record evaluation** (F, P, NC or N/A, details, date). For P or NC, fill in the catch-up plan (**Edit**). For NC, ask the QMS Coordinator to open the SIR, or link it.
 - Print **F01** and the **catch-up plan** for signature.
 - **Licenses and permits**: watch "Renewal due" and "Renewal overdue". When the renewal is filed, **Record renewal filed**; when the new license arrives, **Record new license**.
+
+## Engineering focal person
+- **Calibration > Add equipment** for every item covered by AO-14 (number as on its label, interval in months). Retire items that are disposed of.
+- Every January, print **F01** for the annual calibration plan. Every month, check **Due in 30 days**, **Overdue** and **Do not use**, and tell the units concerned.
+- For items out of calibration, make sure the action is written; ask the QMS Coordinator to open the SIR when patients could have been affected.
+
+## Compliance Focal Person: providers
+- **Providers > Register provider** for each new supplier or service provider (Step 4). Mark critical ones.
+- Watch **Evaluation due**, **Regulatory documents not valid** and **Contract ends in 30 days**. For a rating below Acceptable, ask the QMS Coordinator to open the SIR and inform the BAC and the COH (Print F01).
 
 ## Patient Safety Officer
 - Log each incident report in **QMS Monitoring > Incident Log > Log incident**. No names. Keep the signed form.

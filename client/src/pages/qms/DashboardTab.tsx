@@ -1,7 +1,7 @@
 // QMS dashboard (Phase 1.1): four areas on one page, each with its own time frame. Every number opens the
 // Monitoring schedule or SIRs and actions tab already filtered to the items behind it.
 // Definitions: docs/QMS.md (version shown at the bottom of the page).
-import { Activity, AlertTriangle, BadgeCheck, ClipboardX, CheckCheck, Clock, Hourglass, Megaphone, Printer, Scale, ShieldAlert, ShieldCheck, Undo2, Wrench } from 'lucide-react';
+import { Activity, AlertTriangle, BadgeCheck, ClipboardX, Gauge, Truck, CheckCheck, Clock, Hourglass, Megaphone, Printer, Scale, ShieldAlert, ShieldCheck, Undo2, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -13,7 +13,7 @@ import { BTN_S, INK, INPUT, MUTED, ROW, SURF, pill } from '../../lib/ui';
 import { incidentAccess } from './IncidentTab';
 import { isManager, KEY_LABEL, manualFull, manualName, monthLabel, pctTone, StageBadge, type Counted, type KeyName, type Requirement, type Summary } from './qmsBits';
 
-export type Go = (tab: 'schedule' | 'actions' | 'requirements' | 'roa' | 'compliance' | 'licenses' | 'kpis' | 'incidents', filters?: Record<string, string>) => void;
+export type Go = (tab: 'schedule' | 'actions' | 'requirements' | 'roa' | 'compliance' | 'licenses' | 'kpis' | 'incidents' | 'calibration' | 'providers', filters?: Record<string, string>) => void;
 
 const thisQuarter = (today: string) => Math.ceil(Number(today.slice(5, 7)) / 3);
 const lastDay = (ym: string) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
@@ -143,6 +143,12 @@ export default function DashboardTab({ go, openLine, openAction }: { go: Go; ope
           <Stat label={`KPIs below target (${d.registers?.kpi?.total ?? 0} active)`} value={c.kpiBelow} hint={`Review needed (AO-12): ${c.kpiReview ?? 0}`} icon={Activity} alert={!!c.kpiBelow && 'rose'} onClick={() => go('kpis', {})} />
           <Stat label="Incident reviews overdue" value={c.incidentReviewsOverdue ?? 0} hint={`Open incident reports: ${c.incidentsOpen ?? 0} (counts only)`} icon={ClipboardX}
             alert={!!c.incidentReviewsOverdue && 'rose'} onClick={canIncidents ? () => go('incidents', {}) : undefined} />
+        </>}
+        {c.calAttention != null && <>
+          <Stat label="Equipment needing calibration" value={c.calAttention} hint={`Due in 30 days, overdue or do not use · ${d.registers?.calibration?.pctCalibrated ?? '—'}% calibrated`} icon={Gauge}
+            alert={!!c.calAttention && ((d.registers?.calibration?.overdue ?? 0) + (d.registers?.calibration?.doNotUse ?? 0) > 0 ? 'rose' : 'amber')} onClick={() => go('calibration', {})} />
+          <Stat label="Providers below Acceptable" value={c.providersBelow ?? 0} hint={`Evaluation due: ${d.registers?.providers?.evaluationDue ?? 0}`} icon={Truck}
+            alert={!!c.providersBelow && 'rose'} onClick={() => go('providers', {})} />
         </>}
       </div>
       <div className="grid xl:grid-cols-2 gap-4">

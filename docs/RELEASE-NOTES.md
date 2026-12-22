@@ -1,5 +1,20 @@
 # BDH Ordo release notes
 
+## v1.9.0 (not released; branch qms-4, on top of v1.8.0)
+- QMS Monitoring gets two more registers (rules: `docs/QMS.md`):
+  **Calibration** (AO-14F01: master list with the full history of results; same next-due and status formulas as the
+  Excel; out-of-calibration follow-up and SIR; retire instead of delete; Print F01) and **Providers** (AO-13F01:
+  register with one evaluation per period; Attachment 1 rating with a live preview; Evaluation due after 12 months;
+  SIR when below Acceptable; Print F01 for the BAC, COH and management review).
+- Calibration list kept by the Engineering focal person (Administration > Deadlines & lists > `QMS_CALIBRATION_FOCAL`)
+  and the Document Controller; section heads record results for their own equipment. Provider register kept by the
+  Compliance Focal Person and the Document Controller; end-user section heads evaluate their own providers.
+- QMS dashboard and quarterly report section 10 show calibration and provider counts (definitions version 1.4).
+- Migration `009_qms_calibration_providers.sql` (additive; rows cannot be deleted). **New tables**: hardened installs must run, as `ordo_owner`:
+  `GRANT SELECT, INSERT, UPDATE ON qms_equipment, qms_calibrations, qms_providers, qms_provider_evaluations TO ordo_app;`
+  (the migration does it if `ordo_app` exists).
+- No new packages. No email or SMS. No import (the F01 Excel files had only example rows).
+
 ## v1.8.0 (not released; branch qms-3, on top of v1.7.0)
 - QMS Monitoring gets two more registers (rules: `docs/QMS.md`):
   **KPIs** (AO-12F01: one list per year, copied each January; COH approval date recorded; section heads enter their
