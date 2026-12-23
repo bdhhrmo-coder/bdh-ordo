@@ -200,7 +200,7 @@ function Requirements() {
       </div>
       <div className="flex flex-wrap items-center gap-2 px-3 py-2">
         <button className={pill(onlyUnconfirmed)} onClick={toggle}>Due date not yet confirmed ({unconfirmed})</button>
-        <span className={`text-xs ${MUTED}`}>The Document Controller confirms each due date against the approved manual. Changing a due rule makes it unconfirmed again.</span>
+        <span className={`text-xs ${MUTED}`}>The Document Controller confirms each due date against the approved manual. Changing a due rule makes it unconfirmed again.{!is('admin') && ' This list is read only for you: only the Document Controller can edit a requirement or confirm its due date.'}</span>
       </div>
       {error ? <Empty>{error}</Empty> : !data ? <Empty>Loading…</Empty> : (
         <Table head={<><TH>Code</TH><TH>What must be done</TH><TH>How often</TH><TH className="hidden lg:table-cell">Due</TH><TH className="hidden md:table-cell">Responsible</TH><TH /></>}>

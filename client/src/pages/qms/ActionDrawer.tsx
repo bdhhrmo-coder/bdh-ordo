@@ -31,6 +31,7 @@ export default function ActionDrawer({ id, onClose, onOpen }: { id: string; onCl
   const [reissue, setReissue] = useState(false);
   const [v, setV] = useState({ result: '', verified_on: '', remarks: '' });
   const [cancelReason, setCancelReason] = useState('');
+  const [cancelOpen, setCancelOpen] = useState(false);
   const [err, setErr] = useState('');
   useEffect(() => { if (a) setW(Object.fromEntries(WORK.map(k => [k, String(a[k] ?? '')])) as W); }, [a]);
 
@@ -83,8 +84,18 @@ export default function ActionDrawer({ id, onClose, onOpen }: { id: string; onCl
           {a.last_escalation && <p className={`text-xs ${MUTED}`}>Escalated to {a.last_escalation}{a.escalations_awaiting ? ' · awaiting management response' : ''}</p>}
         </div>
         {isRecorder(me) && a.open && <button className={BTN_G} onClick={() => setEdit(true)} aria-label="Edit"><Pencil className="w-4 h-4" /></button>}
+        {mgr && a.open && <button className={BTN_G} onClick={() => setCancelOpen(o => !o)} title="Cancel an item entered twice or by mistake"><Ban className="w-4 h-4" />Cancel item</button>}
         <button className={BTN_G} onClick={onClose} aria-label="Close"><X className="w-4 h-4" /></button>
       </header>
+      {mgr && a.open && cancelOpen && (
+        <div className="mx-5 mt-4 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50/60 dark:bg-rose-950/30 p-3 space-y-2">
+          <p className={`text-sm font-semibold ${INK}`}>Cancel this item</p>
+          <p className={`text-xs ${MUTED}`}>Use only for an item entered twice or by mistake. It is kept in the register as Cancelled, with the reason.</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <input className={`${INPUT} flex-1 min-w-[200px]`} placeholder="Reason for cancelling (e.g. entered twice)" value={cancelReason} onChange={e => setCancelReason(e.target.value)} aria-label="Reason for cancelling" />
+            <ConfirmButton label="Cancel item" confirmLabel="Yes, cancel" icon={<Ban className="w-4 h-4" />} disabled={!cancelReason.trim()} onConfirm={cancel} />
+          </div>
+        </div>)}
 
       <div className="p-5 space-y-5">
         <div className="grid grid-cols-2 gap-4">
@@ -149,12 +160,6 @@ export default function ActionDrawer({ id, onClose, onOpen }: { id: string; onCl
 
         {a.flags.includes('Re-issue the SIR') && isRecorder(me) && <button className={BTN_S} onClick={() => setReissue(true)}><RotateCcw className="w-4 h-4" />Re-issue the SIR</button>}
 
-        {mgr && a.open && (
-          <div className="flex flex-wrap items-center gap-2">
-            <input className={`${INPUT} flex-1 min-w-[200px]`} placeholder="Reason for cancelling (e.g. entered twice)" value={cancelReason} onChange={e => setCancelReason(e.target.value)} aria-label="Reason for cancelling" />
-            <ConfirmButton label="Cancel item" confirmLabel="Yes, cancel" icon={<Ban className="w-4 h-4" />} disabled={!cancelReason.trim()} onConfirm={cancel} />
-          </div>
-        )}
         {err && <p role="alert" className="text-sm text-rose-700 dark:text-rose-400">{err}</p>}
 
         <section><h3 className={`text-sm font-semibold mb-2 ${INK}`}>History</h3><HistoryList rows={a.history} /></section>

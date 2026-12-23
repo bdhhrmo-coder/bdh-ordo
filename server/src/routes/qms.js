@@ -21,7 +21,7 @@ import { config, todayISO } from '../workdays.js';
 import { registersAttention } from './qmsRegisters.js';
 import { p3Attention } from './qmsP3.js';
 import { p4Attention } from './qmsP4.js';
-import { p5Attention } from './qmsP5.js';
+import { isAuditor, p5Attention } from './qmsP5.js';
 
 const r = Router();
 const QMS_ROLES = ['admin', 'hrmo', 'qms', 'viewer', 'owner'];
@@ -492,8 +492,13 @@ async function checkSection(c, code) {
   if (code && !(await c.query('SELECT 1 FROM sections WHERE code = $1', [code])).rowCount) throw bad('Unknown section.');
 }
 
-r.post('/actions', requireRole(...RECORDERS), ah(async (req, res) => {
+r.post('/actions', ah(async (req, res) => {
   const b = { ...clean(req.body, headSpec), ...clean(req.body, workSpec) };
+  // Recorders open any SIR or action. Internal auditors (QMS_AUDITORS) may also issue an SIR for an audit finding (AO-08, AO-09).
+  if (!RECORDERS.includes(req.user.role) && !(b.kind === 'SIR' && b.source === 'Internal audit' && isAuditor(req.user, await config())))
+    throw forbidden('Your role cannot do this.');
+  // An auditor who issues an audit SIR verifies it (AO-09), unless another verifier is named.
+  if (!RECORDERS.includes(req.user.role) && !b.verifier_user_id) b.verifier_user_id = req.user.id;
   if ('section_code' in b) b.section_code = b.section_code ? b.section_code.toUpperCase() : null;
   const today = todayISO();
   checkAction(b, today);
@@ -834,6 +839,9 @@ r.get('/my', ah(async (req, res) => {
   else lines = (await loadLines(u, ['l.due_date <= $1', 'q.owner_user_id = $2'], [h, u.id])).filter(l => l.open);
   const toVerify = MANAGERS.includes(u.role)
     ? (await loadLines(u, ["l.done_on IS NOT NULL", 'l.verify_result IS NULL'])).filter(l => l.recorded_by !== u.id) : [];
+  // A returned record goes back to whoever recorded it, even when the requirement has no owner or section.
+  const ids = new Set(lines.map(l => l.id));
+  for (const l of await loadLines({ ...u, role: 'returned' }, ['l.recorded_by = $1', "l.verify_result = 'Returned'"], [u.id])) if (!ids.has(l.id)) lines.push(l);
   const actions = (await loadActions(u)).filter(a => a.open && (
     isMine(u, a) || (a.verifier_user_id === u.id && ['For implementation check', 'For effectiveness check', 'For verification'].includes(a.stage)) ||
     (MANAGERS.includes(u.role) && ['For implementation check', 'For verification'].includes(a.stage) && !a.verifier_user_id && a.completed_by !== u.id)));

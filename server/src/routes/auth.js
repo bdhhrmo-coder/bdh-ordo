@@ -27,7 +27,7 @@ r.post('/login', ah(async (req, res) => {
     await c.query('UPDATE users SET last_login_at = now() WHERE id = $1', [u.id]);
     await writeAudit(c, u, { action: 'LOGIN', entity: 'auth', entityId: u.id, target: u.username, ip: clientIp(req), details: remember ? `Remember me (${REMEMBER_DAYS} days)` : '' });
   });
-  res.json({ id: u.id, username: u.username, full_name: u.full_name, position: u.position, role: u.role, must_change_password: u.must_change_password });
+  res.json({ id: u.id, username: u.username, full_name: u.full_name, position: u.position, role: u.role, section_code: u.section_code, must_change_password: u.must_change_password });
 }));
 
 r.post('/logout', ah(async (req, res) => {

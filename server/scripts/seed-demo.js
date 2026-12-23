@@ -72,8 +72,9 @@ const year = new Date().getFullYear();
 const today = day(0);
 const reqs = await qms('GET', '/qms/requirements');
 const eng = (await hr('GET', '/users/directory')).find(u => u.full_name === 'Ely Engineer');
-const calib = reqs.find(r => /calibrat/i.test(r.title));
-if (calib && eng) await (await session('demo.admin'))('PATCH', `/qms/requirements/${calib.id}`, { owner_user_id: eng.id });
+// The Engineering focal person owns every requirement assigned to that role (calibration plan, 30-day check, etc.).
+const admin = await session('demo.admin');
+if (eng) for (const r of reqs.filter(x => /^Engineering focal person/i.test(x.responsible))) await admin('PATCH', `/qms/requirements/${r.id}`, { owner_user_id: eng.id });
 await qms('POST', '/qms/schedule/generate', { year });
 const { lines } = await qms('GET', `/qms/schedule?year=${year}`);
 let i = 0;

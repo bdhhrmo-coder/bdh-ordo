@@ -151,7 +151,7 @@ describe('Risks and Opportunities Register', () => {
     assert.equal((await api('labhead', 'PATCH', `/qms/registers/roa/${ids['RO-002']}`, { occ: 1 })).status, 403);
     assert.equal((await api('labhead', 'PATCH', `/qms/registers/roa/${ids['RO-002']}`, { rtap_status: 'Completed', rtap_done_on: today })).status, 200);
     const g = (await api('labhead', 'GET', `/qms/registers/roa/${ids['RO-002']}`)).body;
-    assert.deepEqual(g.editable, ['rtap_status', 'rtap_done_on', 'opp_status', 'opp_done_on']);
+    assert.deepEqual(g.editable, ['rtap_status', 'rtap_done_on', 'opp_status', 'opp_done_on', 'remarks']);
     assert.ok(!g.calc.flags.includes('RTAP overdue'));
   });
   test('R6 QMS Coordinator, AO/COH and PACD cannot edit; PACD cannot read', async () => {

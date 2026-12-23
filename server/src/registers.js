@@ -206,7 +206,7 @@ export const ROA_SPEC = {
   opp_result: E('Opp. Result', ROA_LISTS.opp_result), remarks: T('Remarks'),
 };
 /** What a Risk Owner (section head) may change on their own entries (decision 1, Dec 21, 2026). */
-export const ROA_OWNER_FIELDS = ['rtap_status', 'rtap_done_on', 'opp_status', 'opp_done_on'];
+export const ROA_OWNER_FIELDS = ['rtap_status', 'rtap_done_on', 'opp_status', 'opp_done_on', 'remarks'];
 
 /** 10 opportunity ratings, each 1-4 or blank; all blank = null. Throws a message string on bad input. */
 export function cleanScores(v) {

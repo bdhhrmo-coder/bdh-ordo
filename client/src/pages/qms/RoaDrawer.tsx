@@ -33,7 +33,7 @@ export default function RoaDrawer({ id, meta, onClose, openAction }: { id: strin
   const saveOwner = async () => {
     setErr('');
     const body: Record<string, string | null> = {};
-    for (const k of meta.ownerFields) if (w[k] !== String((x as unknown as Record<string, unknown>)[k] ?? '')) body[k] = w[k] || null;
+    for (const k of meta.ownerFields) if (w[k] !== String((x as unknown as Record<string, unknown>)[k] ?? '')) body[k] = k === 'remarks' ? w[k] : (w[k] || null);
     try { await api('PATCH', `/qms/registers/roa/${x.id}`, body); toast('Status updated'); reload(); notifyChanged(); } catch (e) { setErr((e as Error).message); }
   };
   const link = async (actionId: string) => {
@@ -101,7 +101,9 @@ export default function RoaDrawer({ id, meta, onClose, openAction }: { id: strin
           <h3 className={`text-sm font-semibold ${INK}`}>Update the status of your actions</h3>
           <p className={`text-xs ${MUTED}`}>Quarterly, within 10 working days after the quarter (AO-03 Step 14). Other changes go through the Document Controller.</p>
           <div className="grid sm:grid-cols-2 gap-3">
-            {meta.ownerFields.map(k => <Field key={k} label={OWNER_LABEL[k] ?? k}>{k.endsWith('_on')
+            {meta.ownerFields.map(k => k === 'remarks'
+              ? <Field key={k} label="Remarks on the status" className="sm:col-span-2" hint="What was done, what is pending, or why it is delayed"><textarea rows={2} className={inputCls()} value={w[k] ?? ''} onChange={e => setW({ ...w, [k]: e.target.value })} /></Field>
+              : <Field key={k} label={OWNER_LABEL[k] ?? k}>{k.endsWith('_on')
               ? <input type="date" className={inputCls()} value={w[k] ?? ''} onChange={e => setW({ ...w, [k]: e.target.value })} />
               : <select className={inputCls()} value={w[k] ?? ''} onChange={e => setW({ ...w, [k]: e.target.value })}><option value="">—</option>{meta.lists.action_status.map(s => <option key={s}>{s}</option>)}</select>}</Field>)}
           </div>

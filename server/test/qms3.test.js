@@ -9,7 +9,7 @@ const { migrate } = await import('../src/migrate.js');
 const { createApp } = await import('../src/index.js');
 const { hashPassword } = await import('../src/auth.js');
 const { verifyChain } = await import('../src/audit.js');
-const { invalidateConfig, todayISO, addWorkdays } = await import('../src/workdays.js');
+const { config, invalidateConfig, todayISO, addWorkdays } = await import('../src/workdays.js');
 const { addCalendarDays } = await import('../src/qms.js');
 const { p3Attention } = await import('../src/routes/qmsP3.js');
 
@@ -173,7 +173,7 @@ describe('Incident Log (confidential)', () => {
     assert.equal(j.calc.reviewLevel, 'Trend/ unit action'); assert.deepEqual(j.calc.flags, []);
     await api('pso', 'PATCH', `/qms/registers/incidents/${ids.i2}`, { severity: 3 });
     const k = (await api('pso', 'GET', `/qms/registers/incidents/${ids.i2}`)).body;
-    assert.equal(k.calc.reviewLevel, 'Unit review'); assert.equal(k.calc.reviewDue, addWorkdays(today, 7, new Set()));
+    assert.equal(k.calc.reviewLevel, 'Unit review'); assert.equal(k.calc.reviewDue, addWorkdays(today, 7, (await config()).holidays));
   });
   test('I4 closing needs the date closed (decision I3); IR year cannot change', async () => {
     assert.equal((await api('pso', 'PATCH', `/qms/registers/incidents/${ids.i2}`, { status: 'Closed' })).status, 400);
