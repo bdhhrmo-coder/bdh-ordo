@@ -15,6 +15,7 @@ import ProjectForm from './pages/projects/ProjectForm';
 import ProjectsPage from './pages/projects/ProjectsPage';
 import QmsPage from './pages/qms/QmsPage';
 import QmsReport from './pages/qms/QmsReport';
+import { INCIDENTS_IN_ORDO } from './pages/qms/IncidentTab';
 import { CatchupPrint, EquipmentPrint, IncidentPrint, KpiPrint, ProvidersPrint, FindingsPrint, LicensesPrint, ObligationsPrint, RoaPrint } from './pages/qms/RegisterPrint';
 import DocumentDrawer from './pages/register/DocumentDrawer';
 import DocumentForm from './pages/register/DocumentForm';
@@ -61,7 +62,7 @@ function Gate() {
           {qms && <Route path="/qms/registers/obligations/print" element={<ObligationsPrint />} />}
           {qms && <Route path="/qms/registers/licenses/print" element={<LicensesPrint />} />}
           {qms && <Route path="/qms/registers/kpis/print" element={<KpiPrint />} />}
-          {qms && <Route path="/qms/registers/incidents/print" element={<IncidentPrint />} />}
+          {qms && INCIDENTS_IN_ORDO && <Route path="/qms/registers/incidents/print" element={<IncidentPrint />} />}
           {qms && <Route path="/qms/registers/equipment/print" element={<EquipmentPrint />} />}
           {qms && <Route path="/qms/registers/providers/print" element={<ProvidersPrint />} />}
           {qms && <Route path="/qms/registers/findings/print" element={<FindingsPrint />} />}

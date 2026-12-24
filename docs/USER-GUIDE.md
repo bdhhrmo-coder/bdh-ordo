@@ -72,10 +72,8 @@ A project with no update for 14 days shows **Not updated** on the AO/COH dashboa
 - Watch **Evaluation due**, **Regulatory documents not valid** and **Contract ends in 30 days**. For a rating below Acceptable, ask the QMS Coordinator to open the SIR and inform the BAC and the COH (Print F01).
 
 ## Patient Safety Officer
-- Log each incident report in **QMS Monitoring > Incident Log > Log incident**. No names. Keep the signed form.
-- Set the severity (the system suggests one from the harm level) and the status. Watch **Review overdue**.
-- For an RCA-level incident, ask the QMS Coordinator to open an SIR titled "Follow-up of IR-...", then **Link SIR** with its ACT number.
-- Each month: **Monthly summary**, **Print summary** (counts only) for the PSC.
+- Incident reports are kept in **Kaagapay** (Incident Reports > Incident Log), not here.
+- For an RCA-level incident, ask the QMS Coordinator to open an SIR titled "Follow-up of IR-...", then type its number as the SIR No. in Kaagapay.
 
 ## Lead, Internal Audit and internal auditors
 - After each closing meeting: **Audit findings > Record finding** for every finding (no names of persons). The action and target date agreed at the closing meeting can be entered at once.

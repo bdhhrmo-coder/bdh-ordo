@@ -1,5 +1,10 @@
 # BDH Ordo release notes
 
+## Unreleased (branch claude/project-thread-7ih6sn)
+- The Incident Log tab, its dashboard count and its line in the quarterly report are hidden: incident reports are kept
+  in Kaagapay only (decision of 2026-12-24). No data or table is removed. Leave `QMS_INCIDENT_PSO` and
+  `QMS_INCIDENT_READERS` blank. The SIR tracker is unchanged.
+
 ## v1.10.0 (not released; branch qms-5, on top of v1.9.0)
 - QMS Monitoring gets the last two registers (rules: `docs/QMS.md`):
   **Audit findings** (AO-08F06: auditors record and verify, section heads enter the action and target date; Overdue,

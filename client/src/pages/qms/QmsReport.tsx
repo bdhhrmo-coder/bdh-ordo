@@ -1,6 +1,7 @@
 // Quarterly (or yearly) QMS monitoring report, for printing. Signatures stay on paper.
 // Draft = live figures. Final = an immutable snapshot (version N) taken when the Coordinator finalized it;
 // a later finalization creates a new version and the earlier one is marked superseded.
+import { INCIDENTS_IN_ORDO } from './IncidentTab';
 import { ArrowLeft, Lock, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -72,12 +73,12 @@ function ReportBody({ d, period, stamp }: { d: Summary; period: string; stamp: R
           <tr><th>Licenses and permits (AO-04F02)</th><td>{d.registers.licenses.current} current · renewal due {d.registers.licenses.due} · renewal overdue {d.registers.licenses.overdue} · filed, awaiting new license {d.registers.licenses.filed} · expired {d.registers.licenses.expired}</td></tr>
         </tbody></table>
       </section>}
-      {d.registers?.kpi && d.registers.incidents && <section className="break-inside-avoid">{n(9, `Quality objectives, KPIs and incidents (as of ${fmtDate(d.registers.asOf)})`)}
+      {d.registers?.kpi && d.registers.incidents && <section className="break-inside-avoid">{n(9, `Quality objectives and KPIs${INCIDENTS_IN_ORDO ? ' and incidents' : ''} (as of ${fmtDate(d.registers.asOf)})`)}
         <table className={T}><tbody>
           <tr><th>KPIs {d.year} (AO-12F01)</th><td>{d.registers.kpi.total} active · met {d.registers.kpi.met} · below target {d.registers.kpi.below} · no data yet {d.registers.kpi.noData} · review needed (AO-12) {d.registers.kpi.reviewNeeded} · results not entered {d.registers.kpi.missing}</td></tr>
-          <tr><th>Incident reports (AO-10F02), counts only</th><td>{d.registers.incidents.thisYear} this year · open {d.registers.incidents.open} · review overdue {d.registers.incidents.reviewOverdue} · sentinel events this year {d.registers.incidents.sentinelThisYear} · needing RCA this year {d.registers.incidents.rcaThisYear}</td></tr>
+          {INCIDENTS_IN_ORDO && <tr><th>Incident reports (AO-10F02), counts only</th><td>{d.registers.incidents.thisYear} this year · open {d.registers.incidents.open} · review overdue {d.registers.incidents.reviewOverdue} · sentinel events this year {d.registers.incidents.sentinelThisYear} · needing RCA this year {d.registers.incidents.rcaThisYear}</td></tr>}
         </tbody></table>
-        <p className="text-[11px] mt-1">Incident details stay with the Patient Safety Officer and the Patient Safety Committee (AO-10).</p>
+        <p className="text-[11px] mt-1">{INCIDENTS_IN_ORDO ? 'Incident details stay with the Patient Safety Officer and the Patient Safety Committee (AO-10).' : 'Incident counts (AO-10): see the Incident Summary in Kaagapay.'}</p>
       </section>}
       {d.registers?.calibration && d.registers.providers && <section className="break-inside-avoid">{n(10, `Calibration and external providers (as of ${fmtDate(d.registers.asOf)})`)}
         <table className={T}><tbody>

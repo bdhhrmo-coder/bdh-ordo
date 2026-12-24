@@ -10,7 +10,7 @@ import { useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { BTN_S, INK, INPUT, MUTED, ROW, SURF, pill } from '../../lib/ui';
-import { incidentAccess } from './IncidentTab';
+import { INCIDENTS_IN_ORDO, incidentAccess } from './IncidentTab';
 import { isManager, KEY_LABEL, manualFull, manualName, monthLabel, pctTone, StageBadge, type Counted, type KeyName, type Requirement, type Summary } from './qmsBits';
 
 export type Go = (tab: 'schedule' | 'actions' | 'requirements' | 'roa' | 'compliance' | 'licenses' | 'kpis' | 'incidents' | 'calibration' | 'providers' | 'findings' | 'competence', filters?: Record<string, string>) => void;
@@ -141,8 +141,8 @@ export default function DashboardTab({ go, openLine, openAction }: { go: Go; ope
         </>}
         {c.kpiBelow != null && <>
           <Stat label={`KPIs below target (${d.registers?.kpi?.total ?? 0} active)`} value={c.kpiBelow} hint={`Review needed (AO-12): ${c.kpiReview ?? 0}`} icon={Activity} alert={!!c.kpiBelow && 'rose'} onClick={() => go('kpis', {})} />
-          <Stat label="Incident reviews overdue" value={c.incidentReviewsOverdue ?? 0} hint={`Open incident reports: ${c.incidentsOpen ?? 0} (counts only)`} icon={ClipboardX}
-            alert={!!c.incidentReviewsOverdue && 'rose'} onClick={canIncidents ? () => go('incidents', {}) : undefined} />
+          {INCIDENTS_IN_ORDO && <Stat label="Incident reviews overdue" value={c.incidentReviewsOverdue ?? 0} hint={`Open incident reports: ${c.incidentsOpen ?? 0} (counts only)`} icon={ClipboardX}
+            alert={!!c.incidentReviewsOverdue && 'rose'} onClick={canIncidents ? () => go('incidents', {}) : undefined} />}
         </>}
         {c.calAttention != null && <>
           <Stat label="Equipment needing calibration" value={c.calAttention} hint={`Due in 30 days, overdue or do not use · ${d.registers?.calibration?.pctCalibrated ?? '—'}% calibrated`} icon={Gauge}

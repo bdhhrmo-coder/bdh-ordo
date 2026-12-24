@@ -182,6 +182,11 @@ QMS Monitoring > **Licenses and permits**. Status is calculated, never typed:
 
 ## Incident Log (AO-10F02 Rev 0) — confidential
 
+> **Hidden since 2026-12-24:** incident reports are kept in Kaagapay only (one log). The tab, the dashboard count and
+> the report line are switched off by `INCIDENTS_IN_ORDO` in `client/src/pages/qms/IncidentTab.tsx`. Leave
+> `QMS_INCIDENT_PSO` and `QMS_INCIDENT_READERS` blank. The table and routes stay, unused. The rest of this section
+> describes how it worked.
+
 - Access (decisions I1, I2): only the PSO logs and updates; PSC members and the COH read; nobody else sees the tab,
   the list or any detail. The QMS dashboard, the menu badge and the quarterly report show counts only. No CSV export.
   The audit trail records the IR No. and the names of the fields changed, never their content.

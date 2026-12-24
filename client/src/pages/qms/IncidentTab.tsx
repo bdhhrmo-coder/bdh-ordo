@@ -17,11 +17,15 @@ import { HistoryList, Info } from './qmsBits';
 import { clip, Flags, INC_STATUS_TONE, type Incident, type IncidentList, type MonthRow } from './registerBits';
 
 const names = (v?: string) => String(v ?? '').split('|').map(s => s.trim().toLowerCase()).filter(Boolean);
+/** Decision of 2026-12-24: incident reports are kept in Kaagapay only, so there is one Incident Log. The tab, its
+ *  dashboard counts and its line in the report are hidden here. Nothing is deleted; true shows them again. */
+export const INCIDENTS_IN_ORDO = false;
 /** Who may open the Incident Log (same rule as the server: the PSO edits; PSC and COH read). */
 export function incidentAccess(username: string | undefined, settings: { key: string; value: string }[] | undefined) {
   const get = (k: string) => names(settings?.find(s => s.key === k)?.value);
   const u = (username ?? '').toLowerCase();
   const pso = !!u && get('QMS_INCIDENT_PSO').includes(u);
+  if (!INCIDENTS_IN_ORDO) return { pso: false, read: false };
   return { pso, read: pso || (!!u && get('QMS_INCIDENT_READERS').includes(u)) };
 }
 
