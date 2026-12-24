@@ -2,10 +2,10 @@
 // RS, ratings and OS are shown as a preview; the server calculates the stored values (src/registers.js).
 import { Save } from 'lucide-react';
 import { useState } from 'react';
-import { Field, Modal, ValidationSummary, inputCls } from '../../components/ui';
+import { CancelButton, Field, Modal, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged } from '../../lib/api';
 import { useSession } from '../../lib/session';
-import { BTN_P, BTN_S, INK, MUTED } from '../../lib/ui';
+import { BTN_P, INK, MUTED } from '../../lib/ui';
 import { CTL, OCC, RatingBadge, SEV, type Roa, type RoaList } from './registerBits';
 
 const TEXT = ['source', 'unit', 'issue', 'comp_status', 'existing_controls', 'risk_type', 'causal_factors', 'risk_desc', 'basis', 'coh_reported_on', 'rtap', 'contingency',
@@ -70,7 +70,7 @@ export default function RoaForm({ edit, meta, onClose, onSaved }: { edit?: Roa; 
 
   return (
     <Modal size="lg" title={edit ? `Edit ${edit.ref_no}` : 'New ROA entry'} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
       <ValidationSummary errors={errors} />
       <p className={`text-xs ${MUTED}`}>No patient or employee names (RA 10173): use positions or case numbers. {edit ? '' : 'New entries start “For validation”; the ROA Team validates them.'}</p>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">

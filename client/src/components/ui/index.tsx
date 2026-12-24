@@ -1,8 +1,9 @@
 // Reusable UI building blocks.
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { BTN_D, BTN_G, BTN_S, FAINT, INK, INPUT, INPUT_ERR, LABEL, MUTED, SURF, TONE } from '../../lib/ui';
 import { initials } from '../../lib/format';
+import { useOverlay, useSavedRow } from '../../lib/overlay';
 
 export type Tone = 'green' | 'blue' | 'amber' | 'rose' | 'gray' | 'brand';
 
@@ -63,6 +64,11 @@ export function Table({ head, children }: { head: ReactNode; children: ReactNode
     </div>
   );
 }
+/** A list row that is tinted briefly after its record is saved. */
+export function Row({ id, className = '', ...rest }: ComponentProps<'tr'> & { id: string }) {
+  const saved = useSavedRow();
+  return <tr {...rest} className={`${className} ${saved(id)}`} />;
+}
 export const TH = ({ children, className = '' }: { children?: ReactNode; className?: string }) =>
   <th className={`px-3 py-2 text-left text-xs font-medium ${MUTED} whitespace-nowrap ${className}`}>{children}</th>;
 export const TD = ({ children, className = '' }: { children?: ReactNode; className?: string }) =>
@@ -121,37 +127,78 @@ export function ValidationSummary({ errors }: { errors: Record<string, string> }
 }
 
 /* ---------- Overlays ---------- */
-function useEsc(onClose: () => void) {
-  useEffect(() => {
-    const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', f);
-    return () => window.removeEventListener('keydown', f);
-  }, [onClose]);
+const CloseForm = createContext<() => void>(() => undefined);
+
+/** Ignores clicks for the first half second, so a double-click can never press a button that has just appeared. */
+function useSettled(shown: boolean) {
+  const since = useRef(0);
+  const was = useRef(false);
+  if (shown && !was.current) since.current = Date.now();
+  was.current = shown;
+  return () => Date.now() - since.current >= 500;
 }
 
-export function Modal({ title, onClose, children, footer, size = 'md' }:
-  { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: 'md' | 'lg' }) {
-  useEsc(onClose);
+/**
+ * Form window. Once anything has been typed or chosen, a click outside, Esc, X or <CancelButton/> asks before
+ * discarding it. A successful save calls onClose directly and is never asked. `locked`: cannot be closed at all.
+ */
+export function Modal({ title, onClose, children, footer, size = 'md', locked }:
+  { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: 'md' | 'lg'; locked?: boolean }) {
+  const typed = useRef(false);
+  const [asking, setAsking] = useState(false);
+  const settled = useSettled(asking);
+  const mark = () => { typed.current = true; };
+  const close = () => { if (locked) return; if (typed.current) setAsking(true); else onClose(); };
+  useOverlay(() => asking ? setAsking(false) : close());
   return (
-    <div className="fixed inset-0 z-[60] flex items-stretch sm:items-center justify-center sm:p-4">
-      <div className="absolute inset-0 bg-black/55 anim-fade" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label={title}
-        className={`relative w-full ${size === 'lg' ? 'sm:max-w-3xl' : 'sm:max-w-lg'} sm:max-h-[92vh] flex flex-col sm:rounded-xl ${SURF} shadow-2xl anim-pop`}>
-        <header className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 className={`font-semibold ${INK}`}>{title}</h2>
-          <button className={BTN_G} onClick={onClose} aria-label="Close"><X className="w-4 h-4" /></button>
-        </header>
-        <div className="p-5 space-y-4 overflow-y-auto flex-1">{children}</div>
-        {footer && <footer className="flex flex-wrap justify-end gap-2 px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-gray-900 sm:rounded-b-xl">{footer}</footer>}
+    <CloseForm.Provider value={close}>
+      <div className="fixed inset-0 z-[60] flex items-stretch sm:items-center justify-center sm:p-4">
+        <div className="absolute inset-0 bg-black/55 anim-fade" onClick={close} />
+        <div role="dialog" aria-modal="true" aria-label={title} onInput={mark} onChange={mark}
+          className={`relative w-full ${size === 'lg' ? 'sm:max-w-3xl' : 'sm:max-w-lg'} sm:max-h-[92vh] flex flex-col sm:rounded-xl ${SURF} shadow-2xl anim-pop`}>
+          <header className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+            <h2 className={`font-semibold ${INK}`}>{title}</h2>
+            {!locked && <button className={BTN_G} onClick={close} aria-label="Close"><X className="w-4 h-4" /></button>}
+          </header>
+          <div className="p-5 space-y-4 overflow-y-auto flex-1">{children}</div>
+          {asking ? (
+            <footer role="alertdialog" aria-label="Discard what you typed?" className="flex flex-wrap items-center gap-2 px-5 py-3 border-t border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 sm:rounded-b-xl">
+              <p className={`flex-1 min-w-[180px] text-sm font-medium ${INK}`}>Discard what you typed? It has not been saved.</p>
+              <button className={BTN_S} autoFocus onClick={() => settled() && setAsking(false)}>Keep editing</button>
+              <button className={BTN_D} onClick={() => settled() && onClose()}>Discard</button>
+            </footer>
+          ) : footer && <footer className="flex flex-wrap justify-end gap-2 px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-gray-900 sm:rounded-b-xl">{footer}</footer>}
+        </div>
       </div>
-    </div>
+    </CloseForm.Provider>
   );
 }
 
+/** The Cancel button of a Modal: asks first if something was typed. */
+export function CancelButton() {
+  return <button className={BTN_S} onClick={useContext(CloseForm)}>Cancel</button>;
+}
+
+/** Side panel. Slides in a short way; on closing, a still copy fades out in 0.12 s while the page is already usable. */
 export function Drawer({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
-  useEsc(onClose);
+  const box = useRef<HTMLDivElement>(null);
+  useOverlay(onClose);
+  useLayoutEffect(() => {
+    const el = box.current;
+    return () => {
+      if (!el?.isConnected || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ghost = el.cloneNode(true) as HTMLElement;
+      ghost.inert = true;
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.style.pointerEvents = 'none';
+      ghost.querySelectorAll('.anim-slide, .anim-fade').forEach(x => x.classList.remove('anim-slide', 'anim-fade'));
+      document.body.append(ghost);
+      ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease-out', fill: 'forwards' });
+      window.setTimeout(() => ghost.remove(), 130);
+    };
+  }, []);
   return (
-    <div className="fixed inset-0 z-50">
+    <div ref={box} className="fixed inset-0 z-50">
       <div className="absolute inset-0 bg-black/50 anim-fade" onClick={onClose} />
       <aside role="dialog" aria-modal="true" aria-label={label}
         className="absolute right-0 top-0 h-full w-full max-w-2xl overflow-y-auto bg-white dark:bg-gray-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl anim-slide">
@@ -161,15 +208,16 @@ export function Drawer({ label, onClose, children }: { label: string; onClose: (
   );
 }
 
-/** Two-step button for destructive or irreversible actions. */
+/** Two-step button for destructive or irreversible actions. A double-click only arms it. */
 export function ConfirmButton({ label, confirmLabel, onConfirm, icon, className = BTN_S, danger = true, disabled }:
   { label: string; confirmLabel: string; onConfirm: () => void; icon?: ReactNode; className?: string; danger?: boolean; disabled?: boolean }) {
   const [armed, setArmed] = useState(false);
+  const settled = useSettled(armed);
   if (!armed) return <button className={className} disabled={disabled} onClick={() => setArmed(true)}>{icon}{label}</button>;
   return (
     <span className="inline-flex gap-1.5">
-      <button className={danger ? BTN_D : className} onClick={() => { onConfirm(); setArmed(false); }}>{confirmLabel}</button>
-      <button className={BTN_S} onClick={() => setArmed(false)}>Cancel</button>
+      <button className={danger ? BTN_D : className} onClick={() => { if (!settled()) return; onConfirm(); setArmed(false); }}>{confirmLabel}</button>
+      <button className={BTN_S} onClick={() => settled() && setArmed(false)}>Cancel</button>
     </span>
   );
 }

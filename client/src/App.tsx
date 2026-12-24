@@ -1,5 +1,5 @@
 // Routes, sign-in gate, and global overlays.
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import ConnectionBanner from './components/layout/ConnectionBanner';
@@ -21,12 +21,13 @@ import DocumentForm from './pages/register/DocumentForm';
 import RegisterPage from './pages/register/RegisterPage';
 
 function Toasts() {
-  const { toasts } = useSession();
+  const { toasts, closeToast } = useSession();
   return (
     <div className="fixed z-[80] bottom-4 right-4 left-4 sm:left-auto flex flex-col gap-2 items-end pointer-events-none" aria-live="polite">
       {toasts.map(t => (
-        <div key={t.id} role="status" className={`pointer-events-auto flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm shadow-lg anim-pop max-w-md ${t.tone === 'ok' ? 'bg-ink text-white dark:bg-pebble dark:text-night' : 'bg-rose-700 text-white'}`}>
-          {t.tone === 'ok' ? <CheckCircle2 className="w-4 h-4 shrink-0 text-pebble dark:text-brand" /> : <AlertCircle className="w-4 h-4 shrink-0" />}{t.text}
+        <div key={t.id} role={t.tone === 'error' ? 'alert' : 'status'} className={`pointer-events-auto flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm shadow-lg anim-pop max-w-md ${t.tone === 'ok' ? 'bg-ink text-white dark:bg-pebble dark:text-night' : 'bg-rose-700 text-white'}`}>
+          {t.tone === 'ok' ? <CheckCircle2 className="w-4 h-4 shrink-0 text-pebble dark:text-brand" /> : <AlertCircle className="w-4 h-4 shrink-0" />}<span>{t.text}</span>
+          {t.tone === 'error' && <button className="press -mr-1.5 rounded p-1 hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Close message" onClick={() => closeToast(t.id)}><X className="w-4 h-4" /></button>}
         </div>
       ))}
     </div>

@@ -3,7 +3,7 @@
 import { ClipboardCheck, FilePlus2, Link2, Pencil, Printer, Save, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Card, ControlNo, Drawer, Empty, Field, Modal, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
+import { Badge, CancelButton, Card, ControlNo, Drawer, Empty, Field, Modal, Row, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -50,7 +50,7 @@ function ObligationForm({ edit, onClose, onSaved }: { edit?: Obligation; onClose
 
   return (
     <Modal size="lg" title={edit ? `Edit obligation No. ${edit.seq}` : 'New compliance obligation'} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
       <ValidationSummary errors={errors} />
       <div className="grid sm:grid-cols-2 gap-3">
         <H>Obligation (AO-04F01)</H>
@@ -94,7 +94,7 @@ function EvaluationForm({ o, onClose, onSaved }: { o: Obligation; onClose: () =>
   };
   return (
     <Modal title={`Quarterly evaluation · No. ${o.seq}`} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><ClipboardCheck className="w-4 h-4" />Record</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><ClipboardCheck className="w-4 h-4" />Record</button></>}>
       <p className={`text-sm ${MUTED}`}>AO-04 Step 5. The quarter is taken from the date evaluated. Each evaluation is kept; the latest one is the current status.</p>
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Status" required><select className={inputCls()} value={v.status} onChange={e => setV({ ...v, status: e.target.value })}><option value="">—</option>
@@ -254,7 +254,7 @@ export default function ComplianceTab({ openAction }: { openAction: (id: string)
         {!rows.length ? <Empty>No obligations match.</Empty> : (
           <Table head={<><TH>No.</TH><TH>Law/ regulation and requirement</TH><TH>Accountability</TH><TH>Latest status</TH><TH>Catch-up</TH><TH>Flags</TH></>}>
             {rows.map(o => (
-              <tr key={o.id} className={`${ROW} cursor-pointer ${o.active ? '' : 'opacity-50'}`} onClick={() => setOpenId(o.id)}>
+              <Row key={o.id} id={o.id} className={`${ROW} cursor-pointer ${o.active ? '' : 'opacity-50'}`} onClick={() => setOpenId(o.id)}>
                 <TD className="tabular-nums">{o.seq}</TD>
                 <TD className="max-w-[440px]"><div className={`text-sm ${INK}`}>{clip(o.law, 100)}</div>{o.requirement && <div className={`text-xs ${MUTED}`}>{clip(o.requirement)}</div>}</TD>
                 <TD className="text-xs max-w-[180px]">{o.accountability}{o.section_code && <div className={MUTED}>{o.section_code}</div>}</TD>
@@ -262,7 +262,7 @@ export default function ComplianceTab({ openAction }: { openAction: (id: string)
                 <TD className="text-xs whitespace-nowrap">{o.catchup_commit ? <>{o.catchup_status ?? '—'}<div className={MUTED}>Commit {fmtDate(o.catchup_commit)}</div></> : '—'}
                   {o.sir_ref && <div className={MUTED}>SIR {o.sir_ref}</div>}</TD>
                 <TD className="max-w-[260px]"><Flags flags={o.flags} /></TD>
-              </tr>))}
+              </Row>))}
           </Table>)}
       </Card>
       {openId && <ObligationDrawer key={openId} id={openId} list={d} onClose={() => setOpenId(null)} openAction={openAction} />}

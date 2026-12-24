@@ -6,16 +6,32 @@ body { -webkit-font-smoothing: antialiased; }
 input, select, textarea { font-size: 16px; }
 @media (min-width: 768px) { input, select, textarea { font-size: 14px; } }
 
-@keyframes slideIn { from { transform: translateX(100%); } to { transform: none; } }
+/*
+ * Motion standard (shared by BDH Ordo, Kaagapay and ER E-Clearance):
+ *  1. Buttons shrink to 97% while pressed.      2. Panels and windows open in 0.2 s or less and close faster.
+ *  3. Pages, tables and charts do not animate.  4. "Reduce motion" on the PC is always respected.
+ * The only extras: the sign-in page entrance (once) and the tint on a record just saved.
+ */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+.press { transition: color .15s ease, background-color .15s ease, border-color .15s ease, transform .15s var(--ease-out); }
+.press:active:not(:disabled) { transform: scale(.97); }
+
+/* The row of the record just saved (lib/overlay.ts) */
+.row-saved { background-color: rgb(186 200 177 / .5); }
+.dark .row-saved { background-color: rgb(123 150 105 / .28); }
+.row-saved-out, .dark .row-saved-out { background-color: transparent; transition: background-color .6s ease; }
+
+@keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 /* Transform only: dialogs stay fully opaque while they animate in. */
 @keyframes pop { from { transform: translateY(8px) scale(.98); } to { transform: none; } }
-.anim-slide { animation: slideIn .2s ease-out; }
+.anim-slide { animation: slideIn .18s var(--ease-out); }
 .anim-fade { animation: fadeIn .15s ease-out; }
-.anim-pop { animation: pop .16s ease-out; }
+.anim-pop { animation: pop .16s var(--ease-out); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .press:active:not(:disabled) { transform: none; }
 }
 
 /* Login page entrance — skipped when the user prefers reduced motion. */

@@ -16,7 +16,7 @@ export const INPUT =
   'placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-moss/40 focus:border-moss disabled:opacity-60';
 export const INPUT_ERR = 'border-rose-500 dark:border-rose-500 focus:ring-rose-500/30';
 
-const BTN = 'inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-moss/60 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap';
+const BTN = 'inline-flex items-center justify-center gap-1.5 rounded-md font-medium press focus:outline-none focus-visible:ring-2 focus-visible:ring-moss/60 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap';
 // Primary: Deep Forest Olive (light) / Sage Moss with dark text (dark) for contrast.
 export const BTN_P = `${BTN} text-sm px-3 py-2 bg-brand text-white hover:bg-brand-600 shadow-sm dark:bg-moss dark:text-night dark:hover:bg-pebble`;
 export const BTN_S = `${BTN} text-sm px-3 py-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-gray-900 text-ink dark:text-slate-100 hover:border-moss hover:bg-slate-50 dark:hover:bg-slate-800`;
@@ -35,6 +35,6 @@ export const TONE: Record<Tone, string> = {
 };
 
 export const pill = (active: boolean) =>
-  `rounded-full px-3 py-1 text-xs font-medium border transition-colors ${active
+  `rounded-full px-3 py-1 text-xs font-medium border press ${active
     ? 'bg-brand border-brand text-white dark:bg-moss dark:border-moss dark:text-night'
     : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-moss'}`;

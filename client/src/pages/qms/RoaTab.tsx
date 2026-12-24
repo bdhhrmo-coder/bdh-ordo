@@ -2,7 +2,7 @@
 import { Download, FilePlus2, Printer, Stamp } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Card, ControlNo, Empty, Field, Modal, TD, TH, Table, inputCls } from '../../components/ui';
+import { Badge, CancelButton, Card, ControlNo, Empty, Field, Modal, Row, TD, TH, Table, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate, fmtTs } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -129,7 +129,7 @@ function Versions({ d }: { d: RoaList }) {
             <TD><Link className={BTN_XS} to={`/qms/registers/roa/print?version=${x.id}`}><Printer className="w-3.5 h-3.5" />Open</Link></TD></tr>)}
         </Table>)}
       {open && <Modal title="Record approved version" onClose={() => setOpen(false)}
-        footer={<><button className={BTN_S} onClick={() => setOpen(false)}>Cancel</button><button className={BTN_P} onClick={record}><Stamp className="w-4 h-4" />Record</button></>}>
+        footer={<><CancelButton /><button className={BTN_P} onClick={record}><Stamp className="w-4 h-4" />Record</button></>}>
         <p className={`text-sm ${MUTED}`}>Saves a fixed copy of all {d.rows.length} entries as they are now, with their calculated ratings.</p>
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label="Register as of" required><input type="date" max={ref?.today} className={inputCls()} value={v.as_of} onChange={e => setV({ ...v, as_of: e.target.value })} /></Field>
@@ -187,7 +187,7 @@ export default function RoaTab({ openAction }: { openAction: (id: string) => voi
         {!rows.length ? <Empty>No entries match.</Empty> : (
           <Table head={<><TH>Ref. No.</TH><TH>Issue and risk</TH><TH>Risk</TH><TH>Opportunity</TH><TH>Action</TH><TH>Flags</TH></>}>
             {rows.map(x => (
-              <tr key={x.id} className={`${ROW} cursor-pointer ${x.validation === 'Dropped' ? 'opacity-50' : ''}`} onClick={() => setOpenId(x.id)}>
+              <Row key={x.id} id={x.id} className={`${ROW} cursor-pointer ${x.validation === 'Dropped' ? 'opacity-50' : ''}`} onClick={() => setOpenId(x.id)}>
                 <TD><ControlNo>{x.ref_no}</ControlNo><div className={`text-[11px] ${MUTED}`}>{x.unit}</div>
                   {x.validation !== 'Validated' && <Badge tone={x.validation === 'For validation' ? 'blue' : 'gray'}>{x.validation}</Badge>}</TD>
                 <TD className="max-w-[420px]"><div className={`text-sm ${INK}`}>{clip(x.issue || x.opp_desc, 90)}</div>{x.risk_desc && <div className={`text-xs ${MUTED}`}>{clip(x.risk_desc)}</div>}</TD>
@@ -196,7 +196,7 @@ export default function RoaTab({ openAction }: { openAction: (id: string) => voi
                 <TD className="whitespace-nowrap">{x.opp_desc ? <><RatingBadge r={x.calc.oppRating} />{x.opp_decision && <div className={`text-[11px] ${MUTED}`}>{x.opp_decision}</div>}</> : <span className={`text-xs ${MUTED}`}>—</span>}</TD>
                 <TD className="text-xs whitespace-nowrap">{x.rtap_status ?? '—'}{x.rtap_target && <div className={MUTED}>Target {fmtDate(x.rtap_target)}</div>}</TD>
                 <TD className="max-w-[260px]"><Flags flags={x.calc.flags} /></TD>
-              </tr>))}
+              </Row>))}
           </Table>)}
       </Card>}
       {openId && <RoaDrawer key={openId} id={openId} meta={d} onClose={() => setOpenId(null)} openAction={openAction} />}

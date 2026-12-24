@@ -2,7 +2,7 @@
 import { BadgeCheck, CalendarPlus, CheckCheck, ClipboardList, Download, FilePlus2, ListChecks, Pencil, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Badge, Card, ControlNo, Empty, Modal, PageHeader, TD, TH, Table, Tabs } from '../../components/ui';
+import { Badge, Card, ControlNo, Empty, Modal, PageHeader, Row, TD, TH, Table, Tabs } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -99,7 +99,7 @@ function Schedule({ openLine }: { openLine: (id: string) => void }) {
       {error ? <Empty>{error}</Empty> : !data ? <Empty>Loading…</Empty> : !data.exists ? <Empty>No schedule for {year} yet.{isManager(me) ? ' Use “Create schedule” above.' : ' The QMS Coordinator creates it.'}</Empty> : !shown.length ? <Empty>No lines match.</Empty> : (
         <Table head={<>{picking && <TH><span className="sr-only">Select</span></TH>}<TH>Code</TH><TH>Activity</TH><TH>Period</TH><TH className="hidden md:table-cell">Responsible</TH><TH>Due</TH><TH>Status</TH><TH className="hidden lg:table-cell">Done</TH></>}>
           {shown.map(l => (
-            <tr key={l.id} className={`${ROW} cursor-pointer ${picked.has(l.id) ? 'bg-pebble/30 dark:bg-moss/10' : ''}`} onClick={() => picking ? (eligible(l) && togglePick(l.id)) : openLine(l.id)}>
+            <Row key={l.id} id={l.id} className={`${ROW} cursor-pointer ${picked.has(l.id) ? 'bg-pebble/30 dark:bg-moss/10' : ''}`} onClick={() => picking ? (eligible(l) && togglePick(l.id)) : openLine(l.id)}>
               {picking && <TD><input type="checkbox" aria-label={`Select ${l.code} ${l.period_label}`} disabled={!eligible(l)} checked={picked.has(l.id)}
                 title={eligible(l) ? '' : l.recorded_by === me?.id ? 'You recorded this; another person must verify it' : 'Only submitted records can be verified'}
                 onClick={e => e.stopPropagation()} onChange={() => togglePick(l.id)} /></TD>}
@@ -111,7 +111,7 @@ function Schedule({ openLine }: { openLine: (id: string) => void }) {
               <TD className="text-sm whitespace-nowrap">{fmtDate(l.due_date)}</TD>
               <TD><LineBadge s={l.status} late={l.late} /></TD>
               <TD className={`hidden lg:table-cell text-xs ${MUTED} whitespace-nowrap`}>{l.done_on ? fmtDate(l.done_on) : ''}</TD>
-            </tr>))}
+            </Row>))}
         </Table>)}
       {data?.exists && <div className={`px-4 py-2.5 text-xs ${MUTED} border-t border-slate-200 dark:border-slate-800`}>{shown.length} of {lines.length} lines</div>}
       {review && (
@@ -160,7 +160,7 @@ function Actions({ openAction }: { openAction: (id: string) => void }) {
       {error ? <Empty>{error}</Empty> : !data ? <Empty>Loading…</Empty> : !shown.length ? <Empty>No items match.</Empty> : (
         <Table head={<><TH>Ref. no.</TH><TH>Title</TH><TH className="hidden md:table-cell">Issued to</TH><TH>Stage</TH><TH>Next due</TH></>}>
           {shown.map(a => (
-            <tr key={a.id} className={`${ROW} cursor-pointer`} onClick={() => openAction(a.id)}>
+            <Row key={a.id} id={a.id} className={`${ROW} cursor-pointer`} onClick={() => openAction(a.id)}>
               <TD><ControlNo>{a.ref_no}</ControlNo><div className={`text-[11px] ${MUTED}`}>{a.kind}{a.sir_no ? ` ${a.sir_no}` : ''}{a.classification ? ` · ${a.classification}` : ''}</div></TD>
               <TD><button className={`text-left text-sm ${INK} hover:underline`} onClick={e => { e.stopPropagation(); openAction(a.id); }}>{a.title}</button>
                 {a.flags.map(f => <div key={f} className="text-xs text-rose-700 dark:text-rose-400">{f}</div>)}
@@ -168,7 +168,7 @@ function Actions({ openAction }: { openAction: (id: string) => void }) {
               <TD className={`hidden md:table-cell text-xs ${MUTED}`}>{a.section_name ?? a.responsible_name}</TD>
               <TD><StageBadge stage={a.stage} overdue={a.overdue} /></TD>
               <TD className="text-sm whitespace-nowrap">{a.next_due ? fmtDate(a.next_due) : '—'}</TD>
-            </tr>))}
+            </Row>))}
         </Table>)}
       {form && <ActionForm onClose={() => setForm(false)} onSaved={openAction} />}
     </Card>
@@ -205,7 +205,7 @@ function Requirements() {
       {error ? <Empty>{error}</Empty> : !data ? <Empty>Loading…</Empty> : (
         <Table head={<><TH>Code</TH><TH>What must be done</TH><TH>How often</TH><TH className="hidden lg:table-cell">Due</TH><TH className="hidden md:table-cell">Responsible</TH><TH /></>}>
           {rows.map(r => (
-            <tr key={r.id} className={r.active ? '' : 'opacity-50'}>
+            <Row key={r.id} id={r.id} className={r.active ? '' : 'opacity-50'}>
               <TD><ControlNo>{r.code}</ControlNo><div className={`text-[11px] ${MUTED}`} title={manualFull(r.manual)}>{manualName(r.manual)}{r.clause ? ` · ${r.clause}` : ''}</div></TD>
               <TD><div className={`text-sm ${INK}`}>{r.title}</div><div className={`text-xs ${MUTED}`}>{r.record_form}</div>{r.notes && <div className={`text-[11px] ${MUTED} italic`}>{r.notes}</div>}</TD>
               <TD className="text-sm">{r.frequency}{r.per_section && <div className={`text-[11px] ${MUTED}`}>each section</div>}</TD>
@@ -217,7 +217,7 @@ function Requirements() {
               <TD className="whitespace-nowrap space-x-1">{is('admin') && <button className={BTN_XS} onClick={() => setEdit(r)}><Pencil className="w-3 h-3" />Edit</button>}
                 {is('admin') && r.active && !r.due_confirmed && <button className={BTN_XS} onClick={() => confirm(r)}><BadgeCheck className="w-3 h-3" />Confirm due date</button>}
                 {!r.active && <Badge>Inactive</Badge>}</TD>
-            </tr>))}
+            </Row>))}
         </Table>)}
       {edit && <RequirementForm edit={edit === 'new' ? undefined : edit} onClose={() => setEdit(null)} />}
     </Card>

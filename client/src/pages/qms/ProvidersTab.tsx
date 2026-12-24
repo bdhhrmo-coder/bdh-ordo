@@ -5,7 +5,7 @@
 import { Download, FilePlus2, Link2, Pencil, Printer, Save, Star, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Card, Drawer, Empty, Field, Modal, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
+import { Badge, CancelButton, Card, Drawer, Empty, Field, Modal, Row, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -46,7 +46,7 @@ function ProviderForm({ edit, onClose, onSaved }: { edit?: Provider; onClose: ()
   };
   return (
     <Modal size="lg" title={edit ? `Edit ${edit.name}` : 'Register a provider'} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
       <ValidationSummary errors={errors} />
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Provider name" required><input className={inputCls()} value={f.name} onChange={set('name')} /></Field>
@@ -86,7 +86,7 @@ function EvaluationForm({ p, criteria, onClose, onSaved }: { p: Provider; criter
   return (
     <Modal size="lg" title={`Evaluate ${p.name}`} onClose={onClose}
       footer={<><span className="mr-auto text-sm">{pv.total != null ? <>Total <b>{pv.total}</b> · <RatingBadge r={pv.rating} /></> : <span className={MUTED}>Score all five criteria</span>}</span>
-        <button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save evaluation</button></>}>
+        <CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save evaluation</button></>}>
       <div className="grid sm:grid-cols-2 gap-3 mb-3">
         <Field label="Evaluation period" required><input placeholder="e.g. 1st Quarter 2027 / PO 2027-014" className={inputCls()} value={w.period} onChange={x => setW({ ...w, period: x.target.value })} /></Field>
         <Field label="Date evaluated" required><input type="date" max={ref?.today} className={inputCls()} value={w.evaluated_on} onChange={x => setW({ ...w, evaluated_on: x.target.value })} /></Field>
@@ -211,14 +211,14 @@ export default function ProvidersTab() {
         {!rows.length ? <Empty>{d.rows.length ? 'No providers match.' : 'No providers registered yet.'}</Empty> : (
           <Table head={<><TH>Provider</TH><TH>End-user unit</TH><TH>Contract end</TH><TH>Latest rating</TH><TH>Next evaluation</TH><TH>Flags</TH></>}>
             {rows.map(p => (
-              <tr key={p.id} className={`${ROW} cursor-pointer`} onClick={() => setOpenId(p.id)}>
+              <Row key={p.id} id={p.id} className={`${ROW} cursor-pointer`} onClick={() => setOpenId(p.id)}>
                 <TD className="max-w-[300px]"><div className={`text-sm ${INK}`}>{p.name}{p.critical && <Badge tone="blue" className="ml-2">Critical</Badge>}</div><div className={`text-[11px] ${MUTED}`}>{p.product_service}</div></TD>
                 <TD className="text-sm">{p.end_user_unit || p.section_name}{p.section_code && <div className={`text-[11px] ${MUTED}`}>{p.section_code}</div>}</TD>
                 <TD className="text-sm whitespace-nowrap">{fmtDate(p.contract_end)}</TD>
                 <TD><RatingBadge r={p.calc.rating} total={p.calc.total} />{p.calc.lastOn && <div className={`text-[11px] ${MUTED}`}>{fmtDate(p.calc.lastOn)}</div>}</TD>
                 <TD className="text-xs">{p.calc.nextText}<div className={MUTED}>at the latest {fmtDate(p.calc.evalDue)}</div></TD>
                 <TD className="max-w-[220px]"><Flags flags={p.calc.flags} /></TD>
-              </tr>))}
+              </Row>))}
           </Table>)}
       </Card>
       {openId && <ProviderDrawer key={openId} id={openId} list={d} onClose={() => { setOpenId(null); reload(); }} />}

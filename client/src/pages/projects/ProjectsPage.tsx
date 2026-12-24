@@ -1,7 +1,7 @@
 import { FolderPlus, Search } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Badge, Card, ControlNo, Empty, PageHeader, Person, ProgressBar, TD, TH, Table } from '../../components/ui';
+import { Badge, Card, ControlNo, Empty, PageHeader, Person, ProgressBar, Row, TD, TH, Table } from '../../components/ui';
 import { useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -41,7 +41,7 @@ export default function ProjectsPage({ onNew }: { onNew: () => void }) {
         {error ? <Empty>{error}</Empty> : !rows.length ? <Empty>{loading ? 'Loading…' : is('lead', 'owner') ? 'No projects are assigned to you yet.' : 'No projects yet.'}</Empty> : (
           <Table head={<><TH>Project</TH><TH className="hidden md:table-cell">Lead</TH><TH className="hidden lg:table-cell">Next milestone</TH><TH className="hidden md:table-cell">Target</TH><TH>Status</TH><TH>Health</TH><TH className="hidden sm:table-cell">Last update</TH><TH>Progress</TH></>}>
             {rows.map(p => (
-              <tr key={p.id} className={ROW}>
+              <Row key={p.id} id={p.id} className={ROW}>
                 <TD className="min-w-[220px]"><Link to={`/projects/${p.id}`} className="block group"><ControlNo>{p.code}</ControlNo><div className={`font-medium group-hover:underline ${INK}`}>{p.title}</div><div className={`text-xs ${MUTED}`}>{p.category}{p.owner_section ? ` · ${p.owner_section}` : ''}</div></Link></TD>
                 <TD className="hidden md:table-cell"><Person name={p.lead_name} /></TD>
                 <TD className={`hidden lg:table-cell text-xs ${MUTED}`}>{p.next_milestone ? <>{p.next_milestone.name}<div>{fmtDate(p.next_milestone.target_date)}</div></> : '—'}</TD>
@@ -50,7 +50,7 @@ export default function ProjectsPage({ onNew }: { onNew: () => void }) {
                 <TD><HealthBadge h={p.health} /></TD>
                 <TD className={`hidden sm:table-cell text-xs whitespace-nowrap ${p.health === 'Not Updated' ? 'text-amber-700 dark:text-amber-300 font-medium' : MUTED}`}>{p.last_update_at ? `${p.days_since_update}d ago` : 'never'}</TD>
                 <TD className="w-36"><ProgressBar value={p.progress} tone={p.health === 'Delayed' ? 'rose' : p.progress === 100 ? 'green' : 'brand'} /></TD>
-              </tr>
+              </Row>
             ))}
           </Table>
         )}

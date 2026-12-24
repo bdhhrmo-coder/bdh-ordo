@@ -1,7 +1,7 @@
 // Administration (admin role): users, deadlines and settings, holidays, offices, number series.
 import { KeyRound, Plus, Save, UserPlus } from 'lucide-react';
 import { useState } from 'react';
-import { Badge, Card, Empty, Field, Modal, PageHeader, TD, TH, Table, Tabs, inputCls } from '../components/ui';
+import { Badge, CancelButton, Card, Empty, Field, Modal, PageHeader, TD, TH, Table, Tabs, inputCls } from '../components/ui';
 import { api, useApi } from '../lib/api';
 import { fmtDate, fmtTs } from '../lib/format';
 import { useSession } from '../lib/session';
@@ -57,7 +57,7 @@ function Users() {
       )}
       <p className={`px-4 py-3 text-xs ${MUTED}`}>Accounts are never deleted; deactivate people who leave. Project leads use the “Project Lead” role and only see their own projects. Section heads and QMS focal persons use “Section head / focal person” with their section: they see only their section’s QMS items and projects they lead.</p>
       {form && (
-        <Modal title="Add user" onClose={() => setForm(null)} footer={<><button className={BTN_S} onClick={() => setForm(null)}>Cancel</button><button className={BTN_P} onClick={create}><UserPlus className="w-4 h-4" />Create</button></>}>
+        <Modal title="Add user" onClose={() => setForm(null)} footer={<><CancelButton /><button className={BTN_P} onClick={create}><UserPlus className="w-4 h-4" />Create</button></>}>
           <Field label="Full name" required><input className={inputCls()} value={form.full_name} onChange={e => setForm({ ...form, full_name: e.target.value })} /></Field>
           <Field label="Position"><input className={inputCls()} value={form.position} onChange={e => setForm({ ...form, position: e.target.value })} /></Field>
           <Field label="Username" required hint="Letters, numbers, dot or dash, e.g. jdelacruz"><input className={inputCls()} value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} /></Field>

@@ -4,7 +4,7 @@
 import { Copy, Download, FilePlus2, Link2, Pencil, Printer, Save, Stamp, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Card, ControlNo, Drawer, Empty, Field, Modal, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
+import { Badge, CancelButton, Card, ControlNo, Drawer, Empty, Field, Modal, Row, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -55,7 +55,7 @@ function KpiForm({ edit, list, onClose, onSaved }: { edit?: Kpi; list: KpiList; 
 
   return (
     <Modal size="lg" title={edit ? `Edit KPI No. ${edit.seq} (${edit.year})` : `New KPI for ${list.year}`} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
       <ValidationSummary errors={errors} />
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Strategic direction" className="sm:col-span-2">{sel('direction', list.lists.direction, '—')}</Field>
@@ -260,7 +260,7 @@ export default function KpiTab({ openAction }: { openAction: (id: string) => voi
         {!rows.length ? <Empty>{d.rows.length ? 'No KPIs match.' : `No KPIs for ${year} yet.`}</Empty> : (
           <Table head={<><TH>No.</TH><TH>Quality objective/ KPI</TH><TH>Owner</TH><TH>Target</TH><TH className="text-right">Q1</TH><TH className="text-right">Q2</TH><TH className="text-right">Q3</TH><TH className="text-right">Q4</TH><TH>Status</TH><TH>Flags</TH></>}>
             {rows.map(k => (
-              <tr key={k.id} className={`${ROW} cursor-pointer ${k.active ? '' : 'opacity-50'}`} onClick={() => setOpenId(k.id)}>
+              <Row key={k.id} id={k.id} className={`${ROW} cursor-pointer ${k.active ? '' : 'opacity-50'}`} onClick={() => setOpenId(k.id)}>
                 <TD className="tabular-nums">{k.seq}</TD>
                 <TD className="max-w-[360px]"><div className={`text-sm ${INK}`}>{k.kpi}</div>{k.direction && <div className={`text-[11px] ${MUTED}`}>{k.direction}</div>}</TD>
                 <TD className="text-xs max-w-[160px]">{k.owner_position || '—'}{k.section_code && <div className={MUTED}>{k.section_code}</div>}</TD>
@@ -268,13 +268,13 @@ export default function KpiTab({ openAction }: { openAction: (id: string) => voi
                 {Q.map(qq => <TD key={qq} className={`text-right tabular-nums text-sm ${k[qq] != null && k.target != null && (k.better === 'Lower' ? k[qq]! > k.target : k[qq]! < k.target) ? 'text-rose-700 dark:text-rose-400 font-semibold' : ''}`}>{fmtNum(k[qq])}</TD>)}
                 <TD><KpiBadge s={k.calc.status} /></TD>
                 <TD className="max-w-[240px]"><Flags flags={k.calc.flags} /></TD>
-              </tr>))}
+              </Row>))}
           </Table>)}
       </Card>}
       {openId && <KpiDrawer key={openId} id={openId} list={d} onClose={() => setOpenId(null)} openAction={openAction} />}
       {adding && <KpiForm list={d} onClose={() => setAdding(false)} onSaved={id => { reload(); setOpenId(id); }} />}
       {approve && <Modal title={`COH approval of the ${year} KPI list`} onClose={() => setApprove(false)}
-        footer={<><button className={BTN_S} onClick={() => setApprove(false)}>Cancel</button><button className={BTN_P} onClick={recordApproval}><Stamp className="w-4 h-4" />Record</button></>}>
+        footer={<><CancelButton /><button className={BTN_P} onClick={recordApproval}><Stamp className="w-4 h-4" />Record</button></>}>
         <p className={`text-sm ${MUTED}`}>AO-12 Step 1: the COH approves the list on paper or by e-signature. Record the date here. After this, a change to a KPI, its formula or target needs the COH's approval again.</p>
         <Field label="Date approved by the COH" required><input type="date" max={ref?.today} className={inputCls()} value={appr.approved_on} onChange={e => setAppr({ ...appr, approved_on: e.target.value })} /></Field>
         {d.approved_on && <Field label="Reason for changing the approval date" required><input className={inputCls()} value={appr.note} onChange={e => setAppr({ ...appr, note: e.target.value })} /></Field>}

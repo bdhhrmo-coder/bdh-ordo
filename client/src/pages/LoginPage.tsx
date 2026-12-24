@@ -40,7 +40,7 @@ function StatusPill({ h }: { h: Health }) {
   }[h];
   return (
     <div role="status" aria-live="polite" className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${cfg.bg} ${cfg.text}`}>
-      <span className={`w-2 h-2 rounded-full ${cfg.dot} ${h === 'ok' ? 'motion-safe:animate-pulse' : ''}`} aria-hidden="true" />{cfg.label}
+      <span className={`w-2 h-2 rounded-full ${cfg.dot}`} aria-hidden="true" />{cfg.label}
     </div>
   );
 }

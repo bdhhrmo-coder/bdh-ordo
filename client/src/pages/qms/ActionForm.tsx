@@ -1,10 +1,10 @@
 // Open (or edit the heading of) a SIR, management review action, change review or other action.
 import { Save } from 'lucide-react';
 import { useState } from 'react';
-import { Field, Modal, ValidationSummary, inputCls } from '../../components/ui';
+import { CancelButton, Field, Modal, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { useSession } from '../../lib/session';
-import { BTN_P, BTN_S, MUTED } from '../../lib/ui';
+import { BTN_P, MUTED } from '../../lib/ui';
 import { KINDS, type Action, type Kind } from './qmsBits';
 
 export interface Person { id: string; full_name: string; position: string; role: string; section_code: string | null; }
@@ -55,7 +55,7 @@ export default function ActionForm({ edit, reissue, preset, onClose, onSaved }: 
 
   return (
     <Modal size="lg" title={edit ? `Edit ${edit.ref_no}` : reissue ? `Re-issue ${reissue.sir_no ?? reissue.ref_no}` : 'New SIR or action'} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
       <ValidationSummary errors={errors} />
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Type" required><select className={inputCls()} value={f.kind} onChange={set('kind')} disabled={!!reissue}>{KINDS.map(k => <option key={k}>{k}</option>)}</select></Field>

@@ -1,5 +1,8 @@
 // Thin fetch wrapper. Every request carries the header the server uses as a CSRF guard.
 import { useCallback, useEffect, useState } from 'react';
+import { markSaved } from './overlay';
+
+const UUID = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i;
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public code?: string) { super(message); }
@@ -31,6 +34,11 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
   if (!res.ok) {
     if (res.status === 401 && path !== '/auth/login' && path !== '/auth/me') window.dispatchEvent(new Event('session-expired'));
     throw new ApiError(res.status, data?.error ?? `Request failed (${res.status}).`, data?.code);
+  }
+  // Remember which record was just saved, so its list row can show it.
+  if ((method === 'POST' || method === 'PATCH') && !path.startsWith('/auth/')) {
+    const id = UUID.exec(String(data?.id ?? ''))?.[0] ?? UUID.exec(path)?.[0];
+    if (id) markSaved(id);
   }
   return data as T;
 }

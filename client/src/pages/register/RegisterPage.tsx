@@ -2,7 +2,7 @@
 import { Download, Printer, RotateCcw, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Badge, Card, ControlNo, Empty, PageHeader, Pagination, SortTH, TD, TH, Table } from '../../components/ui';
+import { Badge, Card, ControlNo, Empty, PageHeader, Pagination, Row, SortTH, TD, TH, Table } from '../../components/ui';
 import { useApi } from '../../lib/api';
 import { DIRECTION, fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -92,7 +92,7 @@ export default function RegisterPage({ onOpen }: { onOpen: (id: string) => void 
               <SortTH k="status" label="Status" sort={sort} setSort={setSort} />
             </>}>
               {shown.map(d => (
-                <tr key={d.id} tabIndex={0} onClick={() => onOpen(d.id)} onKeyDown={e => e.key === 'Enter' && onOpen(d.id)} className={`cursor-pointer ${ROW} focus:outline-none focus:bg-pebble/25 dark:focus:bg-slate-800`}>
+                <Row key={d.id} id={d.id} tabIndex={0} onClick={() => onOpen(d.id)} onKeyDown={e => e.key === 'Enter' && onOpen(d.id)} className={`cursor-pointer ${ROW} focus:outline-none focus:bg-pebble/25 dark:focus:bg-slate-800`}>
                   <TD><ControlNo>{d.control_no}</ControlNo>{d.endorsement_no && <div className={`text-[11px] ${MUTED}`}>{d.endorsement_no}</div>}</TD>
                   <TD className={`text-xs whitespace-nowrap ${MUTED}`}>{fmtDate(d.received_on)}</TD>
                   <TD className="min-w-[240px] max-w-[420px]"><div className={`truncate ${INK}`}>{d.subject}</div><div className={`text-xs ${MUTED}`}>{d.doc_type}{d.office_code ? ` · ${d.office_code}` : ''}</div></TD>
@@ -100,7 +100,7 @@ export default function RegisterPage({ onOpen }: { onOpen: (id: string) => void 
                   <TD className="hidden lg:table-cell">{d.transaction_type ? <Badge tone="blue">{d.transaction_type}{d.classification ? ` · ${d.classification}` : ''}</Badge> : <span className={`text-xs ${MUTED}`}>—</span>}</TD>
                   <TD><DeadlineCell d={d} /></TD>
                   <TD><DocFlags d={d} /></TD>
-                </tr>
+                </Row>
               ))}
             </Table>
           </div>

@@ -1,10 +1,10 @@
 // Add or edit a monitoring requirement (Document Controller only). Saving builds this year's lines.
 import { Save } from 'lucide-react';
 import { useState } from 'react';
-import { Field, Modal, ValidationSummary, inputCls } from '../../components/ui';
+import { CancelButton, Field, Modal, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { useSession } from '../../lib/session';
-import { BTN_P, BTN_S, MUTED } from '../../lib/ui';
+import { BTN_P, MUTED } from '../../lib/ui';
 import type { Person } from './ActionForm';
 import { MONTHS, type Requirement } from './qmsBits';
 
@@ -34,7 +34,7 @@ export default function RequirementForm({ edit, onClose }: { edit?: Requirement;
 
   return (
     <Modal size="lg" title={edit ? `Edit ${edit.code}` : 'New monitoring requirement'} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
       <ValidationSummary errors={errors} />
       <div className="grid sm:grid-cols-3 gap-3">
         <Field label="Manual" required><input className={inputCls()} value={f.manual} onChange={e => setF({ ...f, manual: e.target.value })} /></Field>

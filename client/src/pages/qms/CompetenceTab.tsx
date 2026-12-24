@@ -4,7 +4,7 @@
 // License status, refresher due, competence gap and flags are calculated by the server (src/competence.js), as in F01.
 import { ClipboardPaste, Download, FilePlus2, Pencil, Save, UserCheck, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Badge, Card, Drawer, Empty, Field, Modal, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
+import { Badge, CancelButton, Card, Drawer, Empty, Field, Modal, Row, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate, fmtTs } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -50,7 +50,7 @@ function PersonForm({ p, mode, onClose, onSaved }: { p?: Person; mode: 'add' | '
   };
   return (
     <Modal size="lg" title={mode === 'add' ? 'Add a person' : mode === 'info' ? `Edit ${p?.name}` : `Assess ${p?.name}`} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
       <ValidationSummary errors={errors} />
       {mode !== 'assess' && <div className="grid sm:grid-cols-3 gap-3 mb-4">
         <Field label="Employee No." required><input className={inputCls()} value={f.employee_no} onChange={set('employee_no')} /></Field>
@@ -157,7 +157,7 @@ function StaffListModal({ onClose }: { onClose: () => void }) {
       <ul className={`text-xs ${MUTED} max-h-28 overflow-auto`}>{rows.map(r => <li key={r.employee_no}>{r.employee_no} · {r.name}{r.extra ? ` · ${r.extra}` : ''}</li>)}</ul></div>) : null;
   return (
     <Modal size="lg" title="Paste the monthly staff list" onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_S} onClick={preview} disabled={!text.trim()}>Preview</button>
+      footer={<><CancelButton /><button className={BTN_S} onClick={preview} disabled={!text.trim()}>Preview</button>
         <button className={BTN_P} onClick={apply} disabled={!plan || plan.errors.length > 0}><Save className="w-4 h-4" />Apply</button></>}>
       <p className={`text-sm ${MUTED} mb-2`}>From the Kaagapay staff export in Excel, copy the columns <b>Employee No.</b>, <b>Name</b>, <b>Position</b>, <b>Section</b> (Subay section code) and,
         if available, <b>License expiry</b>, with the header row, and paste them here. People not on the list are marked inactive, never deleted. Assessments already entered are kept.</p>
@@ -196,7 +196,7 @@ function RequirementForm({ r, onClose }: { r?: CompRequirement; onClose: () => v
   };
   return (
     <Modal size="lg" title={r ? `Edit requirements: ${r.position}` : 'Add position requirements'} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Position" required><input className={inputCls()} value={f.position} onChange={set('position')} /></Field>
         <Field label="Unit" required><select className={inputCls()} value={f.section_code} onChange={set('section_code')} disabled={me?.role === 'owner'}><option value="">—</option>
@@ -224,11 +224,11 @@ function RequirementsView({ d }: { d: CompetenceList }) {
       {!d.requirements.length ? <Empty>No position requirements recorded yet.</Empty> : (
         <Table head={<><TH>Position</TH><TH>Unit</TH><TH>Education</TH><TH>License</TH><TH>Training</TH><TH>Critical competencies</TH><TH>Last reviewed</TH><TH /></>}>
           {d.requirements.map(r => (
-            <tr key={r.id} className={`${ROW} ${can(r) ? 'cursor-pointer' : ''}`} onClick={() => can(r) && setEdit(r)}>
+            <Row key={r.id} id={r.id} className={`${ROW} ${can(r) ? 'cursor-pointer' : ''}`} onClick={() => can(r) && setEdit(r)}>
               <TD className={`text-sm ${INK}`}>{r.position}</TD><TD className="text-sm">{r.section_code}</TD><TD className="text-xs max-w-[160px]">{r.education}</TD>
               <TD className="text-xs max-w-[140px]">{r.license}</TD><TD className="text-xs max-w-[180px]">{r.training}</TD>
               <TD className="text-xs max-w-[200px]">{r.critical}{r.refresh_months ? <div className={MUTED}>every {r.refresh_months} months</div> : null}</TD>
-              <TD className="text-sm whitespace-nowrap">{fmtDate(r.last_reviewed)}</TD><TD><Flags flags={r.calc.flags} /></TD></tr>))}
+              <TD className="text-sm whitespace-nowrap">{fmtDate(r.last_reviewed)}</TD><TD><Flags flags={r.calc.flags} /></TD></Row>))}
         </Table>)}
       {edit && <RequirementForm r={edit === 'new' ? undefined : edit} onClose={() => setEdit(null)} />}
     </Card>
@@ -300,12 +300,12 @@ export default function CompetenceTab() {
         {v === 'people' && (!rows.length ? <Empty>{d.rows?.length ? 'No one matches.' : 'No personnel yet. HRMU pastes the staff list from Kaagapay.'}</Empty> : (
           <Table head={<><TH>Name</TH><TH>Position</TH><TH>Unit</TH><TH>License</TH><TH>Refresher due</TH><TH>Competence</TH><TH>Flags</TH></>}>
             {rows.map(p => (
-              <tr key={p.id} className={`${ROW} cursor-pointer`} onClick={() => setOpenId(p.id)}>
+              <Row key={p.id} id={p.id} className={`${ROW} cursor-pointer`} onClick={() => setOpenId(p.id)}>
                 <TD><div className={`text-sm ${INK}`}>{p.name}</div><div className={`text-[11px] ${MUTED}`}>{p.employee_no}</div></TD>
                 <TD className="text-sm">{p.position}</TD><TD className="text-sm">{p.section_code}</TD><TD><LicBadge p={p} /></TD>
                 <TD className="text-sm whitespace-nowrap">{p.calc.refresherDue ? fmtDate(p.calc.refresherDue) : <span className={`text-xs ${MUTED}`}>Not recorded</span>}</TD>
                 <TD><GapBadge g={p.calc.gap} /></TD><TD className="max-w-[220px]"><Flags flags={p.calc.flags} /></TD>
-              </tr>))}
+              </Row>))}
           </Table>))}
       </Card>
       {v === 'sections' && <BySectionView d={d} />}

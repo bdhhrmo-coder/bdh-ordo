@@ -4,7 +4,7 @@
 import { CalendarCheck, FilePlus2, Pencil, Printer, RefreshCw, Save, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Card, Drawer, Empty, Field, Modal, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
+import { Badge, CancelButton, Card, Drawer, Empty, Field, Modal, Row, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -52,7 +52,7 @@ function LicenseForm({ edit, renew, onClose, onSaved }: { edit?: License; renew?
 
   return (
     <Modal size="lg" title={edit ? `Edit ${edit.title}` : renew ? `Record the renewed license: ${renew.title}` : 'New license or permit'} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
       <ValidationSummary errors={errors} />
       {renew && <p className={`text-sm ${MUTED}`}>Enter the details of the new license. Title, agency, section and obligation are copied from {renew.license_no || 'the old license'}; the old one is kept and marked superseded.</p>}
       <div className="grid sm:grid-cols-2 gap-3">
@@ -192,14 +192,14 @@ export default function LicensesTab() {
         {!rows.length ? <Empty>No licenses match.</Empty> : (
           <Table head={<><TH>License or permit</TH><TH>Agency</TH><TH>Expiry</TH><TH>File renewal by</TH><TH>Status</TH><TH>Copy holder</TH></>}>
             {rows.map(l => (
-              <tr key={l.id} className={`${ROW} cursor-pointer ${l.status === 'Superseded' ? 'opacity-50' : ''}`} onClick={() => setOpenId(l.id)}>
+              <Row key={l.id} id={l.id} className={`${ROW} cursor-pointer ${l.status === 'Superseded' ? 'opacity-50' : ''}`} onClick={() => setOpenId(l.id)}>
                 <TD className="max-w-[360px]"><div className={`text-sm ${INK}`}>{l.title}</div><div className={`text-xs ${MUTED}`}>{[l.license_no, l.section_code].filter(Boolean).join(' · ')}</div></TD>
                 <TD className="text-xs max-w-[180px]">{l.agency}</TD>
                 <TD className="whitespace-nowrap text-sm">{l.expiry_date ? fmtDate(l.expiry_date) : '—'}</TD>
                 <TD className="whitespace-nowrap text-sm">{l.renewal_date ? fmtDate(l.renewal_date) : '—'}</TD>
                 <TD className="whitespace-nowrap"><StatusBadge s={l.status} />{l.renewal_filed_on && <div className={`text-[11px] ${MUTED}`}>Filed {fmtDate(l.renewal_filed_on)}</div>}</TD>
                 <TD className="text-xs">{l.copy_holder || '—'}</TD>
-              </tr>))}
+              </Row>))}
           </Table>)}
       </Card>
       {openId && <LicenseDrawer key={openId} id={openId} onClose={() => setOpenId(null)} onOpen={setOpenId} />}

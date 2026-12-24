@@ -1,5 +1,14 @@
 # BDH Ordo release notes
 
+## Next version (number to be set by HRMU; branch ui-safety-motion, on top of v1.10.0)
+- **Typed work is protected:** closing a form by clicking outside, Esc, X or Cancel now asks "Discard what you typed?"
+  if anything was entered. Esc closes only the window on top.
+- **Two-step buttons** (Void, Cancel item) ignore the first half second, so a double-click cannot confirm.
+- **Error messages stay until closed.** They used to disappear after 6 seconds.
+- **The record just saved is highlighted** in its list for about 3 seconds.
+- **Calmer motion** (standard shared with Kaagapay and ER E-Clearance, rules at the top of `client/src/index.css`).
+- Screens only: no migration, no server change, no new packages. Rebuild the client (`npm run build`).
+
 ## v1.10.0 (not released; branch qms-5, on top of v1.9.0)
 - QMS Monitoring gets the last two registers (rules: `docs/QMS.md`):
   **Audit findings** (AO-08F06: auditors record and verify, section heads enter the action and target date; Overdue,

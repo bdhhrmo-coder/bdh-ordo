@@ -1,11 +1,11 @@
 // Create or edit a project (HRMU). Only CQI / Management Committee approved projects are entered.
 import { Save } from 'lucide-react';
 import { useState } from 'react';
-import { Field, Modal, ValidationSummary, inputCls } from '../../components/ui';
+import { CancelButton, Field, Modal, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import type { Project, Role } from '../../lib/types';
-import { BTN_P, BTN_S, MUTED } from '../../lib/ui';
+import { BTN_P, MUTED } from '../../lib/ui';
 
 export default function ProjectForm({ project, onClose, onSaved }: { project?: Project; onClose: () => void; onSaved?: (id: string) => void }) {
   const { ref, toast } = useSession();
@@ -38,7 +38,7 @@ export default function ProjectForm({ project, onClose, onSaved }: { project?: P
 
   return (
     <Modal title={project ? `Edit ${project.code}` : 'New project'} onClose={onClose} size="lg"
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />{project ? 'Save' : 'Create project'}</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />{project ? 'Save' : 'Create project'}</button></>}>
       <ValidationSummary errors={errors} />
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Project title" required error={errors.title} className="sm:col-span-2"><input className={inputCls(errors.title)} value={f.title} onChange={e => set('title', e.target.value)} /></Field>

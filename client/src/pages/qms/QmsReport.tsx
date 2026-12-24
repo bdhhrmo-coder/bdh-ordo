@@ -5,7 +5,7 @@ import { ArrowLeft, Lock, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import seal from '../../assets/bdh-seal.png';
-import { Field, Modal, inputCls } from '../../components/ui';
+import { CancelButton, Field, Modal, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate, fmtTs } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -155,7 +155,7 @@ export default function QmsReport() {
       <ReportBody d={d} period={period} stamp={stamp} />
       {fin && (
         <Modal title={`Finalize the ${period} report`} onClose={() => setFin(false)}
-          footer={<><button className={BTN_S} onClick={() => setFin(false)}>Cancel</button><button className={BTN_P} onClick={finalize}><Lock className="w-4 h-4" />Finalize version {(latest?.version ?? 0) + 1}</button></>}>
+          footer={<><CancelButton /><button className={BTN_P} onClick={finalize}><Lock className="w-4 h-4" />Finalize version {(latest?.version ?? 0) + 1}</button></>}>
           <p className="text-sm">The figures as they are now will be saved as <b>version {(latest?.version ?? 0) + 1}</b>, with this date and time as the data cut-off. A finalized version can never be changed. Records entered later appear only in a new version.</p>
           {latest && <Field label="Reason for a new version" required hint={`Version ${latest.version} was finalized on ${fmtDate(latest.finalized_at)}.`}>
             <input className={inputCls()} value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. late records received from two sections" /></Field>}

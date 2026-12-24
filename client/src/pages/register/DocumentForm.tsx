@@ -2,12 +2,12 @@
 // The server assigns the control number and computes ARTA dates; the form previews them.
 import { Save } from 'lucide-react';
 import { useState } from 'react';
-import { Badge, Field, Modal, ValidationSummary, inputCls } from '../../components/ui';
+import { Badge, CancelButton, Field, Modal, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged } from '../../lib/api';
 import { DIRECTION, fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { CLASSIFICATIONS, DOC_STATUSES, TRANSACTION_TYPES, type Doc } from '../../lib/types';
-import { BTN_P, BTN_S, INK, MUTED } from '../../lib/ui';
+import { BTN_P, INK, MUTED } from '../../lib/ui';
 import { previewDates } from '../../lib/workdays';
 
 type F = {
@@ -72,7 +72,7 @@ export default function DocumentForm({ doc, onClose, onSaved }: { doc?: Doc; onC
 
   return (
     <Modal title={editing ? `Edit ${doc!.control_no}` : 'Register document'} onClose={onClose} size="lg"
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} disabled={busy || !!pacdLocked} onClick={save}><Save className="w-4 h-4" />{busy ? 'Saving…' : editing ? 'Save changes' : 'Register'}</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} disabled={busy || !!pacdLocked} onClick={save}><Save className="w-4 h-4" />{busy ? 'Saving…' : editing ? 'Save changes' : 'Register'}</button></>}>
       <ValidationSummary errors={errors} />
       {!editing && (
         <div className="grid grid-cols-3 gap-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-1 sm:max-w-sm" role="radiogroup" aria-label="Direction">

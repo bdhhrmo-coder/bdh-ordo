@@ -8,7 +8,7 @@
 import { FilePlus2, Link2, Pencil, Printer, Save, ShieldAlert, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Card, ControlNo, Drawer, Empty, Field, Modal, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
+import { Badge, CancelButton, Card, ControlNo, Drawer, Empty, Field, Modal, Row, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -64,7 +64,7 @@ function IncidentForm({ edit, list, onClose, onSaved }: { edit?: Incident; list:
 
   return (
     <Modal size="lg" title={edit ? `Update ${edit.ir_no}` : 'Log an incident report'} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
       <ValidationSummary errors={errors} />
       <p className="mb-3 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-2.5 text-xs text-amber-900 dark:text-amber-200">
         Do not enter names of patients, staff or reporters (RA 10173). The signed incident report form stays with the PSO.</p>
@@ -232,13 +232,13 @@ export default function IncidentTab() {
         {!rows.length ? <Empty>{d.rows.length ? 'No incidents match.' : 'No incidents logged yet.'}</Empty> : (
           <Table head={<><TH>IR No.</TH><TH>Received</TH><TH>Unit</TH><TH>Category</TH><TH>Harm</TH><TH>Review</TH><TH>Status</TH><TH>Flags</TH></>}>
             {rows.map(i => (
-              <tr key={i.id} className={`${ROW} cursor-pointer`} onClick={() => setOpenId(i.id)}>
+              <Row key={i.id} id={i.id} className={`${ROW} cursor-pointer`} onClick={() => setOpenId(i.id)}>
                 <TD><ControlNo>{i.ir_no}</ControlNo></TD><TD className="text-sm whitespace-nowrap">{fmtDate(i.received_on)}</TD><TD className="text-sm">{i.unit}</TD>
                 <TD className="max-w-[260px]"><div className={`text-sm ${INK}`}>{i.category}</div>{i.description && <div className={`text-[11px] ${MUTED}`}>{clip(i.description, 80)}</div>}</TD>
                 <TD className="text-sm">{i.harm}{i.sentinel && <div><Badge tone="rose">Sentinel</Badge></div>}</TD>
                 <TD className="text-xs">{i.calc.reviewLevel}{i.calc.reviewDue && i.status !== 'Closed' && <div className={MUTED}>due {fmtDate(i.calc.reviewDue)}</div>}</TD>
                 <TD><StatusBadge s={i.status} /></TD><TD className="max-w-[200px]"><Flags flags={i.calc.flags} /></TD>
-              </tr>))}
+              </Row>))}
           </Table>)}
       </Card>}
       {openId && <IncidentDrawer key={openId} id={openId} list={d} onClose={() => setOpenId(null)} />}

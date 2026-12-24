@@ -15,6 +15,7 @@ interface Session {
   toggleDark: () => void;
   toasts: Toast[];
   toast: (text: string, tone?: Toast['tone']) => void;
+  closeToast: (id: number) => void;
 }
 const Ctx = createContext<Session | null>(null);
 let seq = 0;
@@ -36,15 +37,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const reloadRef = useCallback(async () => { setRef(await api<Reference>('GET', '/settings/reference')); }, []);
   useEffect(() => { if (me && !me.must_change_password) reloadRef().catch(() => undefined); }, [me, reloadRef]);
 
+  const closeToast = useCallback((id: number) => setToasts(t => t.filter(x => x.id !== id)), []);
+  // Errors stay until closed, so a failed save is never missed; the same error is shown once. Others leave after 3.2 s.
   const toast = useCallback((text: string, tone: Toast['tone'] = 'ok') => {
     const id = ++seq;
-    setToasts(t => [...t, { id, text, tone }]);
-    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), tone === 'error' ? 6000 : 3200);
-  }, []);
+    setToasts(t => [...t.filter(x => tone !== 'error' || x.tone !== 'error' || x.text !== text), { id, text, tone }]);
+    if (tone !== 'error') setTimeout(() => closeToast(id), 3200);
+  }, [closeToast]);
 
   if (!checked) return <div className="min-h-screen grid place-items-center text-sm text-slate-500">Loading…</div>;
   return (
-    <Ctx.Provider value={{ me, setMe, ref, reloadRef, is: (...roles) => !!me && roles.includes(me.role), dark, toggleDark: () => setDark(d => !d), toasts, toast }}>
+    <Ctx.Provider value={{ me, setMe, ref, reloadRef, is: (...roles) => !!me && roles.includes(me.role), dark, toggleDark: () => setDark(d => !d), toasts, toast, closeToast }}>
       {children}
     </Ctx.Provider>
   );

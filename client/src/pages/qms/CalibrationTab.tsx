@@ -5,7 +5,7 @@
 import { Archive, Download, FilePlus2, Link2, Pencil, Printer, Save, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Card, ControlNo, Drawer, Empty, Field, Modal, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
+import { Badge, CancelButton, Card, ControlNo, Drawer, Empty, Field, Modal, Row, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -44,7 +44,7 @@ function EquipmentForm({ edit, list, onClose, onSaved }: { edit?: Equipment; lis
   };
   return (
     <Modal size="lg" title={edit ? `Edit ${edit.equipment_no}` : 'Add equipment to the master list'} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
       <ValidationSummary errors={errors} />
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Equipment no." required hint="As on the equipment label, e.g. ER-BP-01"><input className={inputCls()} value={f.equipment_no} onChange={set('equipment_no')} /></Field>
@@ -182,7 +182,7 @@ function EquipmentDrawer({ id, list, onClose }: { id: string; list: EquipmentLis
       </div>
       {edit && <EquipmentForm edit={e} list={list} onClose={() => setEdit(false)} onSaved={() => reload()} />}
       {retire && <Modal title={`Retire ${e.equipment_no}`} onClose={() => setRetire(false)}
-        footer={<><button className={BTN_S} onClick={() => setRetire(false)}>Cancel</button><button className={BTN_P} onClick={doRetire}><Archive className="w-4 h-4" />Retire</button></>}>
+        footer={<><CancelButton /><button className={BTN_P} onClick={doRetire}><Archive className="w-4 h-4" />Retire</button></>}>
         <p className={`text-sm ${MUTED}`}>For equipment disposed of or permanently out of service. It stays on record with its history but is no longer monitored.</p>
         <Field label="Date retired" required><input type="date" max={ref?.today} className={inputCls()} value={rt.retired_on} onChange={x => setRt({ ...rt, retired_on: x.target.value })} /></Field>
         <Field label="Reason" required><input className={inputCls()} value={rt.retired_reason} onChange={x => setRt({ ...rt, retired_reason: x.target.value })} /></Field>
@@ -235,7 +235,7 @@ export default function CalibrationTab() {
         {!rows.length ? <Empty>{d.rows.length ? 'No equipment matches.' : 'No equipment listed yet.'}</Empty> : (
           <Table head={<><TH>Equipment no.</TH><TH>Equipment</TH><TH>Unit/ location</TH><TH>Check</TH><TH>Last</TH><TH>Next due</TH><TH>Status</TH><TH>Flags</TH></>}>
             {rows.map(e => (
-              <tr key={e.id} className={`${ROW} cursor-pointer`} onClick={() => setOpenId(e.id)}>
+              <Row key={e.id} id={e.id} className={`${ROW} cursor-pointer`} onClick={() => setOpenId(e.id)}>
                 <TD><ControlNo>{e.equipment_no}</ControlNo></TD>
                 <TD className="max-w-[260px]"><div className={`text-sm ${INK}`}>{e.equipment}</div>{e.brand_model && <div className={`text-[11px] ${MUTED}`}>{e.brand_model}</div>}</TD>
                 <TD className="text-sm">{e.location}{e.section_code && <div className={`text-[11px] ${MUTED}`}>{e.section_code}</div>}</TD>
@@ -243,7 +243,7 @@ export default function CalibrationTab() {
                 <TD className="text-sm whitespace-nowrap">{fmtDate(e.calc.lastOn)}</TD>
                 <TD className="text-sm whitespace-nowrap">{fmtDate(e.calc.nextDue)}</TD>
                 <TD><CalBadge s={e.calc.status} /></TD><TD className="max-w-[220px]"><Flags flags={e.calc.flags} /></TD>
-              </tr>))}
+              </Row>))}
           </Table>)}
       </Card>
       <p className={`text-xs ${MUTED}`}>Status as in AO-14F01: Do not use (last result out of calibration), Overdue (next due passed), Due in 30 days, Calibrated, No record (no date or no interval). “% currently calibrated” is the F01 “% on time” figure: calibrated ÷ all items listed.</p>

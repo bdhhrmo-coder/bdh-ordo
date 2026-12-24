@@ -6,7 +6,7 @@
 import { CheckCircle2, Download, FilePlus2, Link2, Pencil, Printer, RotateCcw, Save, Siren, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Card, Drawer, Empty, Field, Modal, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
+import { Badge, CancelButton, Card, Drawer, Empty, Field, Modal, Row, TD, TH, Table, ValidationSummary, inputCls } from '../../components/ui';
 import { api, notifyChanged, useApi } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -51,7 +51,7 @@ function FindingForm({ edit, list, onClose, onSaved }: { edit?: Finding; list: F
   };
   return (
     <Modal size="lg" title={edit ? `Correct ${edit.finding_no}` : 'Record an audit finding'} onClose={onClose}
-      footer={<><button className={BTN_S} onClick={onClose}>Cancel</button><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
+      footer={<><CancelButton /><button className={BTN_P} onClick={save}><Save className="w-4 h-4" />Save</button></>}>
       <ValidationSummary errors={errors} />
       <div className="grid sm:grid-cols-3 gap-3">
         <Field label="Audit" required className="sm:col-span-1"><input className={inputCls()} placeholder="IQA 2027 1st cycle" value={f.audit_title} onChange={set('audit_title')} /></Field>
@@ -227,14 +227,14 @@ export default function FindingsTab() {
         {view === 'list' && (!rows.length ? <Empty>{d.rows.length ? 'No findings match.' : 'No audit findings recorded yet.'}</Empty> : (
           <Table head={<><TH>No.</TH><TH>Finding</TH><TH>Type</TH><TH>Clause</TH><TH>Area</TH><TH>Responsible</TH><TH>Target</TH><TH>Status</TH><TH>Flags</TH></>}>
             {rows.map(f => (
-              <tr key={f.id} className={`${ROW} cursor-pointer`} onClick={() => setOpenId(f.id)}>
+              <Row key={f.id} id={f.id} className={`${ROW} cursor-pointer`} onClick={() => setOpenId(f.id)}>
                 <TD className="font-mono text-xs whitespace-nowrap">{f.finding_no}<div className={MUTED}>{fmtDate(f.audit_date)}</div></TD>
                 <TD className="max-w-[360px]"><div className={`text-sm ${INK}`}>{clip(f.statement, 140)}</div><div className={`text-[11px] ${MUTED}`}>{f.audit_title}</div></TD>
                 <TD><TypeBadge t={f.type} label={d.lists.typeLabel[f.type]} /></TD><TD className="font-mono text-sm">{f.clause}</TD>
                 <TD className="text-sm">{f.area}</TD><TD className="text-sm">{f.section_code}</TD>
                 <TD className="text-sm whitespace-nowrap">{fmtDate(f.target_date)}</TD><TD><StatusBadge f={f} labels={d.lists.statusLabel} /></TD>
                 <TD className="max-w-[200px]"><Flags flags={f.calc.flags} /></TD>
-              </tr>))}
+              </Row>))}
           </Table>))}
       </Card>
       {view === 'summary' && <SummaryView d={d} />}
