@@ -55,8 +55,21 @@ export const Empty = ({ children }: { children: ReactNode }) => <div className={
 
 /* ---------- Tables ---------- */
 export function Table({ head, children }: { head: ReactNode; children: ReactNode }) {
+  // A table wider than the screen can also be scrolled with the arrow keys (it takes keyboard focus only then).
+  const box = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(false);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const check = () => setWide(el.scrollWidth > el.clientWidth + 1);
+    const watch = new ResizeObserver(check);
+    watch.observe(el); if (el.firstElementChild) watch.observe(el.firstElementChild);
+    check();
+    return () => watch.disconnect();
+  }, []);
   return (
-    <div className="overflow-x-auto">
+    <div ref={box} className="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-moss/60"
+      {...(wide ? { tabIndex: 0, role: 'region', 'aria-label': 'Table, scroll sideways to see all columns' } : {})}>
       <table className="w-full text-sm">
         <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60"><tr>{head}</tr></thead>
         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">{children}</tbody>
@@ -69,8 +82,8 @@ export function Row({ id, className = '', ...rest }: ComponentProps<'tr'> & { id
   const saved = useSavedRow();
   return <tr {...rest} className={`${className} ${saved(id)}`} />;
 }
-export const TH = ({ children, className = '' }: { children?: ReactNode; className?: string }) =>
-  <th className={`px-3 py-2 text-left text-xs font-medium ${MUTED} whitespace-nowrap ${className}`}>{children}</th>;
+export const TH = ({ children, className = '', sort }: { children?: ReactNode; className?: string; sort?: 'ascending' | 'descending' }) =>
+  <th aria-sort={sort} className={`px-3 py-2 text-left text-xs font-medium ${MUTED} whitespace-nowrap ${className}`}>{children}</th>;
 export const TD = ({ children, className = '' }: { children?: ReactNode; className?: string }) =>
   <td className={`px-3 py-2.5 align-middle ${className}`}>{children}</td>;
 
@@ -78,8 +91,8 @@ export function SortTH<K extends string>({ k, label, sort, setSort, className = 
   { k: K; label: string; sort: { key: K; dir: 1 | -1 }; setSort: (s: { key: K; dir: 1 | -1 }) => void; className?: string }) {
   const active = sort.key === k;
   return (
-    <TH className={className}>
-      <button className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-slate-100" aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
+    <TH className={className} sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}>
+      <button className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-slate-100"
         onClick={() => setSort({ key: k, dir: active ? (sort.dir === 1 ? -1 : 1) : 1 })}>
         {label}{active && (sort.dir === 1 ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />)}
       </button>
@@ -223,8 +236,14 @@ export function ConfirmButton({ label, confirmLabel, onConfirm, icon, className 
 }
 
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string; count?: number }[]; value: T; onChange: (t: T) => void }) {
+  // Computers: tabs wrap to a second line, so none is hidden past the edge. Phones: one line that scrolls to the open tab.
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const on = list.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (on && list.current) list.current.scrollLeft = on.offsetLeft - list.current.offsetLeft - 16;
+  }, [value]);
   return (
-    <div role="tablist" className="flex gap-1 border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
+    <div ref={list} role="tablist" className="flex gap-1 border-b border-slate-200 dark:border-slate-800 overflow-x-auto md:flex-wrap md:overflow-visible">
       {tabs.map(t => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
           className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px whitespace-nowrap ${value === t.id
@@ -240,7 +259,7 @@ export function ProgressBar({ value, tone = 'brand' }: { value: number; tone?: '
   const color = { brand: 'bg-moss', green: 'bg-brand dark:bg-pebble', rose: 'bg-rose-600', amber: 'bg-amber-500' }[tone];
   return (
     <div className="flex items-center gap-2 min-w-[90px]">
-      <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+      <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden" role="progressbar" aria-label="Progress" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
         <div className={`h-full ${color}`} style={{ width: `${value}%` }} />
       </div>
       <span className={`text-xs tabular-nums ${MUTED} w-9 text-right`}>{value}%</span>

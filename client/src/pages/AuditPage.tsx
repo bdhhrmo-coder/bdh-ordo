@@ -55,7 +55,7 @@ export default function AuditPage() {
                 <TD><div className={`text-xs font-medium ${INK}`}>{a.username}</div><div className={`text-[11px] ${MUTED}`}>{a.role}</div></TD>
                 <TD><Badge tone="brand" className="font-mono !text-[10px]">{a.action}</Badge></TD>
                 <TD className={`text-xs ${INK} min-w-[160px]`}>{a.target}{a.details && <div className={MUTED}>{a.details}</div>}</TD>
-                <TD className={`hidden lg:table-cell text-xs ${MUTED} max-w-[380px]`}>{a.prev ? <><span className="line-through opacity-70">{show(a.prev)}</span><br /></> : null}{show(a.next)}</TD>
+                <TD className={`hidden lg:table-cell text-xs ${MUTED} max-w-[380px]`}>{a.prev ? <><span className="line-through">{show(a.prev)}</span><br /></> : null}{show(a.next)}</TD>
                 <TD className={`hidden xl:table-cell text-xs font-mono ${MUTED}`}>{a.ip}</TD>
               </tr>
             ))}

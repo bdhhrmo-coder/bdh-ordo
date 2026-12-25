@@ -7,6 +7,10 @@
 - **Error messages stay until closed.** They used to disappear after 6 seconds.
 - **The record just saved is highlighted** in its list for about 3 seconds.
 - **Calmer motion** (standard shared with Kaagapay and ER E-Clearance, rules at the top of `client/src/index.css`).
+- **QMS Monitoring: every tab is visible** on a computer screen. Half of them used to be hidden past the right edge.
+- **Document history in plain words** ("Status changed" instead of STATUS_CHANGED; the Audit Trail keeps the exact codes).
+- **Easier to read and use:** stronger text contrast, no sideways page scrolling on phones, wide tables scroll with the
+  arrow keys, sorted columns and progress bars are announced by screen readers (branch ui-design-skills).
 - Screens only: no migration, no server change, no new packages. Rebuild the client (`npm run build`).
 
 ## v1.10.0 (not released; branch qms-5, on top of v1.9.0)

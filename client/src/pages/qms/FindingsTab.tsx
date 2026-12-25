@@ -211,7 +211,7 @@ export default function FindingsTab() {
         <div className="flex flex-wrap items-center gap-2 p-3">
           <div className="inline-flex rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden text-sm">
             {([['list', 'Findings'], ['summary', 'Summary and area scores']] as const).map(([v, l]) => <button key={v} onClick={() => setView(v)}
-              className={`px-3 py-1.5 ${view === v ? 'bg-moss text-white' : `${INK} hover:bg-slate-50 dark:hover:bg-slate-800`}`}>{l}</button>)}</div>
+              className={`px-3 py-1.5 ${view === v ? 'bg-brand text-white dark:bg-moss dark:text-night' : `${INK} hover:bg-slate-50 dark:hover:bg-slate-800`}`}>{l}</button>)}</div>
           {view === 'list' ? <>
             <input aria-label="Search" placeholder="Search no., finding, area, clause" className={`${INPUT} !w-60 !py-1.5`} value={q} onChange={x => setQ(x.target.value)} />
             <select aria-label="Show" className={`${INPUT} !w-auto !py-1.5`} value={show} onChange={x => setShow(x.target.value)}>

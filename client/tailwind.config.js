@@ -7,7 +7,7 @@ const sage = {
   200: '#D8E0D4', // light borders
   300: '#BFCAB9',
   400: '#9FB0A3', // dark-mode secondary text
-  500: '#5F7672', // faint text (Slate Sage, darkened for AA contrast)
+  500: '#576D69', // faint text and placeholders (Slate Sage, darkened: 4.5:1 also on tinted panels)
   600: '#4F635E', // muted text
   700: '#3A4836',
   800: '#263329', // dark borders

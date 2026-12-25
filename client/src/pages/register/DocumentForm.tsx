@@ -98,7 +98,7 @@ export default function DocumentForm({ doc, onClose, onSaved }: { doc?: Doc; onC
         <fieldset className="rounded-lg border border-pebble dark:border-moss/40 bg-pebble/25 dark:bg-moss/10 p-3.5 space-y-3">
           <legend className="px-1.5 text-xs font-semibold text-brand dark:text-pebble">ARTA (RA 11032)</legend>
           <div className="grid sm:grid-cols-3 gap-3">
-            <Field label="Transaction type" hint="Leave blank if outside ARTA scope"><select className={inputCls()} value={f.transaction_type} onChange={e => set('transaction_type', e.target.value)}>
+            <Field label="Transaction type" hint="Keep Not ARTA-covered if ARTA does not apply"><select className={inputCls()} value={f.transaction_type} onChange={e => set('transaction_type', e.target.value)}>
               <option value="">Not ARTA-covered</option>{TRANSACTION_TYPES.map(t => <option key={t}>{t}</option>)}</select></Field>
             {f.transaction_type && f.transaction_type !== 'Complaint' && (
               <Field label="Classification" required error={errors.classification}><select className={inputCls(errors.classification)} value={f.classification} onChange={e => set('classification', e.target.value)}>

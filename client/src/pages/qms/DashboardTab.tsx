@@ -38,7 +38,7 @@ function Stat({ label, value, hint, icon: Icon, alert, onClick }:
 /** Area heading: number, title and the time frame it covers. */
 const AreaHead = ({ n, title, frame }: { n: number; title: string; frame: string }) => (
   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 mb-2 mt-6 first:mt-0">
-    <h2 className={`text-base font-semibold ${INK}`}><span className="text-moss">{n}.</span> {title}</h2>
+    <h2 className={`text-base font-semibold ${INK}`}><span className={MUTED}>{n}.</span> {title}</h2>
     <span className={`text-xs ${MUTED}`}>{frame}</span>
   </div>
 );

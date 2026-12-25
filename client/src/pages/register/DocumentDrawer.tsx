@@ -16,6 +16,10 @@ const LABELS: Record<string, string> = {
   transaction_type: 'Transaction', classification: 'Class', referred_to: 'Referred to', referral_date: 'Referral date', endorsement_no: 'Endorsement No.',
   action_taken: 'Action taken', remarks: 'Remarks', confidential: 'Confidential', office_code: 'Office', sender: 'From', addressee: 'To', doc_type: 'Type', clock_start: 'Clock start'
 };
+// History in plain words; the exact code stays in the tooltip and in the Audit Trail.
+const ACTIONS: Record<string, string> = {
+  DOC_REGISTERED: 'Registered', DOC_UPDATED: 'Edited', DOC_VOIDED: 'Voided', STATUS_CHANGED: 'Status changed', ENDORSEMENT_ISSUED: 'Endorsement issued'
+};
 const show = (v: unknown) => v === null || v === '' ? '—' : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v);
 
 export default function DocumentDrawer({ id, onClose }: { id: string; onClose: () => void }) {
@@ -110,7 +114,7 @@ export default function DocumentDrawer({ id, onClose }: { id: string; onClose: (
               <ol className="relative space-y-3 border-l-2 border-pebble dark:border-slate-800 ml-1.5">
                 {d.history.map((h, i) => (
                   <li key={i} className="text-sm pl-4 relative before:absolute before:-left-[7px] before:top-1.5 before:w-3 before:h-3 before:rounded-full before:bg-moss before:ring-2 before:ring-white dark:before:ring-gray-900">
-                    <div className="flex flex-wrap items-center gap-2"><Badge tone="brand" className="font-mono !text-[10px]">{h.action}</Badge><span className={INK}>{h.username}</span><span className={`text-xs ${MUTED}`}>{fmtTs(h.ts)}</span></div>
+                    <div className="flex flex-wrap items-center gap-2"><span title={h.action}><Badge tone="brand">{ACTIONS[h.action] ?? h.action}</Badge></span><span className={INK}>{h.username}</span><span className={`text-xs ${MUTED}`}>{fmtTs(h.ts)}</span></div>
                     {h.next && <ul className={`text-xs mt-0.5 ${MUTED}`}>{Object.keys(h.next).map(k => <li key={k}>{LABELS[k] ?? k}: {h.prev ? `${show(h.prev[k])} → ` : ''}{show(h.next![k])}</li>)}</ul>}
                     {h.details && <div className={`text-xs ${FAINT}`}>{h.details}</div>}
                   </li>

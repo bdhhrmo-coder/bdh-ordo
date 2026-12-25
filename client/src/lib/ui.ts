@@ -13,7 +13,7 @@ export const DIVIDE = 'divide-y divide-slate-100 dark:divide-slate-800';
 
 export const INPUT =
   'w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-ink dark:text-slate-50 ' +
-  'placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-moss/40 focus:border-moss disabled:opacity-60';
+  'placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-moss/40 focus:border-moss disabled:opacity-60 max-w-full';
 export const INPUT_ERR = 'border-rose-500 dark:border-rose-500 focus:ring-rose-500/30';
 
 const BTN = 'inline-flex items-center justify-center gap-1.5 rounded-md font-medium press focus:outline-none focus-visible:ring-2 focus-visible:ring-moss/60 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap';

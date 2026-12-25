@@ -286,7 +286,7 @@ export default function CompetenceTab() {
       <Card>
         <div className="flex flex-wrap items-center gap-2 p-3">
           <div className="inline-flex rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden text-sm">
-            {views.map(([k, l]) => <button key={k} onClick={() => setView(k)} className={`px-3 py-1.5 ${v === k ? 'bg-moss text-white' : `${INK} hover:bg-slate-50 dark:hover:bg-slate-800`}`}>{l}</button>)}</div>
+            {views.map(([k, l]) => <button key={k} onClick={() => setView(k)} className={`px-3 py-1.5 ${v === k ? 'bg-brand text-white dark:bg-moss dark:text-night' : `${INK} hover:bg-slate-50 dark:hover:bg-slate-800`}`}>{l}</button>)}</div>
           {v === 'people' && <>
             <input aria-label="Search" placeholder="Search name, employee no., position" className={`${INPUT} !w-60 !py-1.5`} value={q} onChange={x => setQ(x.target.value)} />
             <select aria-label="Show" className={`${INPUT} !w-auto !py-1.5`} value={show} onChange={x => setShow(x.target.value)}>

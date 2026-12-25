@@ -34,7 +34,7 @@ function useHealth(): Health {
 
 function StatusPill({ h }: { h: Health }) {
   const cfg = {
-    checking: { dot: 'bg-slate-400', text: 'text-[#64748B]', bg: 'bg-white border-[#E2E8F0]', label: 'Checking system status…' },
+    checking: { dot: 'bg-slate-400', text: 'text-[#526075]', bg: 'bg-white border-[#E2E8F0]', label: 'Checking system status…' },
     ok: { dot: 'bg-[#22A06B]', text: 'text-[#166A47]', bg: 'bg-[#22A06B]/10 border-[#22A06B]/25', label: 'System operational' },
     down: { dot: 'bg-rose-600', text: 'text-rose-700', bg: 'bg-rose-50 border-rose-200', label: 'System unavailable — use the paper register' }
   }[h];
@@ -60,7 +60,7 @@ function Wordmark({ compact }: { compact?: boolean }) {
 
 function Footer({ onDark }: { onDark: boolean }) {
   return (
-    <div className={`text-[11px] leading-relaxed ${onDark ? 'text-white/60' : 'text-[#64748B]'}`}>
+    <div className={`text-[11px] leading-relaxed ${onDark ? 'text-white/60' : 'text-[#526075]'}`}>
       <div className={`flex items-center gap-2 text-xs font-bold tracking-wide ${onDark ? 'text-white/90' : 'text-[#142B49]'}`}>
         <span className="w-1 h-4 rounded-full bg-[#22A06B]" aria-hidden="true" />BATARAZA DISTRICT HOSPITAL</div>
       <p className="mt-1">© {YEAR} Bataraza District Hospital. All Rights Reserved.</p>
@@ -148,12 +148,12 @@ export default function LoginPage() {
             <div className="lg:hidden mb-4"><StatusPill h={health} /></div>
             <span className="block w-10 h-1 rounded-full bg-[#22A06B] mb-4" aria-hidden="true" />
             <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#0F172A]">Welcome to BDH ORDO</h1>
-            <p className="mt-1 text-sm text-[#64748B]">Sign in using your hospital-issued account.</p>
+            <p className="mt-1 text-sm text-[#526075]">Sign in using your hospital-issued account.</p>
 
             <div className="mt-6">
               <label htmlFor="u" className="block text-sm font-medium text-[#0F172A] mb-1.5">Username</label>
               <div className="relative">
-                <User className="w-[18px] h-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                <User className="w-[18px] h-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-[#526075]" aria-hidden="true" />
                 <input id="u" autoFocus autoComplete="username" placeholder="Enter your username" value={username}
                   onChange={e => { setUsername(e.target.value); setErrors({ ...errors, u: undefined, server: undefined }); }}
                   aria-invalid={!!errors.u} aria-describedby={errors.u ? 'u-err' : undefined}
@@ -169,13 +169,13 @@ export default function LoginPage() {
                   className="text-sm font-medium text-[#2563EB] hover:text-[#1D4ED8] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 rounded">Forgot password?</button>
               </div>
               <div className="relative">
-                <Lock className="w-[18px] h-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                <Lock className="w-[18px] h-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-[#526075]" aria-hidden="true" />
                 <input id="p" type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" value={password}
                   onChange={e => { setPassword(e.target.value); setErrors({ ...errors, p: undefined, server: undefined }); }}
                   aria-invalid={!!errors.p} aria-describedby={errors.p ? 'p-err' : undefined}
                   className={`${FIELD} pr-11 ${errors.p ? 'border-rose-500' : 'border-[#E2E8F0]'}`} />
                 <button type="button" onClick={() => setShow(s => !s)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40">
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 rounded-md text-[#526075] hover:text-[#0F172A] hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40">
                   {show ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
                 </button>
               </div>
@@ -186,7 +186,7 @@ export default function LoginPage() {
               <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)}
                 className="mt-0.5 w-4 h-4 rounded border-[#CBD5E1] accent-[#2563EB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40" />
               <span className="text-sm text-[#0F172A]">Remember me
-                <span className="block text-xs text-[#64748B]">Keeps you signed in on this computer for 7 days. Leave it unticked on shared computers.</span></span>
+                <span className="block text-xs text-[#526075]">Keeps you signed in on this computer for 7 days. Leave it unticked on shared computers.</span></span>
             </label>
 
             {errors.server && <p role="alert" className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{errors.server}</p>}
@@ -209,7 +209,7 @@ export default function LoginPage() {
           {FEATURES.map(f => (
             <li key={f.t} className="flex items-start gap-3">
               <span className="grid place-items-center w-9 h-9 shrink-0 rounded-lg bg-[#142B49]/[0.07]"><f.icon className="w-[18px] h-[18px] text-[#142B49]" /></span>
-              <div><div className="text-sm font-semibold text-[#0F172A]">{f.t}</div><div className="text-xs text-[#64748B]">{f.d}</div></div>
+              <div><div className="text-sm font-semibold text-[#0F172A]">{f.t}</div><div className="text-xs text-[#526075]">{f.d}</div></div>
             </li>
           ))}
         </ul>
