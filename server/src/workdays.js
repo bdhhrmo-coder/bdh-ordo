@@ -4,10 +4,10 @@ import { query } from './db.js';
 let cache = null;
 let cacheAt = 0;
 
-/** Settings and holidays, cached for 60 s (refreshed immediately after admin edits). */
-export async function config() {
+/** Settings and holidays, cached for 60 s (refreshed immediately after admin edits). Inside tx() pass its client. */
+export async function config(client = { query }) {
   if (cache && Date.now() - cacheAt < 60_000) return cache;
-  const [s, h] = await Promise.all([query('SELECT key, value FROM settings'), query('SELECT day FROM holidays')]);
+  const [s, h] = await Promise.all([client.query('SELECT key, value FROM settings'), client.query('SELECT day FROM holidays')]);
   cache = { settings: Object.fromEntries(s.rows.map(r => [r.key, r.value])), holidays: new Set(h.rows.map(r => r.day)) };
   cacheAt = Date.now();
   return cache;

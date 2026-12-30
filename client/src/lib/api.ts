@@ -26,7 +26,7 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
     setServerDown(true);
     throw new ApiError(0, 'Cannot reach the server. Nothing was saved. Keep this window open and try again, or use the paper register.');
   }
-  setServerDown(false);
+  setServerDown(res.status === 503);
   const data = res.headers.get('content-type')?.includes('json') ? await res.json() : null;
   if (!res.ok) {
     if (res.status === 401 && path !== '/auth/login' && path !== '/auth/me') window.dispatchEvent(new Event('session-expired'));

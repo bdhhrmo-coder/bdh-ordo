@@ -61,12 +61,12 @@ r.patch('/:id', ah(async (req, res) => {
   }, { partial: true });
   if ('section_code' in b) b.section_code = b.section_code ? b.section_code.toUpperCase() : null;
   await checkSection(b.section_code);
-  const before = (await query(`SELECT ${FIELDS} FROM users WHERE id = $1`, [req.params.id])).rows[0];
-  if (!before) throw notFound('User not found.');
   if (req.params.id === req.user.id && (b.active === false || (b.role && b.role !== 'admin'))) throw bad('You cannot deactivate yourself or remove your own admin role.');
-  const after = { ...before, ...b };
-  if (after.role === 'owner' && !after.section_code) throw bad('A section head account needs a section.');
   const user = await tx(async c => {
+    const before = (await c.query(`SELECT ${FIELDS} FROM users WHERE id = $1 FOR UPDATE`, [req.params.id])).rows[0];
+    if (!before) throw notFound('User not found.');
+    const after = { ...before, ...b };
+    if (after.role === 'owner' && !after.section_code) throw bad('A section head account needs a section.');
     const { rows } = await c.query(`UPDATE users SET full_name=$1, position=$2, role=$3, active=$4, section_code=$5 WHERE id=$6 RETURNING ${FIELDS}`,
       [after.full_name, after.position, after.role, after.active, after.section_code, req.params.id]);
     if (!after.active) await c.query('DELETE FROM sessions WHERE user_id = $1', [req.params.id]);

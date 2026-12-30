@@ -152,7 +152,7 @@ r.post('/requirements/:id/confirm-due', requireRole('admin'), ah(async (req, res
 
 /** New due dates for a requirement's open lines (lines moved by hand keep their date). */
 async function recomputeDues(c, q) {
-  const cfg = await config();
+  const cfg = await config(c);
   const { rows } = await c.query(
     `SELECT id, year, period, due_date FROM qms_schedule
       WHERE requirement_id = $1 AND done_on IS NULL AND NOT not_applicable AND NOT due_moved`, [q.id]);
@@ -178,7 +178,7 @@ async function sectionsFor(c, q) {
 
 /** Create the missing lines of a year (all active requirements, or one). Existing lines are never changed. */
 export async function buildSchedule(c, actor, year, requirementId = null) {
-  const cfg = await config();
+  const cfg = await config(c);
   const { rows: reqs } = await c.query(
     `SELECT * FROM qms_requirements WHERE active ${requirementId ? 'AND id = $1' : ''}`, requirementId ? [requirementId] : []);
   let created = 0;
@@ -529,7 +529,7 @@ r.patch('/actions/:id', ah(async (req, res) => {
   await tx(async c => {
     const before = await actionFor(c, req.user, req.params.id, true);
     if (req.user.role === 'owner' && !isMine(req.user, before)) throw forbidden('Only the responsible section updates this item.');
-    if (before.cancelled || ACTION_CLOSED.has(actionState(before, todayISO(), (await config()).holidays).stage)) throw bad('This item is closed and can no longer be changed.');
+    if (before.cancelled || ACTION_CLOSED.has(actionState(before, todayISO(), (await config(c)).holidays).stage)) throw bad('This item is closed and can no longer be changed.');
     if (before.impl_result === 'Implemented' && ('completed_on' in b || 'committed_date' in b)) throw bad('Implementation is already verified; dates can no longer be changed.');
     const after = { ...before, ...b };
     // Moving an agreed completion date is an extension: only the QMS Coordinator or Document Controller, with a reason.
@@ -568,7 +568,7 @@ r.post('/actions/:id/verify', ah(async (req, res) => {
     const a = await actionFor(c, req.user, req.params.id, true);
     if (!MANAGERS.includes(req.user.role) && a.verifier_user_id !== req.user.id) throw forbidden('Only the QMS Coordinator or the assigned verifier can verify.');
     if (a.completed_by === req.user.id || a.responsible_user_id === req.user.id) throw forbidden('You completed or are responsible for this item, so another person must verify it.');
-    const st = actionState(a, today, (await config()).holidays);
+    const st = actionState(a, today, (await config(c)).holidays);
     if (!st.open) throw bad('This item is already closed.');
     if (b.stage === 'implementation') {
       if (!['Implemented', 'Not implemented'].includes(b.result)) throw bad('Choose Implemented or Not implemented.');

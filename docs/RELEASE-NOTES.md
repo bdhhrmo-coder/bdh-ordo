@@ -1,5 +1,8 @@
 # BDH Ordo release notes
 
+## v1.10.1 (December 30, 2026; not released)
+- Contains all v1.5.5 corrections below, and the same corrections in QMS Monitoring. No migration.
+
 ## v1.10.0 (not released; branch qms-5, on top of v1.9.0)
 - QMS Monitoring gets the last two registers (rules: `docs/QMS.md`):
   **Audit findings** (AO-08F06: auditors record and verify, section heads enter the action and target date; Overdue,
@@ -88,6 +91,17 @@
 - Migrations `004_qms.sql`, `005_qms_requirements.sql`. **New tables**: hardened installs must run
   `GRANT SELECT, INSERT, UPDATE ON qms_requirements, qms_schedule, qms_actions TO ordo_app;` as `ordo_owner` after migrating.
 - `npm run seed-demo` now also loads QMS demo data (training databases only).
+
+## v1.5.5 (December 30, 2026)
+Corrections from the go-live tests. No new screen, rule, setting, table or package; no migration.
+- **System freeze:** when about ten people pressed Register or Save at the same moment, the system could stop answering until it was restarted. Corrected.
+- **Work undone by an old form:** if two people had the same record open, the second to save could undo the first one's release or acknowledgement without a warning. The second person now sees a message and nothing is overwritten.
+- **Office left blank:** a record with no responsible office, or a project with no owner section, could not be saved ("Something went wrong on the server"). Corrected.
+- **Database restart:** a restart of PostgreSQL stopped the BDH Ordo program. It now keeps running, shows the red banner, and continues when the database is back.
+- **Same-moment changes:** two people changing the same milestone, task or user account at once now both keep their change; nothing can be added to a project after it is cancelled or closed.
+- **Error log** no longer prints the contents of a record.
+- **Backup:** an unfinished backup file is named INCOMPLETE. Copy the new `backup.bat` and set your paths again.
+- **New check for ICTU:** `npm run server-check` (see DEPLOYMENT.md, section 10).
 
 ## v1.5.4 (December 16, 2026)
 - The email matrix importer (`scripts/import_email_matrix.py`) also reads the Matrix in the BDH manual format (BDH-ADM-ARTA-01 Rev. 1, 42 pages). No change to the running system.

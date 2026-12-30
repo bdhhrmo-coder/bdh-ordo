@@ -59,7 +59,7 @@ export default function DocumentForm({ doc, onClose, onSaved }: { doc?: Doc; onC
     };
     if (!editing) body.direction = f.direction;
     if (editing) Object.assign(body, {
-      clock_start: f.clock_start || null, status: f.status, acknowledged_on: f.acknowledged_on || null, action_taken: f.action_taken,
+      seen_updated_at: doc!.updated_at ?? null, clock_start: f.clock_start || null, status: f.status, acknowledged_on: f.acknowledged_on || null, action_taken: f.action_taken,
       released_on: f.released_on || null, referred: f.referred, referred_to: f.referred_to, referral_date: f.referral_date || null
     });
     try {

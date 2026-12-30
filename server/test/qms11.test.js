@@ -269,7 +269,8 @@ describe('Escalation history', () => {
   });
   test('E5 SIR flags and due dates are unchanged by escalations', async () => {
     const a = (await api('coord', 'GET', `/qms/actions/${sir}`)).body;
-    const s = qms.actionState({ ...a, escalations: undefined }, today, new Set());
+    const holidays = new Set((await pool.query('SELECT day FROM holidays')).rows.map(h => h.day));
+    const s = qms.actionState({ ...a, escalations: undefined }, today, holidays);
     assert.equal(a.stage, 'For issuing');
     assert.equal(a.issue_due, s.issue_due);
   });
