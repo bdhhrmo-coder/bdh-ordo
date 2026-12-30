@@ -1,4 +1,4 @@
-# Atiman: BDH Documents and Quality Management System
+# Atiman: BDH Document and Quality Monitoring System
 
 Formerly **BDH Ordo**. Only the name staff see has changed. The internal code name stays `ordo`: database, roles, the `BDH-Ordo` service, `C:\BDH\Ordo` and the firewall rule.
 The name is set in `client/src/lib/app.ts`; the version is `version` in `client/package.json`.
