@@ -101,22 +101,22 @@ const projectSpec = {
   start_date: { type: 'date', required: true, label: 'Start date' },
   target_date: { type: 'date', required: true, label: 'Target completion' }
 };
-async function checkLead(id) {
-  const u = (await query("SELECT role FROM users WHERE id = $1 AND active", [id])).rows[0];
+async function checkLead(client, id) {
+  const u = (await client.query("SELECT role FROM users WHERE id = $1 AND active", [id])).rows[0];
   if (!u || !['lead', 'hrmo', 'admin'].includes(u.role)) throw bad('Project lead must be an active user with the Project Lead, HRMU or Admin role.');
 }
 
 r.post('/', requireRole('admin', 'hrmo'), ah(async (req, res) => {
   const b = clean(req.body, projectSpec);
   if (b.target_date < b.start_date) throw bad('Target completion cannot be before the start date.');
-  await checkLead(b.lead_user_id);
   const id = await tx(async c => {
+    await checkLead(c, b.lead_user_id);
     const year = Number(todayISO().slice(0, 4));
     const code = projectCode(year, await nextNumber(c, 'PRJ', year));
     const { rows } = await c.query(
       `INSERT INTO projects (code,title,category,description,objectives,owner_section,lead_user_id,sponsor,approval_ref,start_date,target_date,created_by)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
-      [code, b.title, b.category, b.description ?? '', b.objectives ?? '', b.owner_section ?? null, b.lead_user_id, b.sponsor ?? '',
+      [code, b.title, b.category, b.description ?? '', b.objectives ?? '', b.owner_section || null, b.lead_user_id, b.sponsor ?? '',
        b.approval_ref, b.start_date, b.target_date, req.user.id]);
     await writeAudit(c, req.user, { action: 'PROJECT_CREATED', entity: 'project', entityId: rows[0].id, target: code, next: { title: b.title, approval_ref: b.approval_ref }, ip: clientIp(req) });
     return rows[0].id;
@@ -131,7 +131,7 @@ r.patch('/:id', requireRole('admin', 'hrmo'), ah(async (req, res) => {
     closedGuard(before);
     const after = { ...before, ...b };
     if (after.target_date < after.start_date) throw bad('Target completion cannot be before the start date.');
-    if (b.lead_user_id && b.lead_user_id !== before.lead_user_id) await checkLead(b.lead_user_id);
+    if (b.lead_user_id && b.lead_user_id !== before.lead_user_id) await checkLead(c, b.lead_user_id);
     if (b.status && b.status !== before.status) {
       if (!TRANSITIONS[before.status].includes(b.status)) throw bad(`Cannot change status from ${before.status} to ${b.status}.`);
       if (b.status === 'Completed') {
@@ -145,7 +145,7 @@ r.patch('/:id', requireRole('admin', 'hrmo'), ah(async (req, res) => {
     await c.query(
       `UPDATE projects SET title=$1, category=$2, description=$3, objectives=$4, owner_section=$5, lead_user_id=$6, sponsor=$7, approval_ref=$8,
          start_date=$9, target_date=$10, status=$11, completed_on=$12, closure_note=$13 WHERE id=$14`,
-      [after.title, after.category, after.description, after.objectives, after.owner_section, after.lead_user_id, after.sponsor, after.approval_ref,
+      [after.title, after.category, after.description, after.objectives, after.owner_section || null, after.lead_user_id, after.sponsor, after.approval_ref,
        after.start_date, after.target_date, after.status, after.completed_on, after.closure_note, before.id]);
     const d = diff(before, after, ['title', 'category', 'description', 'objectives', 'owner_section', 'lead_user_id', 'sponsor', 'approval_ref', 'start_date', 'target_date', 'status', 'closure_note']);
     if (d) await writeAudit(c, req.user, { action: d.next.status ? 'PROJECT_STATUS_CHANGED' : 'PROJECT_UPDATED', entity: 'project', entityId: before.id, target: before.code, ...d, ip: clientIp(req) });
@@ -162,7 +162,7 @@ r.post('/:id/milestones', ah(async (req, res) => {
   if (!canEditWork(req.user)) throw forbidden();
   const b = clean(req.body, msSpec);
   await tx(async c => {
-    const p = await getProjectFor(req.user, req.params.id, { client: c }); closedGuard(p);
+    const p = await getProjectFor(req.user, req.params.id, { forUpdate: true, client: c }); closedGuard(p);
     const { rows } = await c.query('INSERT INTO milestones (project_id,name,target_date,weight) VALUES ($1,$2,$3,$4) RETURNING id', [p.id, b.name, b.target_date, b.weight ?? 1]);
     await writeAudit(c, req.user, { action: 'MILESTONE_ADDED', entity: 'project', entityId: p.id, target: `${p.code} · ${b.name}`, next: { target_date: b.target_date }, ip: clientIp(req) });
     await c.query('UPDATE projects SET last_update_at = now() WHERE id = $1', [p.id]);
@@ -175,7 +175,7 @@ r.patch('/:id/milestones/:mid', ah(async (req, res) => {
   if (!canEditWork(req.user)) throw forbidden();
   const b = clean(req.body, msSpec, { partial: true });
   await tx(async c => {
-    const p = await getProjectFor(req.user, req.params.id, { client: c }); closedGuard(p);
+    const p = await getProjectFor(req.user, req.params.id, { forUpdate: true, client: c }); closedGuard(p);
     const before = (await c.query('SELECT * FROM milestones WHERE id = $1 AND project_id = $2', [req.params.mid, p.id])).rows[0];
     if (!before) throw notFound('Milestone not found.');
     const after = { ...before, ...b };
@@ -199,7 +199,7 @@ r.post('/:id/tasks', ah(async (req, res) => {
   if (!canEditWork(req.user)) throw forbidden();
   const b = clean(req.body, taskSpec);
   await tx(async c => {
-    const p = await getProjectFor(req.user, req.params.id, { client: c }); closedGuard(p);
+    const p = await getProjectFor(req.user, req.params.id, { forUpdate: true, client: c }); closedGuard(p);
     await c.query('INSERT INTO tasks (project_id,title,workstream,assignee,due_date,weight) VALUES ($1,$2,$3,$4,$5,$6)',
       [p.id, b.title, b.workstream ?? '', b.assignee ?? '', b.due_date, b.weight ?? 1]);
     await c.query('UPDATE projects SET last_update_at = now() WHERE id = $1', [p.id]);
@@ -212,7 +212,7 @@ r.patch('/:id/tasks/:tid', ah(async (req, res) => {
   if (!canEditWork(req.user)) throw forbidden();
   const b = clean(req.body, taskSpec, { partial: true });
   await tx(async c => {
-    const p = await getProjectFor(req.user, req.params.id, { client: c }); closedGuard(p);
+    const p = await getProjectFor(req.user, req.params.id, { forUpdate: true, client: c }); closedGuard(p);
     const before = (await c.query('SELECT * FROM tasks WHERE id = $1 AND project_id = $2', [req.params.tid, p.id])).rows[0];
     if (!before) throw notFound('Task not found.');
     const after = { ...before, ...b };
@@ -235,7 +235,7 @@ r.post('/:id/updates', ah(async (req, res) => {
     next_steps: { type: 'text', max: 2000 }
   });
   await tx(async c => {
-    const p = await getProjectFor(req.user, req.params.id, { client: c }); closedGuard(p);
+    const p = await getProjectFor(req.user, req.params.id, { forUpdate: true, client: c }); closedGuard(p);
     await c.query('INSERT INTO project_updates (project_id, rag, summary, next_steps, created_by) VALUES ($1,$2,$3,$4,$5)', [p.id, b.rag, b.summary, b.next_steps ?? '', req.user.id]);
     await c.query("UPDATE projects SET last_update_at = now(), status = CASE WHEN status = 'Approved' THEN 'Ongoing' ELSE status END WHERE id = $1", [p.id]);
     await writeAudit(c, req.user, { action: 'PROJECT_UPDATE_POSTED', entity: 'project', entityId: p.id, target: p.code, next: { rag: b.rag }, details: b.summary.slice(0, 200), ip: clientIp(req) });

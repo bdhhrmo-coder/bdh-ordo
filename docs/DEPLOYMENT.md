@@ -113,6 +113,40 @@ Check from another PC: `http://<server-ip>:8090` shows the sign-in page. The sys
 - If the server stops while staff have BDH Ordo open, a red banner tells them to keep open forms as they are and use the **paper register** (`http://<server>:8090/paper-register.html`, print copies in advance). It checks again every 15 seconds and disappears when the server is back; nothing is stored on the PCs.
 - If the server is already down when someone opens BDH Ordo, the browser shows its own "can't reach this page" error. Showing BDH Ordo's own outage page in that case would need HTTPS on the LAN (a local certificate). That is an option for later, not needed for go-live.
 
+## 10. Check of the server (`npm run server-check`)
+
+Open Command Prompt **as Administrator**:
+
+```bat
+cd C:\BDH\Ordo\server
+npm run server-check
+```
+
+It only reads. It checks the computer, settings, Windows service, database, audit trail, training accounts, holidays and last backup, and saves `server-check-<date>.txt` in the same folder. The report has counts only, no names or records. Run it every working day in the first two weeks, then weekly. `[FAIL]` must be corrected; `[LOOK]` needs someone to look.
+
+Before go-live and after each update, run the full check **after office hours** (about 2 minutes; the computer is busy during the test):
+
+```bat
+npm run server-check -- --full
+```
+
+It asks for the `postgres` password, then also restores the newest backup and tests the speed with 30 made-up users. Both use separate databases (`ordo_check_restore`, `ordo_check_load`) that are removed afterwards. The live records are not touched.
+
+## 11. Restoring the live database from a backup
+
+Only when the live database is lost or damaged, with the HRMU head's approval. Everything entered after the backup is lost and must be encoded again from the paper register.
+
+```bat
+nssm stop BDH-Ordo
+cd "C:\Program Files\PostgreSQL\16\bin"
+psql -U postgres -c "ALTER DATABASE ordo RENAME TO ordo_damaged"
+psql -U postgres -c "CREATE DATABASE ordo OWNER ordo_owner"
+pg_restore -U postgres -d ordo D:\OrdoBackups\ordo-YYYYMMDD-HHMM.dump
+nssm start BDH-Ordo
+```
+
+Always restore into the new, empty database, never over the old one. Then run `npm run server-check` and keep `ordo_damaged` until the HRMU head confirms the records.
+
 ## Updating to a new version
 
 Do this outside office hours, after telling users that BDH Ordo will be down for about 15 minutes. Data stays in PostgreSQL; an update replaces the program files only.
@@ -125,7 +159,7 @@ Do this outside office hours, after telling users that BDH Ordo will be down for
    ```
    Check that `backup-log.txt` ends with OK before going on.
 2. **Keep a copy of the old version.** Rename `C:\BDH\Ordo` to `C:\BDH\Ordo-old` (this is your way back).
-3. **Unzip the new release** to `C:\BDH\Ordo`, then copy `.env` from `C:\BDH\Ordo-old\server\.env` into `C:\BDH\Ordo\server\`. Also copy any edited `backup.bat` paths and the `logs` folder.
+3. **Unzip the new release** to `C:\BDH\Ordo`, then copy `.env` from `C:\BDH\Ordo-old\server\.env` into `C:\BDH\Ordo\server\`. Also set the paths at the top of the new `backup.bat` as in the old one, and copy the `logs` folder.
 4. **Install and migrate:**
    ```bat
    cd C:\BDH\Ordo\server
@@ -140,7 +174,7 @@ Do this outside office hours, after telling users that BDH Ordo will be down for
    nssm start BDH-Ordo
    ```
    Open `http://<server>:8090` from another PC, press **Ctrl+F5**, sign in, and check that the dashboard counts match those before the update. Ask each user to press Ctrl+F5 once so the browser loads the new version.
-6. **If something is wrong:** `nssm stop BDH-Ordo`, rename the new folder away, rename `Ordo-old` back to `Ordo`, `nssm start BDH-Ordo`. If a migration ran, restore the backup from step 1 with the restore steps in section 8.
+6. **If something is wrong:** `nssm stop BDH-Ordo`, rename the new folder away, rename `Ordo-old` back to `Ordo`, `nssm start BDH-Ordo`. If a migration ran, restore the backup from step 1 with the steps in section 11.
 
 Delete `C:\BDH\Ordo-old` after one week of normal use. If a release adds new tables, its notes will include the extra `GRANT` lines for `ordo_app`. See `docs/RELEASE-NOTES.md` for what each version changes.
 

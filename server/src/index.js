@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadUser, requireAjax, requireAuth } from './auth.js';
-import { pool } from './db.js';
+import { isDbDown, pool } from './db.js';
 import { migrate } from './migrate.js';
 import auditRoutes from './routes/audit.js';
 import authRoutes from './routes/auth.js';
@@ -33,7 +33,7 @@ export function createApp() {
 
   const api = express.Router();
   api.use(requireAjax, loadUser);
-  api.get('/health', async (_req, res) => { await pool.query('SELECT 1'); res.json({ ok: true }); });
+  api.get('/health', (_req, res, next) => { pool.query('SELECT 1').then(() => res.json({ ok: true }), next); });
   api.use('/auth', authRoutes);
   api.use(requireAuth);
   api.use('/users', userRoutes);
@@ -43,10 +43,15 @@ export function createApp() {
   api.use('/dashboard', dashboardRoutes);
   api.use('/audit', auditRoutes);
   api.use((_req, res) => res.status(404).json({ error: 'Not found.' }));
-  api.use((err, _req, res, _next) => {
+  api.use((err, req, res, _next) => {
     if (err.status) return res.status(err.status).json({ error: err.message });
     if (err.code === '23505') return res.status(409).json({ error: 'That value already exists.' });
-    console.error(new Date().toISOString(), err);
+    if (isDbDown(err)) {
+      console.error(new Date().toISOString(), 'Database not reachable:', err.message);
+      return res.status(503).json({ error: 'The database is not responding. Nothing was saved. Try again in a minute.' });
+    }
+    // Log what is needed to trace the fault. `detail` is left out: it can contain the record itself.
+    console.error(new Date().toISOString(), req.method, req.path, err.code ?? '', err.constraint ?? '', err.stack);
     res.status(500).json({ error: 'Something went wrong on the server. It has been logged.' });
   });
   app.use('/api', api);

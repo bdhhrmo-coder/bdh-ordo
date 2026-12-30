@@ -9,8 +9,9 @@
     "start": "node src/index.js",
     "migrate": "node src/migrate.js",
     "create-admin": "node scripts/create-admin.js",
+    "server-check": "node scripts/server-check.js",
     "seed-demo": "node scripts/seed-demo.js",
-    "test": "node --test --test-concurrency=1 test/api.test.js"
+    "test": "node --test --test-concurrency=1 test/api.test.js test/golive.test.js"
   },
   "dependencies": {
     "bcryptjs": "2.4.3",

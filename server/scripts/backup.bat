@@ -16,7 +16,13 @@ set "PGUSER=ordo_owner"
 for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmm"') do set "STAMP=%%i"
 if not exist "%BACKUP_DIR%" mkdir "%BACKUP_DIR%"
 
-"%PGBIN%\pg_dump.exe" -Fc -d %DBNAME% -f "%BACKUP_DIR%\ordo-%STAMP%.dump"
+REM The file is named INCOMPLETE until the backup has finished, so a broken file is never taken for a good one.
+"%PGBIN%\pg_dump.exe" -Fc -d %DBNAME% -f "%BACKUP_DIR%\INCOMPLETE-%STAMP%.dump"
+if errorlevel 1 (
+  echo %date% %time% BACKUP FAILED>> "%BACKUP_DIR%\backup-log.txt"
+  exit /b 1
+)
+ren "%BACKUP_DIR%\INCOMPLETE-%STAMP%.dump" "ordo-%STAMP%.dump"
 if errorlevel 1 (
   echo %date% %time% BACKUP FAILED>> "%BACKUP_DIR%\backup-log.txt"
   exit /b 1

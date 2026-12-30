@@ -3,7 +3,7 @@
 import { Router } from 'express';
 import { diff, writeAudit } from '../audit.js';
 import { clientIp, requireRole } from '../auth.js';
-import { ah, bad, clean, forbidden, notFound, toCSV } from '../common.js';
+import { HttpError, ah, bad, clean, forbidden, notFound, toCSV } from '../common.js';
 import { query, tx } from '../db.js';
 import { documentNo, endorsementNo, nextNumber } from '../numbering.js';
 import { artaDates, config, todayISO, workdaysBetween } from '../workdays.js';
@@ -75,7 +75,7 @@ async function loadOne(client, id) {
 }
 
 /** Apply business rules shared by create and update. */
-async function applyRules(row, cfg, recompute = true) {
+async function applyRules(client, row, cfg, recompute = true) {
   if (row.direction !== 'IN') { row.transaction_type = row.transaction_type ?? null; }
   if (!row.transaction_type) row.classification = null;
   if (row.transaction_type === 'Complaint') row.classification = null;
@@ -88,8 +88,9 @@ async function applyRules(row, cfg, recompute = true) {
   if (row.acknowledged_on && row.acknowledged_on < row.received_on) throw bad('Acknowledgement date cannot be before the date received.');
   if (row.referred && !row.referred_to) throw bad('Enter the office or agency it was referred to.');
   if (!row.referred) { row.referred_to = row.referred_to ?? ''; }
+  row.office_code = row.office_code || null; // the office is optional
   if (row.office_code) {
-    const ok = await query('SELECT 1 FROM sections WHERE code = $1', [row.office_code]);
+    const ok = await client.query('SELECT 1 FROM sections WHERE code = $1', [row.office_code]);
     if (!ok.rowCount) throw bad('Unknown office.');
   }
 }
@@ -151,7 +152,7 @@ r.post('/', requireRole(...WRITE), ah(async (req, res) => {
     };
     if (row.status === 'Void') throw bad('Invalid status.');
     if (row.direction !== 'IN') { row.transaction_type = null; row.classification = null; }
-    await applyRules(row, cfg);
+    await applyRules(c, row, cfg);
     if (req.user.role === 'pacd' && row.status !== 'Received') row.status = 'Received';
     const control_no = documentNo(row.direction, year, await nextNumber(c, row.direction, year));
     await maybeEndorse(c, row);
@@ -182,6 +183,9 @@ r.patch('/:id', requireRole(...WRITE), ah(async (req, res) => {
     const before = (await c.query(`${SELECT} WHERE d.id = $1 FOR UPDATE OF d`, [req.params.id])).rows[0];
     if (!before) throw notFound('Document not found.');
     if (before.status === 'Void') throw bad('A voided record cannot be changed.');
+    // The Edit form sends every field. If someone else saved in the meantime, saving would undo their work.
+    if ('seen_updated_at' in (req.body ?? {}) && (req.body.seen_updated_at ?? null) !== (before.updated_at?.toISOString() ?? null))
+      throw new HttpError(409, `${before.updated_by_name ?? 'Someone else'} changed this record after you opened it. Nothing was saved. Close this form, open the record again, and re-enter your change.`);
     if (req.user.role === 'pacd') {
       if (before.confidential) throw forbidden('Confidential records can only be updated by HRMU.');
       if ('confidential' in b && b.confidential !== before.confidential && b.confidential === false) throw forbidden('Only HRMU can remove the confidential flag.');
@@ -190,7 +194,7 @@ r.patch('/:id', requireRole(...WRITE), ah(async (req, res) => {
     const row = { ...before, ...b };
     if (row.endorsement_no && 'referred' in b && !b.referred) row.referred = true; // endorsement already issued stays on record
     const recompute = ['transaction_type', 'classification', 'clock_start'].some(k => k in b && b[k] !== before[k]);
-    await applyRules(row, cfg, recompute);
+    await applyRules(c, row, cfg, recompute);
     const issued = await maybeEndorse(c, row);
     const d = diff(before, row, AUDITED);
     if (!d) return before;

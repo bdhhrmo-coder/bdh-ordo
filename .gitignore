@@ -8,3 +8,4 @@ logs/
 *.dump
 backup-log.txt
 .DS_Store
+server-check-*.txt

@@ -50,11 +50,11 @@ r.patch('/:id', ah(async (req, res) => {
     full_name: { type: 'text', required: true, max: 120 }, position: { type: 'text', max: 120 },
     role: { type: 'enum', values: ROLES, required: true }, active: { type: 'bool' }
   }, { partial: true });
-  const before = (await query(`SELECT ${FIELDS} FROM users WHERE id = $1`, [req.params.id])).rows[0];
-  if (!before) throw notFound('User not found.');
   if (req.params.id === req.user.id && (b.active === false || (b.role && b.role !== 'admin'))) throw bad('You cannot deactivate yourself or remove your own admin role.');
-  const after = { ...before, ...b };
   const user = await tx(async c => {
+    const before = (await c.query(`SELECT ${FIELDS} FROM users WHERE id = $1 FOR UPDATE`, [req.params.id])).rows[0];
+    if (!before) throw notFound('User not found.');
+    const after = { ...before, ...b };
     const { rows } = await c.query(`UPDATE users SET full_name=$1, position=$2, role=$3, active=$4 WHERE id=$5 RETURNING ${FIELDS}`,
       [after.full_name, after.position, after.role, after.active, req.params.id]);
     if (!after.active) await c.query('DELETE FROM sessions WHERE user_id = $1', [req.params.id]);
