@@ -3,7 +3,7 @@
 export const HOSPITAL = 'Bataraza District Hospital';
 export const APP_SHORT = 'Atiman';
 export const APP_NAME = 'BDH Atiman';
-export const APP_FULL_NAME = 'Atiman: BDH Document and Quality Monitoring System';
+export const APP_DESCRIPTOR = 'BDH Documents and Quality Management System';
 
 /** Comes from "version" in client/package.json when the client is built. */
 export const APP_VERSION: string = __APP_VERSION__;

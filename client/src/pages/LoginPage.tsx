@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import seal from '../assets/bdh-seal.png';
 import plants from '../assets/login-plants.html?raw'; // our own drawing, made by scripts/login_art.py
 import { api } from '../lib/api';
-import { APP_FULL_NAME, APP_SHORT, APP_VERSION, HOSPITAL, YEAR } from '../lib/app';
+import { APP_DESCRIPTOR, APP_SHORT, APP_VERSION, HOSPITAL, YEAR } from '../lib/app';
 import { useSession } from '../lib/session';
 import type { Me } from '../lib/types';
 import './login.css';
@@ -55,7 +55,7 @@ export default function LoginPage() {
         <section className="brand-side">
           <div className="id">
             <img src={seal} alt="Official seal of Bataraza District Hospital" />
-            <div><b>{HOSPITAL}</b><span>{APP_FULL_NAME}</span></div>
+            <div><b>{HOSPITAL}</b><p className="system"><strong>{APP_SHORT}:</strong><span>{APP_DESCRIPTOR}</span></p></div>
           </div>
           <h1>Good care starts with good records.</h1>
         </section>

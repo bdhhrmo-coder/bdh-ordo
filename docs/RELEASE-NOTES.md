@@ -1,5 +1,10 @@
 # BDH Atiman release notes (formerly BDH Ordo)
 
+## v1.5.7 (December 30, 2026)
+Sign-in page only. No change to sign-in rules, records, settings or tables; no migration.
+- Larger official seal, hospital name and system title. **Atiman** is highlighted in green.
+- Full title is now "Atiman: BDH Documents and Quality Management System".
+
 ## v1.5.6 (December 30, 2026)
 Everything in v1.5.5, plus the new name and sign-in page. No change to records, rules, settings or tables; no migration.
 - **New name:** Atiman: BDH Document and Quality Monitoring System. The sign-in page, browser tab, sidebar, red banner, paper register, email panel and guide say BDH Atiman. The server folder, service, database and backup names stay the same.
