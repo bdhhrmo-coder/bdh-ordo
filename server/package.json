@@ -1,9 +1,9 @@
 {
   "name": "bdh-ordo-server",
-  "version": "1.0.0",
+  "version": "1.5.6",
   "private": true,
   "type": "module",
-  "description": "BDH Ordo — Document Register & Project Monitoring (API + web server)",
+  "description": "BDH Atiman (formerly BDH Ordo): Document Register & Project Monitoring (API + web server)",
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node src/index.js",

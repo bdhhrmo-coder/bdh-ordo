@@ -1,0 +1,100 @@
+/* Login page only. Every rule is under .login, so no other screen is affected.
+   Fonts and artwork are served from this server (no internet needed). */
+@font-face { font-family: Fraunces; font-weight: 100 900; font-display: swap;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Sans'; font-weight: 400 700; font-display: swap;
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2') format('woff2'); }
+
+.login {
+  --cream: #FAF5EE; --green: #58A618; --green-hover: #65B622; --on-green: #13210A;
+  --ink: #2E2620; --ink-soft: #5E5146; --line: #8F8172; --error: #96301F;
+  --stone: #BFB2A2; --taupe: #7A6B5D; --deep: #625447;
+  position: relative; min-height: 100vh; background: var(--taupe); color: var(--cream);
+  font: 400 16px/1.5 'Instrument Sans', system-ui, sans-serif;
+}
+
+/* Backdrop: stone to taupe, linen weave, plants */
+.login .scene { position: fixed; inset: 0; overflow: hidden;
+  background: radial-gradient(70% 74% at 90% 8%, var(--stone), transparent 72%), linear-gradient(100deg, var(--deep), var(--taupe) 62%, #6C5E51); }
+.login .scene::before { content: ''; position: absolute; inset: 0; background: url('../assets/login-linen.png'); opacity: .62; }
+.login .plant { position: absolute; overflow: visible; max-width: none; will-change: transform;
+  animation: login-sway 11s ease-in-out infinite alternate; filter: drop-shadow(14px 20px 14px rgba(38,28,20,.34)); }
+.login .a { left: -30px; bottom: -150px; width: 760px; transform-origin: 0 100%; animation-duration: 14s; }
+.login .b { left: -50px; bottom: -120px; width: 600px; transform-origin: 0 100%; }
+.login .c { right: -40px; top: -50px; width: 600px; transform-origin: 100% 0; animation-duration: 13s; animation-delay: -6s; }
+.login .petal { position: absolute; overflow: visible; width: 44px; filter: drop-shadow(5px 8px 5px rgba(38,28,20,.36));
+  animation: login-rock 9s ease-in-out infinite alternate; }
+.login .l1 { left: 51%; bottom: 9%; }
+.login .l2 { left: 56.5%; bottom: 4.5%; width: 34px; animation-delay: -4s; }
+.login .l3 { left: 58%; top: 12%; width: 32px; animation-delay: -7s; }
+@keyframes login-sway { from { transform: rotate(-1.3deg); } to { transform: rotate(1.7deg); } }
+@keyframes login-rock { from { transform: rotate(-7deg); } to { transform: translate(5px,-3px) rotate(8deg); } }
+
+/* Layout */
+.login .page { position: relative; min-height: 100vh; max-width: 1440px; margin: auto; padding: 56px 100px 56px 96px;
+  display: grid; grid-template-columns: minmax(0,1fr) 440px; column-gap: 72px; align-items: center; }
+.login .brand-side { align-self: stretch; }
+.login .id { display: flex; align-items: center; gap: 18px; }
+.login .id img { flex: none; width: 72px; height: 72px; border-radius: 50%; background: var(--cream); padding: 3px; }
+.login .id b { display: block; font: 500 25px/1.2 Fraunces, Georgia, serif; }
+.login .id span { display: block; margin-top: 2px; line-height: 1.35; }
+.login h1 { margin: clamp(56px,13.5vh,124px) 0 0; max-width: 9.6em; font: 400 clamp(52px,5.4vw,78px)/1.03 Fraunces, Georgia, serif;
+  letter-spacing: -.025em; text-wrap: balance; }
+
+.login .card { background: var(--cream); color: var(--ink); border-radius: 28px; padding: 44px 40px 36px;
+  box-shadow: 0 1px 0 #fff inset, 0 2px 5px rgba(46,34,24,.16), 0 18px 36px -10px rgba(46,34,24,.32), 0 52px 90px -26px rgba(46,34,24,.5); }
+.login h2 { margin: 0 0 30px; font: 500 32px/1.15 Fraunces, Georgia, serif; letter-spacing: -.015em; }
+.login .field { margin-bottom: 20px; }
+.login .row { display: flex; justify-content: space-between; align-items: baseline; }
+.login .field label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 7px; }
+.login .box { position: relative; }
+.login .field input { width: 100%; height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: 16px; }
+.login #p { padding-right: 74px; }
+.login .field input::placeholder { color: #75685B; opacity: 1; }
+.login .field input:focus { outline: 3px solid rgba(88,166,24,.4); border-color: #3B7410; }
+.login .field input[aria-invalid=true] { border-color: var(--error); }
+.login .err { margin: 6px 0 0; font-size: 14px; color: var(--error); }
+.login .alert { margin: 0 0 18px; padding: 10px 14px; border: 1px solid #D9A79B; border-radius: 12px; background: #FBEAE4; color: #7E2616; font-size: 14.5px; }
+.login .text-btn { padding: 4px 0; font-size: 14px; font-weight: 500; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+.login .text-btn:hover { color: var(--ink); }
+.login .show { position: absolute; right: 6px; top: 6px; height: 40px; padding: 0 11px; text-decoration: none; font-weight: 600; }
+.login .keep { display: flex; gap: 11px; align-items: flex-start; margin: -2px 0 20px; cursor: pointer; font-weight: 600; font-size: 15px; }
+.login .keep input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #3B7410; }
+.login .keep small { display: block; font-size: 13.5px; line-height: 1.4; font-weight: 400; color: var(--ink-soft); }
+.login .go { width: 100%; height: 54px; margin-top: 6px; border-radius: 12px; background: var(--green); color: var(--on-green); font-weight: 700; font-size: 17px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 8px 16px -8px rgba(50,96,12,.8); }
+.login .go:hover { background: var(--green-hover); }
+.login .go:active { transform: translateY(1px); }
+.login .go:disabled { cursor: wait; opacity: .8; }
+.login button:focus-visible, .login .keep input:focus-visible { outline: 3px solid #2F5F0C; outline-offset: 3px; border-radius: 8px; }
+.login .go:focus-visible { border-radius: 12px; }
+.login .help { margin: 24px 0 0; font-size: 14.5px; color: var(--ink-soft); }
+.login .help b { color: var(--ink); font-weight: 600; }
+.login footer { position: absolute; right: 100px; bottom: 32px; width: 440px; display: flex; justify-content: space-between; gap: 16px; font-size: 13.5px; }
+
+@media (max-height: 780px) and (min-width: 961px) {
+  .login .page { padding-top: 36px; padding-bottom: 52px; }
+  .login footer { bottom: 18px; }
+  .login h1 { margin-top: 9vh; }
+  .login .a, .login .b { bottom: -210px; }
+}
+@media (max-width: 1180px) and (min-width: 961px) {
+  .login .page { padding: 48px 48px 72px; column-gap: 44px; grid-template-columns: minmax(0,1fr) 410px; }
+  .login footer { right: 48px; width: 410px; font-size: 13px; }
+}
+@media (max-width: 960px) {
+  .login .scene { position: absolute; background: linear-gradient(170deg, var(--deep), var(--taupe) 60%, #6C5E51); }
+  .login .page { display: block; padding: 28px 20px 185px; max-width: 520px; }
+  .login .id { gap: 14px; }
+  .login .id img { width: 56px; height: 56px; }
+  .login .id b { font-size: 20px; }
+  .login .id span { font-size: 15px; }
+  .login h1 { font-size: 36px; line-height: 1.08; margin: 26px 0; }
+  .login .card { padding: 30px 24px 26px; }
+  .login h2 { font-size: 27px; margin-bottom: 22px; }
+  .login footer { position: static; width: auto; margin-top: 22px; flex-wrap: wrap; gap: 2px 16px; }
+  .login .a { width: 460px; bottom: -110px; }
+  .login .b { width: 350px; bottom: -80px; }
+  .login .c, .login .petal { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .login .plant, .login .petal { animation: none; } }

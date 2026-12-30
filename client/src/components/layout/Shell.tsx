@@ -5,14 +5,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import seal from '../../assets/bdh-seal.png';
 import { api, useApi } from '../../lib/api';
+import { APP_NAME, APP_VERSION, COPYRIGHT } from '../../lib/app';
 import { initials } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { ROLE_LABEL, type Role } from '../../lib/types';
 import { BTN_G, BTN_P, FAINT, INK, INPUT, MUTED } from '../../lib/ui';
-
-/** Year follows the PC's clock, so the notice never goes stale. */
-export const YEAR = new Date().getFullYear();
-export const COPYRIGHT = `Copyright © ${YEAR}. All rights reserved.`;
 
 type CountKey = 'docs' | 'projects';
 const NAV: { to: string; label: string; icon: typeof FileText; roles: Role[]; end?: boolean; count?: CountKey }[] = [
@@ -23,13 +20,13 @@ const NAV: { to: string; label: string; icon: typeof FileText; roles: Role[]; en
   { to: '/admin', label: 'Administration', icon: Settings, roles: ['admin'] }
 ];
 
-/** Hospital seal + system name (BDH Ordo). `light` = for use on the dark olive login panel. */
+/** Hospital seal + system name. `light` = for use on the dark olive login panel. */
 export function Brand({ light, size = 'md' }: { light?: boolean; size?: 'md' | 'lg' }) {
   const big = size === 'lg';
   return (
     <div className="flex items-center gap-3 min-w-0">
       <img src={seal} alt="Bataraza District Hospital seal" className={`${big ? 'w-16 h-16' : 'w-10 h-10'} shrink-0 rounded-full ${light ? 'ring-2 ring-pebble/40' : ''}`} />
-      <div className={`font-bold tracking-tight ${big ? 'text-2xl' : 'text-lg'} ${light ? 'text-white' : 'text-brand dark:text-pebble'}`}>BDH Ordo</div>
+      <div className={`font-bold tracking-tight ${big ? 'text-2xl' : 'text-lg'} ${light ? 'text-white' : 'text-brand dark:text-pebble'}`}>{APP_NAME}</div>
     </div>
   );
 }
@@ -68,7 +65,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
         <button className={`w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm ${MUTED} hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink dark:hover:text-slate-50`}
           onClick={() => signOut(setMe, toast)}><LogOut className="w-4 h-4" />Sign out</button>
-        <div className={`px-2.5 text-[11px] leading-snug ${FAINT}`}>Bataraza District Hospital · HRMU<br />{COPYRIGHT}</div>
+        <div className={`px-2.5 text-[11px] leading-snug ${FAINT}`}>Bataraza District Hospital · HRMU<br />{COPYRIGHT}<br />Version {APP_VERSION}</div>
       </div>
     </div>
   );

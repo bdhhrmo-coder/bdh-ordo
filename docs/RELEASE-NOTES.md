@@ -1,4 +1,11 @@
-# BDH Ordo release notes
+# BDH Atiman release notes (formerly BDH Ordo)
+
+## v1.5.6 (December 30, 2026)
+Everything in v1.5.5, plus the new name and sign-in page. No change to records, rules, settings or tables; no migration.
+- **New name:** Atiman: BDH Document and Quality Monitoring System. The sign-in page, browser tab, sidebar, red banner, paper register, email panel and guide say BDH Atiman. The server folder, service, database and backup names stay the same.
+- **New sign-in page.** Usernames, passwords, lockout and "Remember me" work as before. "System unavailable. Use the paper register." appears only when the server does not answer.
+- **Version number** shown on the sign-in page and at the bottom of the sidebar.
+- The email templates keep the wording of BDH-ADM-ARTA-01 Rev. 1, which still says "BDH Ordo" in two notes, until that document is revised.
 
 ## v1.5.5 (December 30, 2026)
 Corrections from the go-live tests. No new screen, rule, setting, table or package; no migration.

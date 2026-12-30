@@ -1,5 +1,7 @@
 # Installation guide — for ICTU (Windows Server)
 
+> **Name:** staff see **BDH Atiman**. The program folder `C:\BDH\Ordo`, the service `BDH-Ordo`, the database `ordo`, its accounts and the firewall rule keep the old name on purpose. Do not rename them.
+
 Target: the hospital server already running the HRIS. Install after clinic hours, under ICTU change control.
 Estimated time: 1½–2 hours including checks. Have the HRMU system owner present for step 7.
 
@@ -54,7 +56,7 @@ npm run migrate
 npm run create-admin -- hrmu.admin "Full Name of the HRMU Head"
 ```
 
-Write down the temporary password shown; hand it to the HRMU head in person. The HRMU head is the only Administrator in BDH Ordo.
+Write down the temporary password shown; hand it to the HRMU head in person. The HRMU head is the only Administrator in BDH Atiman.
 
 ## 6. Harden the database accounts (once)
 
@@ -108,10 +110,10 @@ Check from another PC: `http://<server-ip>:8090` shows the sign-in page. The sys
 
 ## 9. Power and outages
 
-- Put the server (and the network switch it uses) on a **UPS** so short brownouts do not stop BDH Ordo. The Windows service starts again by itself after a reboot.
-- BDH Ordo needs **no internet**: fonts, seal and all code are served from this server. Only the hospital network must be up.
-- If the server stops while staff have BDH Ordo open, a red banner tells them to keep open forms as they are and use the **paper register** (`http://<server>:8090/paper-register.html`, print copies in advance). It checks again every 15 seconds and disappears when the server is back; nothing is stored on the PCs.
-- If the server is already down when someone opens BDH Ordo, the browser shows its own "can't reach this page" error. Showing BDH Ordo's own outage page in that case would need HTTPS on the LAN (a local certificate). That is an option for later, not needed for go-live.
+- Put the server (and the network switch it uses) on a **UPS** so short brownouts do not stop BDH Atiman. The Windows service starts again by itself after a reboot.
+- BDH Atiman needs **no internet**: fonts, seal and all code are served from this server. Only the hospital network must be up.
+- If the server stops while staff have BDH Atiman open, a red banner tells them to keep open forms as they are and use the **paper register** (`http://<server>:8090/paper-register.html`, print copies in advance). It checks again every 15 seconds and disappears when the server is back; nothing is stored on the PCs.
+- If the server is already down when someone opens BDH Atiman, the browser shows its own "can't reach this page" error. Showing BDH Atiman's own outage page in that case would need HTTPS on the LAN (a local certificate). That is an option for later, not needed for go-live.
 
 ## 10. Check of the server (`npm run server-check`)
 
@@ -149,7 +151,7 @@ Always restore into the new, empty database, never over the old one. Then run `n
 
 ## Updating to a new version
 
-Do this outside office hours, after telling users that BDH Ordo will be down for about 15 minutes. Data stays in PostgreSQL; an update replaces the program files only.
+Do this outside office hours, after telling users that BDH Atiman will be down for about 15 minutes. Data stays in PostgreSQL; an update replaces the program files only.
 
 1. **Stop and back up.** Open Command Prompt as Administrator:
    ```bat
