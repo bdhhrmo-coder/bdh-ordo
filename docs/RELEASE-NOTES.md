@@ -1,5 +1,8 @@
 # BDH Atiman release notes (formerly BDH Ordo)
 
+## v1.5.9 (December 30, 2026)
+- Sign-in page: "Atiman:" is green text only, without the highlight box. No other change from v1.5.8.
+
 ## v1.5.8 (December 30, 2026)
 - Final title: "Atiman: BDH Document and Quality Monitoring System". No other change from v1.5.7.
 
